@@ -19,15 +19,13 @@ en:
   app_benefit_offline_title: 'Works offline'
   app_benefit_offline_text: 'Download a Bible translation and the sections you need — and read on the metro, on a plane, anywhere.'
   app_benefit_blocked_title: 'Available where the site is blocked'
-  app_benefit_blocked_text: 'If the site does not open directly, the app switches to a backup gateway by itself.'
+  app_benefit_blocked_text: 'We did our best to keep the app working where access to the site is restricted.'
   app_benefit_search_title: 'Search what you have'
   app_benefit_search_text: 'Full-text search over the Bible and articles runs on the device itself.'
   app_benefit_audio_title: 'Audio and images offline'
   app_benefit_audio_text: 'Chapters and pictures download once and stay on the device.'
-  app_benefit_account_title: 'No account, no ads'
-  app_benefit_account_text: 'No sign-up and no advertising — everything you need is already inside.'
-  app_install_note: 'Download the file and open it: Android will offer to install. The APK is signed with the same key, so an update installs over the old version without losing downloaded texts.'
-  app_mirrors_note: 'If the site does not open, the app is also available in RuStore.'
+  app_benefit_account_title: 'Free, no account, no ads'
+  app_benefit_account_text: 'The app is completely free: no sign-up and no advertising.'
   about_text: The site was created in 2022 in the city of Sevastopol with blessing of an orthodox priest.
   about_news: Bibleox news
   about_contact: Contact with developer
