@@ -3,7 +3,7 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core'
 import { Network } from '@capacitor/network'
 import { API_BASE } from './config.js'
 import { route, loadRoute, setRouteById, routes, routeOrdering } from './route.js'
-import { isRouteError } from './route-core.js'
+import { isRouteError, probePassed } from './route-core.js'
 
 export const online = ref(true)
 const listeners = new Set()
@@ -42,8 +42,12 @@ const USER_AGENT = typeof navigator !== 'undefined' ? navigator.userAgent : ''
 const PROBE_TIMEOUT = 4000
 // Как часто в фоне перепроверяем, не открылся ли основной адрес снова.
 const RECHECK_MS = 15 * 60 * 1000
-// Файл для проверки: отдаётся nginx и на сайте, и через шлюз, стоит копейки.
+// Лёгкая проверка на случай, если файла-пробы ещё нет на сервере.
 const PROBE_PATH = '/robots.txt'
+// Файл-проба: 64 КБ случайных байтов, лежит в /var/www/apk/ и отдаётся
+// всеми входами (origin, Cloudflare, шлюз). Нужен, чтобы отличить рабочий
+// маршрут от «соединение есть, а данные не идут».
+const PROBE_FILE = '/apk/probe.bin'
 
 let confirmed = false
 let readyPromise = null
@@ -60,10 +64,39 @@ function httpError(status) {
   return e
 }
 
-// Отвечает ли адрес вообще. Нативный запрос — без CORS; в браузере — fetch.
+// null — файла-пробы нет (404), надо проверить по-старому.
+async function probeBigFile(base, timeout) {
+  if (isNative) {
+    const r = await CapacitorHttp.get({
+      url: `${base}${PROBE_FILE}`,
+      responseType: 'arraybuffer',
+      headers: { 'Cache-Control': 'no-cache' },
+      connectTimeout: timeout,
+      readTimeout: timeout + 2000,
+    })
+    if (r.status === 404) return null
+    const bytes = typeof r.data === 'string' ? Math.floor((r.data.length * 3) / 4) : r.data?.byteLength ?? 0
+    return probePassed(r.status, bytes)
+  }
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeout + 2000)
+  try {
+    const r = await fetch(`${base}${PROBE_FILE}`, { signal: ctrl.signal, cache: 'no-store' })
+    if (r.status === 404) return null
+    const buf = await r.arrayBuffer()
+    return probePassed(r.status, buf.byteLength)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Отвечает ли адрес и идут ли по нему данные. Нативный запрос — без CORS.
 export async function probeBase(base, timeout = PROBE_TIMEOUT) {
   if (!online.value) return false
   try {
+    const bySize = await probeBigFile(base, timeout)
+    if (bySize !== null) return bySize
+
     if (isNative) {
       const r = await CapacitorHttp.get({
         url: `${base}${PROBE_PATH}`,

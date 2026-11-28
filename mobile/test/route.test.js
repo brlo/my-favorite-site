@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { routeOrder, isTransportError, isRouteError, mapAbsoluteUrl } from '../src/lib/route-core.js'
+import { routeOrder, isTransportError, isRouteError, mapAbsoluteUrl, probePassed, PROBE_MIN_BYTES } from '../src/lib/route-core.js'
 
 const ROUTES = [
   { id: 'direct', base: 'https://bibleox.com', res: null },
@@ -56,4 +56,12 @@ test('mapAbsoluteUrl: чужие ссылки не трогаем', () => {
   assert.equal(mapAbsoluteUrl('https://example.com/a', opts), 'https://example.com/a')
   assert.equal(mapAbsoluteUrl('not a url', opts), 'not a url')
   assert.equal(mapAbsoluteUrl('/relative/path', opts), '/relative/path')
+})
+
+test('probePassed: нужен файл-проба целиком', () => {
+  assert.equal(probePassed(200, PROBE_MIN_BYTES), true)
+  assert.equal(probePassed(200, PROBE_MIN_BYTES - 1), false)
+  assert.equal(probePassed(200, 19139), false) // обрыв на 19 КБ, как режут CF
+  assert.equal(probePassed(404, 65536), false)
+  assert.equal(probePassed(200, '65536'), true)
 })
