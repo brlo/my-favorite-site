@@ -133,6 +133,12 @@ class PagesController < ApplicationController
     @canonical_url = build_canonical_url('/about/')
   end
 
+  def app
+    @page_title = I18n.t('app_page_title')
+    @meta_description = I18n.t('app_page_description')
+    @canonical_url = build_canonical_url('/app/')
+  end
+
   private
 
   def page_path_link(page)

@@ -227,6 +227,9 @@ Rails.application.routes.draw do
 
     get '/about', to: 'pages#about'
 
+    # Страница Android-приложения: APK и RuStore
+    get '/app', to: 'pages#app', as: :android_app
+
     # Теги статей: каталог тегов и статьи одного тега (на языке текущей локали)
     get '/tags', to: 'tags#index', as: :tags
     get '/tags/:slug', to: 'tags#show', as: :tag

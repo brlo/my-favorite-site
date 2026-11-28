@@ -1,0 +1,84 @@
+/* Страница Android-приложения (/app/). Область видимости — .app-page,
+   чтобы не задеть остальные страницы сайта. */
+
+.app-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 0 40px;
+}
+
+.app-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 8px 0 26px;
+}
+
+.app-hero .app-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  flex: 0 0 auto;
+}
+
+.app-hero-text { min-width: 200px; flex: 1; }
+.app-hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+.app-lead { margin: 0; color: #5a5648; font-size: 17px; }
+
+.app-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0 10px;
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #2f5d3a;
+  transition: opacity 0.15s ease;
+}
+.app-btn:hover { opacity: 0.85; }
+.app-btn--primary { background: #2f5d3a; color: #fff; }
+.app-btn--secondary { background: transparent; color: #2f5d3a; }
+
+.app-meta-line { margin: 6px 0 0; color: #7a7566; font-size: 14px; }
+
+.app-benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 28px 0 24px;
+}
+
+.app-benefit {
+  background: #fff;
+  border: 1px solid #e8e3cf;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.app-benefit h2 { margin: 0 0 6px; font-size: 17px; }
+.app-benefit p { margin: 0; color: #5a5648; font-size: 15px; }
+
+.app-note {
+  margin: 0 0 10px;
+  padding: 14px 16px;
+  background: #f3f0e1;
+  border-radius: 12px;
+  color: #4a4638;
+  font-size: 15px;
+}
+
+@media (max-width: 520px) {
+  .app-hero h1 { font-size: 23px; }
+  .app-lead { font-size: 16px; }
+  .app-btn { width: 100%; }
+}

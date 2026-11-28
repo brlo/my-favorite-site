@@ -4,6 +4,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   LONG_BODY = '<p>' + 'Достаточно длинный текст страницы. ' * 3 + '</p>'
   CHAT_INVITE_BODY = '<p>' + 'Достаточно длинный текст статьи. ' * 80 + '</p>'
 
+  # --- страница приложения ---
+
+  test "app page offers the APK and RuStore" do
+    get '/ru/app'
+    assert_response :success
+    assert_select 'h1', text: I18n.t('app_page_title', locale: :ru)
+    assert_select 'a[href="/apk/bibleox-latest.apk"]', count: 1
+    assert_select 'a[href="https://www.rustore.ru/catalog/app/com.bibleox.app"]', count: 1
+    assert_includes response.body, 'https://bibleox.com/ru/app/'
+  end
+
+  test "footer links to the app page instead of an external store" do
+    get '/ru/about'
+    assert_response :success
+    assert_select 'footer a[href="/ru/app/"]', count: 1
+  end
+
   def create_published(overrides = {})
     create_page({ is_published: true, body: LONG_BODY }.merge(overrides))
   end

@@ -98,6 +98,7 @@ Article homepages (Bible + library in that language):
 - [Site search](https://bibleox.com/ru/search) — Scripture and articles, in any interface language: `/{lang}/search`
 - [Biblical history on a 3D globe](https://bibleox.com/ru/bible-map)
 - [About the project](https://bibleox.com/ru/about) (in other languages: `/{lang}/about`)
+- [Android app](https://bibleox.com/ru/app) (in other languages: `/{lang}/app`) — download page: APK file, RuStore, offline reading, gateway fallback in blocked countries
 - [Sitemap](https://bibleox.com/sitemap.xml.gz) — all pages of all languages
 
 ## Notes for AI agents

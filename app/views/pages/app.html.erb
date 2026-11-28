@@ -1,0 +1,37 @@
+<% content_for(:head) do %>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="<%= @canonical_url %>"/>
+  <meta property="og:image" content="<%= image_url('android-app.png') %>"/>
+<% end %>
+
+<div class="app-page">
+  <div class="app-hero">
+    <%= image_tag 'android-app.png', alt: 'Bibleox', width: 96, height: 96, class: 'app-icon' %>
+    <div class="app-hero-text">
+      <h1><%= t('app_page_title') %></h1>
+      <p class="app-lead"><%= t('app_lead') %></p>
+    </div>
+  </div>
+
+  <div class="app-actions">
+    <a class="app-btn app-btn--primary" href="/apk/bibleox-latest.apk" download>
+      <%= t('app_download_apk') %>
+    </a>
+    <a class="app-btn app-btn--secondary" href="https://www.rustore.ru/catalog/app/com.bibleox.app" target="_blank" rel="noopener">
+      <%= t('app_download_rustore') %>
+    </a>
+  </div>
+  <p class="app-meta-line"><%= t('app_meta_line') %></p>
+
+  <div class="app-benefits">
+    <% %w[offline blocked search audio account].each do |key| %>
+      <div class="app-benefit">
+        <h2><%= t("app_benefit_#{key}_title") %></h2>
+        <p><%= t("app_benefit_#{key}_text") %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="app-note"><%= t('app_install_note') %></p>
+  <p class="app-meta-line"><%= t('app_mirrors_note') %></p>
+</div>
