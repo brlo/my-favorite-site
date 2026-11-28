@@ -65,11 +65,12 @@ docker exec -w /app/mobile bibleox sh scripts/gen-android-icons.sh
 резервный адрес из `src/lib/config.js` → `GATEWAYS`:
 
 1. `https://bibleox.com` — напрямую;
-2. `https://cdn.bibleox.com` — origin за Cloudflare: другой IP, кэш статики
-   на краю (работает там, где блокируют IP сервера, но не Cloudflare);
-3. `https://in.bibleox.com:8443` — шлюз в Индии;
-4. `https://5.253.30.241:8443` — тот же шлюз по IP, если домен не резолвится
-   (на IP выпущен отдельный сертификат Let's Encrypt, `-k` не нужен).
+2. `https://in.bibleox.com:8443` — шлюз в Индии;
+3. `https://5.253.30.241:8443` — тот же шлюз по IP, если домен не резолвится
+   (на IP выпущен отдельный сертификат Let's Encrypt, `-k` не нужен);
+4. `https://cdn.bibleox.com` — origin за Cloudflare, **последним**: в части
+   сетей (например, в РФ) CF режут, и он виснет на больших ответах. Нужен
+   только если недоступен сам индийский сервер.
 
 Как это работает (`src/lib/route.js`, `src/lib/net.js`):
 

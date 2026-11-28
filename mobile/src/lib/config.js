@@ -9,14 +9,15 @@ export const API_BASE = import.meta.env?.VITE_API_BASE ?? 'https://bibleox.com'
 const IS_CUSTOM_BASE = !!import.meta.env?.VITE_API_BASE
 
 export const GATEWAYS = IS_CUSTOM_BASE ? [] : [
-  // Cloudflare-прокси на origin: другой IP, кэш статики на краю.
-  // Работает там, где блокируют IP сервера, но не диапазоны Cloudflare.
-  { id: 'cf', base: 'https://cdn.bibleox.com', res: '/__res' },
   // Шлюз в Индии: свой IP и свой сертификат, не зависит от Cloudflare.
   { id: 'in', base: 'https://in.bibleox.com:8443', res: '/__res' },
   // Тот же шлюз по IP: нужен, когда не резолвится или подменяется домен.
   // Сертификат Let's Encrypt выпущен прямо на IP, проверка TLS проходит.
   { id: 'in-ip', base: 'https://5.253.30.241:8443', res: '/__res' },
+  // Cloudflare — последним: в части сетей (например, в РФ) CF режут,
+  // и тогда он виснет на больших ответах. Нужен только на случай,
+  // если недоступен сам индийский сервер.
+  { id: 'cf', base: 'https://cdn.bibleox.com', res: '/__res' },
 ]
 
 // Хосты, ссылки на которые открываем внутри приложения
