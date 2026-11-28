@@ -180,9 +180,9 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
       assert_select '.dash-list__row', text: /Скрытая/, count: 0
     end
 
-    # зелёная цифра — читают сейчас, серая — прочитали всего
-    assert_equal ['1', '3'], count_pair('Русская читаемая')
-    assert_equal ['2', '0'], count_pair('English read now')
+    # серая цифра — прочитали всего, зелёная — читают сейчас
+    assert_equal ['3', '1'], count_pair('Русская читаемая')
+    assert_equal ['0', '2'], count_pair('English read now')
     # у книги Библии серое число — всего читателей перевода
     assert_equal ['1', '1'], count_pair('Библия · Бытие')
   end
@@ -198,8 +198,14 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     assert_select '#bible-visits svg.dash-chart__svg', count: 1
+    assert_select '#bible-visits .dash-chart[data-controller="chart-hover"]', count: 1
     assert_select '#bible-visits .dash-chart__legend-row', count: 2
+    assert_select '#bible-visits .dash-chart__legend-row[data-series-code="ru"]', count: 1
+    assert_select '#bible-visits .dash-chart__series', count: 2
+    assert_select '#bible-visits .dash-chart__series[data-series-code="ru"]', count: 1
     assert_select '#bible-visits .dash-chart__line', count: 2
+    # у каждой линии есть широкая прозрачная полоса для наведения
+    assert_select '#bible-visits .dash-chart__hit', count: 2
 
     # слева — цвет перевода, название, сокращение языка и читатели за всё время
     assert_select '#bible-visits .dash-chart__legend-row:first-child' do
@@ -216,6 +222,9 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
 
     # точки ставятся только там, где были читатели: 2 у английского сегодня и 5+1 у русского
     assert_equal 3, css_select('#bible-visits .dash-chart__point').size
+    # у вершин — цифры для показа при наведении на линию
+    value_labels = css_select('#bible-visits .dash-chart__value-label').map { |element| element.text.strip }
+    assert_equal %w[1 2 5], value_labels.sort
   end
 
   private
@@ -228,7 +237,7 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal [yesterday.to_s, today.to_s], values
   end
 
-  # значения пары цифр в строке раздела «Читают сейчас»
+  # значения пары цифр в строке раздела «Читают сейчас»: сначала всего, потом сейчас
   def count_pair(label)
     row = css_select('#reading-now .dash-list__row').find { |tr| tr.text.include?(label) }
     assert row, "нет строки «#{label}» в «Читают сейчас»"

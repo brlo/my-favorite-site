@@ -678,6 +678,7 @@
   gap: 6px;
   padding: 3px 0;
   font-size: .82rem;
+  transition: opacity .15s ease;
 }
 
 .admin-ui .dash-chart__dot {
@@ -685,6 +686,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  transition: transform .15s ease;
 }
 
 .admin-ui .dash-chart__legend-name {
@@ -725,11 +727,68 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
+  pointer-events: none;
+  transition: stroke-width .15s ease;
+}
+
+.admin-ui .dash-chart__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 10;
+  pointer-events: stroke;
 }
 
 .admin-ui .dash-chart__point {
   stroke: var(--bg-card);
   stroke-width: 1;
+}
+
+.admin-ui .dash-chart__series {
+  transition: opacity .15s ease;
+}
+
+.admin-ui .dash-chart__value-label {
+  fill: var(--text-primary);
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: var(--bg-card);
+  stroke-width: 3px;
+  transition: opacity .15s ease;
+}
+
+/* Наведение: активная серия и её строка легенды — яркие, остальные притушены */
+.admin-ui .dash-chart.is-highlighting .dash-chart__series {
+  opacity: .12;
+}
+
+.admin-ui .dash-chart.is-highlighting .dash-chart__series.is-active {
+  opacity: 1;
+}
+
+.admin-ui .dash-chart.is-highlighting .dash-chart__legend-row {
+  opacity: .45;
+}
+
+.admin-ui .dash-chart.is-highlighting .dash-chart__legend-row.is-active {
+  opacity: 1;
+}
+
+.admin-ui .dash-chart__series.is-active .dash-chart__line {
+  stroke-width: 2.8;
+}
+
+.admin-ui .dash-chart__legend-row.is-active .dash-chart__dot {
+  transform: scale(1.4);
+}
+
+/* Цифры у вершин — только при наведении на линию, а не на строку легенды */
+.admin-ui .dash-chart.is-values .dash-chart__series.is-active .dash-chart__value-label {
+  opacity: 1;
 }
 
 /* Список статей внутри карточки повторяет ритм строк «Читают сейчас» */

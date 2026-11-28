@@ -44,13 +44,23 @@
     <% points = item[:values].each_with_index.map do |value, index|
          "#{x_at.call(index).round(1)},#{y_at.call(value).round(1)}"
        end.join(' ') %>
-    <polyline class="dash-chart__line" points="<%= points %>" style="stroke: <%= color %>" />
-    <% item[:values].each_with_index do |value, index| %>
-      <% next if value.to_i <= 0 %>
-      <circle class="dash-chart__point" cx="<%= x_at.call(index).round(1) %>"
-              cy="<%= y_at.call(value).round(1) %>" r="2.6" style="fill: <%= color %>">
-        <title><%= admin_bible_label(item[:code]) %>, <%= dates[index].strftime('%-d.%-m') %>: <%= value %></title>
-      </circle>
-    <% end %>
+    <g class="dash-chart__series" data-series-code="<%= item[:code] %>"
+       data-action="mouseenter->chart-hover#showSeries mouseleave->chart-hover#hide">
+      <polyline class="dash-chart__line" points="<%= points %>" style="stroke: <%= color %>" />
+      <%# Широкая прозрачная линия: по тонкой линии попасть курсором трудно %>
+      <polyline class="dash-chart__hit" points="<%= points %>" />
+      <% item[:values].each_with_index do |value, index| %>
+        <% next if value.to_i <= 0 %>
+        <% x = x_at.call(index).round(1) %>
+        <% y = y_at.call(value) %>
+        <circle class="dash-chart__point" cx="<%= x %>" cy="<%= y.round(1) %>" r="2.6"
+                style="fill: <%= color %>">
+          <title><%= admin_bible_label(item[:code]) %>, <%= dates[index].strftime('%-d.%-m') %>: <%= value %></title>
+        </circle>
+        <text class="dash-chart__value-label" x="<%= x %>"
+              y="<%= (y < pad_top + 12 ? y + 13 : y - 7).round(1) %>"
+              text-anchor="middle"><%= value %></text>
+      <% end %>
+    </g>
   <% end %>
 </svg>

@@ -28,7 +28,7 @@
       <p class="dash-card__lead">
         Страницы на всех языках и книги Библии, которые читают прямо сейчас (по JS-маячку).
         Отметка живёт до <%= ::PageVisits::READING_WINDOW / 60 %> минут после последнего сигнала.
-        Зелёная цифра — читают сейчас, серая — сколько прочитали за всё время.
+        Серая цифра — сколько прочитали за всё время, зелёная — читают сейчас.
       </p>
 
       <% if @reading_now.any? || @reading_now_bibles.any? %>
@@ -41,8 +41,8 @@
                 <span class="dash-badge" title="<%= page_lang_string_full(page.lang) %>"><%= page.lang %></span>
               </span>
               <span class="dash-counts">
-                <span class="dash-count" title="Читают сейчас: <%= count %>"><%= count %></span>
                 <span class="dash-count dash-count--total" title="Всего прочитали: <%= total %>"><%= total %></span>
+                <span class="dash-count" title="Читают сейчас: <%= count %>"><%= count %></span>
               </span>
             </li>
           <% end %>
@@ -55,8 +55,8 @@
                 <span class="dash-list__note"><%= ::I18n.t("bib_translations.#{content_lang}", default: content_lang) %></span>
               </span>
               <span class="dash-counts">
-                <span class="dash-count" title="Читают сейчас: <%= count %>"><%= count %></span>
                 <span class="dash-count dash-count--total" title="Всего читателей перевода: <%= total %>"><%= total %></span>
+                <span class="dash-count" title="Читают сейчас: <%= count %>"><%= count %></span>
               </span>
             </li>
           <% end %>
@@ -82,10 +82,11 @@
       </p>
 
       <% if bible_rows.any? %>
-        <div class="dash-chart">
+        <div class="dash-chart" data-controller="chart-hover">
           <ul class="dash-chart__legend">
             <% bible_rows.each do |code, total| %>
-              <li class="dash-chart__legend-row">
+              <li class="dash-chart__legend-row" data-series-code="<%= code %>"
+                  data-action="mouseenter->chart-hover#showLegend mouseleave->chart-hover#hide">
                 <span class="dash-chart__dot" style="background: <%= admin_bible_chart_color(code) %>" aria-hidden="true"></span>
                 <span class="dash-chart__legend-name">
                   <%= admin_bible_label(code) %>
