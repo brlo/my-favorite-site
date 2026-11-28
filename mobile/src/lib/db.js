@@ -18,6 +18,10 @@ const COLUMN_MIGRATIONS = {
   page_bodies: {
     lead: 'TEXT',
   },
+  verses: {
+    // сноски jp-box: {"1": "пояснение"} — появились после первой версии базы
+    notes: 'TEXT',
+  },
 }
 
 let conn = null
@@ -39,6 +43,7 @@ CREATE TABLE IF NOT EXISTS verses (
   chapter INTEGER NOT NULL,
   line INTEGER NOT NULL,
   text TEXT,
+  notes TEXT,
   PRIMARY KEY (tr, id)
 );
 CREATE INDEX IF NOT EXISTS verses_chapter ON verses (tr, book, chapter);
@@ -147,20 +152,30 @@ export async function initDb() {
     : await sqlite.createConnection(DB_NAME, false, 'no-encryption', SCHEMA_VERSION, false)
   await conn.open()
   await conn.execute(SCHEMA, true)
-  await ensureColumns()
+  const added = await ensureColumns()
+  // пакет jp-box, скачанный до появления сносок, нужно обновить: версия перевода
+  // на сервере не менялась, иначе сноски не придут никогда. Текст при этом
+  // остаётся на месте — перевод перекачается при следующей синхронизации.
+  if (added.includes('verses.notes')) await conn.run("UPDATE bibles SET version = NULL WHERE tr = 'jp-box'", [], false)
   await persist()
   return conn
 }
 
-// Идемпотентная миграция: добавляет недостающие колонки в уже созданные таблицы
+// Идемпотентная миграция: добавляет недостающие колонки в уже созданные таблицы.
+// Возвращает список добавленных колонок вида "verses.notes".
 async function ensureColumns() {
+  const added = []
   for (const [table, columns] of Object.entries(COLUMN_MIGRATIONS)) {
     const info = await conn.query(`PRAGMA table_info(${table})`)
     const present = new Set((info.values || []).map((row) => row.name))
     for (const [name, type] of Object.entries(columns)) {
-      if (!present.has(name)) await conn.run(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`, [], false)
+      if (!present.has(name)) {
+        await conn.run(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`, [], false)
+        added.push(`${table}.${name}`)
+      }
     }
   }
+  return added
 }
 
 // В браузере база живёт в памяти — сохраняем в IndexedDB после записи

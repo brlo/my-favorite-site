@@ -60,12 +60,13 @@ async function doInstall(tr) {
     const chunk = verses.slice(i, i + step)
     const rows = []
     const ftsRows = []
-    for (const [book, chapter, line, text] of chunk) {
+    for (const [book, chapter, line, text, notes] of chunk) {
       const id = verseId(book, chapter, line)
-      rows.push([tr, id, book, chapter, line, text])
+      // notes приходят только у jp-box (сноски-звёздочки), у остальных переводов null
+      rows.push([tr, id, book, chapter, line, text, notes ? JSON.stringify(notes) : null])
       ftsRows.push([id, norm(stripTags(text))])
     }
-    await insertMany('verses', ['tr', 'id', 'book', 'chapter', 'line', 'text'], rows)
+    await insertMany('verses', ['tr', 'id', 'book', 'chapter', 'line', 'text', 'notes'], rows)
     await insertMany(table, ['docid', 'norm'], ftsRows, { replace: false })
     installing[tr] = { stage: 'indexing', progress: Math.round(((i + chunk.length) / verses.length) * 100) }
   }
@@ -95,7 +96,7 @@ export async function ensureBible(tr) {
 
 export async function getChapter(tr, book, chapter) {
   await ensureBible(tr)
-  return query('SELECT line, text FROM verses WHERE tr = ? AND book = ? AND chapter = ? ORDER BY line', [tr, book, chapter])
+  return query('SELECT line, text, notes FROM verses WHERE tr = ? AND book = ? AND chapter = ? ORDER BY line', [tr, book, chapter])
 }
 
 // Переводы, у которых на сервере новая версия

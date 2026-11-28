@@ -12,13 +12,18 @@ module Offline
 
     # Переводы, доступные оффлайн. gr-ru — это подстрочник (служебные данные), его не отдаём.
     EXCLUDED_TR_CODES = %w[gr-ru].freeze
-    VERSE_TAGS = %w[j e i br ruby rb rt].freeze
+    VERSE_TAGS = %w[j mo e i br ruby rb rt].freeze
     PACKS_DIR = Rails.root.join('public', 's', 'offline')
     MAX_PAGES_PER_REQUEST = 100
     FEED_PER_PAGE = 10
     # Версия формата скелета. Клиент по ней понимает, что старую дельту
     # нужно один раз перечитать целиком: в ней нет новых полей страниц.
     SKELETON_VERSION = 2
+    # Версия формата пакета перевода. 2 — у стиха появился пятый элемент
+    # со сносками из data['notes'], а в допустимые теги добавлен <mo>
+    # (слова Богородицы). Старый пакет jp-box на устройстве нужно перекачать,
+    # поэтому в версию этого перевода добавляется суффикс (см. pack_version).
+    PACK_FORMAT = 2
 
     def tr_codes
       ::Rails.cache.fetch('offline:tr_codes', expires_in: 1.hour) do
@@ -31,8 +36,15 @@ module Offline
       ::Rails.cache.fetch('offline:bible_versions', expires_in: 10.minutes) do
         ::Verse.where(tr_code: tr_codes).group(:tr_code)
           .pluck(:tr_code, ::Arel.sql('MAX(updated_at)'), ::Arel.sql('COUNT(*)'))
-          .to_h { |tr, max_at, cnt| [tr, "#{max_at.to_i}-#{cnt}"] }
+          .to_h { |tr, max_at, cnt| [tr, pack_version(tr, "#{max_at.to_i}-#{cnt}")] }
       end
+    end
+
+    # Смена формата пакета не меняет стихи, поэтому MAX(updated_at) не изменится
+    # и приложение не увидит повода перекачать перевод. Для затронутого перевода
+    # добавляем к версии формат — тогда офлайн-копия обновится при синхронизации.
+    def pack_version(tr_code, version)
+      tr_code == 'jp-box' ? "#{version}-f#{PACK_FORMAT}" : version
     end
 
     # Главы, для которых есть аудио: { 'gen' => [1, 2, ...] }
@@ -61,6 +73,9 @@ module Offline
             zavet: b[:zavet],
             name: ::I18n.t("books.mid.#{code}", locale: locale, default: b[:name]),
             short: ::I18n.t("books.short.#{code}", locale: locale, default: code),
+            # церковные названия для кнопки 「正教」 в jp-box (как bib_book_name на сайте)
+            jp_box_name: ::JP_BOX_ORTHODOX_BOOKS[code],
+            jp_box_short: ::JP_BOX_ORTHODOX_SHORT[code],
             # токен heartbeat «Читают сейчас» для глав этой книги
             reading_token: ::PageVisits.bible_visit_token(code),
           }
@@ -90,9 +105,17 @@ module Offline
     def build_bible_pack(tr_code, version, path)
       ::FileUtils.mkdir_p(PACKS_DIR)
       sanitizer = ::Rails::Html::SafeListSanitizer.new
+      # сноски-звёздочки {{1}} лежат в data['notes'] (сейчас только у jp-box);
+      # отдельный запрос, чтобы не тянуть большие data всех стихов перевода
+      notes = ::Verse.where(tr_code: tr_code).where("data->'notes' IS NOT NULL")
+        .pluck(:book, :chapter, :line, :data)
+        .to_h { |book, ch, line, data| [[book, ch, line], data['notes'].presence] }
       verses = ::Verse.where(tr_code: tr_code).order(:book_id, :chapter, :line)
         .pluck(:book, :chapter, :line, :text)
-        .map { |book, ch, line, text| [book, ch, line, sanitizer.sanitize(text, tags: VERSE_TAGS)] }
+        .map do |book, ch, line, text|
+          # пятый элемент — сноски стиха, у большинства переводов их нет (null)
+          [book, ch, line, sanitizer.sanitize(text, tags: VERSE_TAGS), notes[[book, ch, line]]]
+        end
 
       data = { tr_code: tr_code, version: version, verses: verses }
 

@@ -14,6 +14,7 @@
   --border: #e2dfd5;
   --mark: #faf594;
   --jesus: #c54a4a;
+  --mary: #2f6fb0;
   --gold: #a07c10;
   --text-size: 18px;
   --nav-h: 58px;
@@ -32,6 +33,7 @@
     --border: #33343a;
     --mark: #6b6420;
     --jesus: #e07a7a;
+    --mary: #7fb2e5;
     --gold: #d6b04a;
     color-scheme: dark;
   }
@@ -46,6 +48,7 @@
   --border: #33343a;
   --mark: #6b6420;
   --jesus: #e07a7a;
+  --mary: #7fb2e5;
   --gold: #d6b04a;
   color-scheme: dark;
 }
@@ -61,7 +64,9 @@ html, body {
 }
 a { color: var(--accent); }
 mark { background: var(--mark); color: inherit; border-radius: 2px; }
+/* слова Христа и Богородицы (jp-box, как на сайте) */
 j { color: var(--jesus); }
+mo { color: var(--mary); }
 img { max-width: 100%; height: auto; }
 
 .app { min-height: 100vh; }
@@ -92,6 +97,8 @@ img { max-width: 100%; height: auto; }
   border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
 }
 .tr-select.small { max-width: 46%; font-size: 14px; }
+/* jp-box: строка с переключателем традиционной лексики 「正教」 под шапкой главы */
+.chapter-tools { display: flex; justify-content: flex-end; margin: -6px 0 6px; }
 
 /* ---------- нижняя навигация ---------- */
 .bottom-nav {
@@ -166,6 +173,19 @@ img { max-width: 100%; height: auto; }
 .verse-num { font-size: 0.65em; color: var(--muted); vertical-align: super; margin-inline-end: 4px; font-family: sans-serif; }
 .zero-verse { font-style: italic; color: var(--muted); }
 .bib-comment { font-size: 0.7em; margin-inline-start: 6px; font-family: sans-serif; }
+/* jp-box: сноска-звёздочка к слову и подсказка к ней (позиционируется из BibleChapter) */
+.bib-note {
+  font-size: 0.6em; vertical-align: super; margin-inline-start: 0.1em;
+  cursor: help; color: var(--muted); font-style: normal;
+}
+.bib-note-tip {
+  position: fixed; z-index: 80; max-width: min(22rem, 92vw);
+  padding: 7px 10px; border-radius: 6px;
+  background: var(--text); color: var(--bg);
+  font-size: 14px; line-height: 1.5; font-weight: normal; text-align: start;
+  overflow-wrap: anywhere; box-shadow: 0 4px 14px #0000004d;
+  pointer-events: none;
+}
 .csl { font-family: 'Ponomar', Verdana, Tahoma; font-size: 1.3em; line-height: 1.5em; }
 .text-detailed { line-height: 1.9; }
 .prev-next { display: flex; justify-content: space-between; gap: 10px; margin: 24px 0 8px; }

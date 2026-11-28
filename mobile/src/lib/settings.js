@@ -14,6 +14,7 @@ export const settings = reactive({
   pagesLang: uiLang.value,
   fontSize: 18,
   theme: 'auto',
+  jpBoxOrthodox: false, // jp-box: калька с традиционной лексикой 「正教」
   lastRead: null, // {tr, book, chapter}
   lastPage: null, // {lang, path}
   ...load(),

@@ -7,11 +7,15 @@ import { settings } from '../lib/settings.js'
 import { books, bibleList, booksByCode } from '../lib/manifest.js'
 import { installedBibles } from '../lib/bible.js'
 import { chapterRoute } from '../router.js'
+import { jpBoxBookName } from '../lib/jpbox.js'
+import CalqueToggle from '../components/CalqueToggle.vue'
 
 const route = useRoute()
 const router = useRouter()
 const tr = computed(() => route.params.tr || settings.bible)
 const openBook = ref(route.query.book || null)
+// названия книг jp-box в режиме 「正教」 — церковные, как на сайте
+const isOrthodox = computed(() => tr.value === 'jp-box' && settings.jpBoxOrthodox)
 const installed = ref({})
 
 onMounted(async () => {
@@ -51,15 +55,17 @@ function toggleBook(code) {
       </select>
     </header>
 
+    <CalqueToggle v-if="tr === 'jp-box'" />
+
     <router-link v-if="last" class="continue-btn" :to="chapterRoute(last.tr, last.book, last.chapter)">
-      {{ t('continue_reading') }}: {{ booksByCode[last.book]?.name || last.book }} {{ last.chapter }}
+      {{ t('continue_reading') }}: {{ jpBoxBookName(booksByCode[last.book], isOrthodox) }} {{ last.chapter }}
     </router-link>
 
     <section v-for="[title, list] in [[t('nt'), nt], [t('ot'), ot]]" :key="title" class="books">
       <h2>{{ title }}</h2>
       <div v-for="b in list" :key="b.code" :id="`book-${b.code}`" class="book">
         <button class="book-name" :class="{ open: openBook === b.code }" @click="toggleBook(b.code)">
-          {{ b.name }}
+          {{ jpBoxBookName(b, isOrthodox) }}
         </button>
         <div v-if="openBook === b.code" class="chapters-grid">
           <router-link v-for="n in b.chapters" :key="n" :to="chapterRoute(tr, b.code, n)">{{ n }}</router-link>

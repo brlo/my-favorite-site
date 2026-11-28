@@ -23,6 +23,9 @@ class Api::OfflineControllerTest < ActionDispatch::IntegrationTest
 
     gen = json_body['books'].find { |book| book['code'] == 'gen' }
     assert_equal ::PageVisits.bible_visit_token('gen'), gen['reading_token']
+    # названия для кнопки 「正教」 в jp-box
+    assert_equal ::JP_BOX_ORTHODOX_BOOKS['gen'], gen['jp_box_name']
+    assert_equal ::JP_BOX_ORTHODOX_SHORT['gen'], gen['jp_box_short']
   end
 
   test 'скелет отдаёт лид, цвета подложки и теги страницы' do

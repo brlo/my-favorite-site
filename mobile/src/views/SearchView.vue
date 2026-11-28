@@ -8,6 +8,7 @@ import { bibleList, booksByCode } from '../lib/manifest.js'
 import { searchBible, installedBibles, ensureBible, installing } from '../lib/bible.js'
 import { searchTitles, searchTexts, usedLangs, ensureSkeleton } from '../lib/materials.js'
 import { queryTerms, highlightText, snippet, stripTags } from '../lib/text.js'
+import { jpBoxPlain, jpBoxBookName } from '../lib/jpbox.js'
 import { chapterRoute, pageRoute } from '../router.js'
 import StatusNote from '../components/StatusNote.vue'
 
@@ -67,7 +68,10 @@ async function run() {
 }
 
 function hl(html) {
-  return highlightText(stripTags(html), terms.value)
+  // у jp-box в тексте стиха стоят калька {A|B} и сноски {{n}} — в выдаче их не показываем;
+  // вариант кальки берём тот же, что выбран в читалке 「正教」
+  const src = tr.value === 'jp-box' ? jpBoxPlain(html, settings.jpBoxOrthodox) : html
+  return highlightText(stripTags(src), terms.value)
 }
 
 function toggleExpand(id) {
@@ -109,7 +113,7 @@ function toggleExpand(id) {
         class="result"
         :to="chapterRoute(tr, v.book, v.chapter, v.line)"
       >
-        <div class="result-ref">{{ booksByCode[v.book]?.short || v.book }} {{ v.chapter }}:{{ v.line }}</div>
+        <div class="result-ref">{{ jpBoxBookName(booksByCode[v.book], tr === 'jp-box' && settings.jpBoxOrthodox, true) }} {{ v.chapter }}:{{ v.line }}</div>
         <div class="result-text" v-html="hl(v.text)"></div>
       </router-link>
     </template>
