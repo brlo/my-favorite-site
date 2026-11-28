@@ -153,6 +153,10 @@ docker exec -w /app/mobile bibleox sh scripts/gen-android-icons.sh
 Android для приложений вне Play. «×» откладывает предложение до следующей
 версии.
 
+Полная процедура выпуска версии — `docs/mobile-release.md`: версия и
+`versionCode`, сборка, проверка подписи, выкладка APK, `bibleox-latest.apk` и
+`version.json`, проверка на всех входах и откат.
+
 ## Сервер
 
 - `app/controllers/api/offline_controller.rb`, `app/services/offline/export.rb` — чтение: скелет, тексты, лента, токены.

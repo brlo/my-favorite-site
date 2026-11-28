@@ -58,6 +58,12 @@ docker exec bibpostgres psql -U bibleox bibleox_development -t -A -c "SELECT ...
 
 `public/llms.txt` — описание сайта для ИИ-краулеров (стандарт llmstxt.org): схема адресов, переводы Библии, коды книг, разделы статей, языковые входы. Отдаётся статикой, как `robots.txt`, обновляется деплоем. Дополнять при появлении нового перевода Библии, нового языка статей (вход в Language versions + разделы этого языка) и при изменениях схемы адресов; новые ссылки проверять на живой странице.
 
+## Мобильное приложение
+
+- Сборка и выкладка APK — `docs/mobile-release.md`; в сессии есть скилл `mobile-release` (`.dsh/skills/mobile-release/SKILL.md`).
+- APK, `bibleox-latest.apk` (симлинк для `/app`) и `version.json` лежат на сервере в `/var/www/apk`, вне репозитория. Выкладка — запись на прод: только по явному подтверждению и отдельно от сборки.
+- Перед сборкой поднять `versionCode` и совпадающие версии в `mobile/package.json` и `versionName`; keystore не пересоздавать.
+
 ## Прод и деплой
 
 - Прод: `ssh bibleox`. Сайт: https://bibleox.com/
