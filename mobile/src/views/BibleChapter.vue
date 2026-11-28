@@ -16,6 +16,7 @@ import { isHistoryRestore } from '../lib/scroll.js'
 import { sendBibleReading } from '../lib/visit.js'
 import StatusNote from '../components/StatusNote.vue'
 import CalqueToggle from '../components/CalqueToggle.vue'
+import FuriganaToggle from '../components/FuriganaToggle.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,6 +56,8 @@ const verses = computed(() => rows.value.map((v) => ({
     ? jpBoxVerse(v.text, notesOf(v.notes), { orthodox: isOrthodox.value })
     : tr === 'jp-ni' ? rubyfy(v.text) : v.text,
 })))
+// кнопка фуриганы — только там, где приложение само строит <ruby> и в главе есть что скрывать
+const showFuriganaToggle = computed(() => (tr === 'jp-box' || tr === 'jp-ni') && rows.value.some((v) => String(v.text).includes('[')))
 const isRtlContent = RTL_BIBS.includes(tr)
 const title = computed(() => {
   const name = jpBoxBookName(info.value, isOrthodox.value) || book
@@ -233,7 +236,10 @@ function onTouchEnd(e) {
       </select>
     </header>
 
-    <CalqueToggle v-if="tr === 'jp-box'" />
+    <div v-if="tr === 'jp-box' || showFuriganaToggle" class="chapter-tools">
+      <CalqueToggle v-if="tr === 'jp-box'" />
+      <FuriganaToggle v-if="showFuriganaToggle" />
+    </div>
 
     <button v-if="audioUrl" class="btn listen-btn" @click="listen">
       {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
@@ -244,7 +250,7 @@ function onTouchEnd(e) {
     <article
       v-if="!loading && !error"
       class="verses"
-      :class="bibFontClass(tr)"
+      :class="[bibFontClass(tr), { 'no-furigana': settings.furiganaOff }]"
       :dir="isRtlContent ? 'rtl' : 'ltr'"
       :style="{ fontSize: 'var(--text-size)' }"
       @click="onTextClick"

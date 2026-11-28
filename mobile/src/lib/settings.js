@@ -15,6 +15,7 @@ export const settings = reactive({
   fontSize: 18,
   theme: 'auto',
   jpBoxOrthodox: false, // jp-box: калька с традиционной лексикой 「正教」
+  furiganaOff: false, // скрыть фуригану (как кнопка в text-bar на сайте)
   lastRead: null, // {tr, book, chapter}
   lastPage: null, // {lang, path}
   ...load(),

@@ -9,6 +9,7 @@ import { installedBibles } from '../lib/bible.js'
 import { chapterRoute } from '../router.js'
 import { jpBoxBookName } from '../lib/jpbox.js'
 import CalqueToggle from '../components/CalqueToggle.vue'
+import FuriganaToggle from '../components/FuriganaToggle.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +17,8 @@ const tr = computed(() => route.params.tr || settings.bible)
 const openBook = ref(route.query.book || null)
 // названия книг jp-box в режиме 「正教」 — церковные, как на сайте
 const isOrthodox = computed(() => tr.value === 'jp-box' && settings.jpBoxOrthodox)
+// у этих переводов приложение строит <ruby>, поэтому фуригану есть что скрывать
+const canToggleFurigana = computed(() => tr.value === 'jp-box' || tr.value === 'jp-ni')
 const installed = ref({})
 
 onMounted(async () => {
@@ -55,7 +58,10 @@ function toggleBook(code) {
       </select>
     </header>
 
-    <CalqueToggle v-if="tr === 'jp-box'" />
+    <div v-if="canToggleFurigana" class="chapter-tools">
+      <CalqueToggle v-if="tr === 'jp-box'" />
+      <FuriganaToggle />
+    </div>
 
     <router-link v-if="last" class="continue-btn" :to="chapterRoute(last.tr, last.book, last.chapter)">
       {{ t('continue_reading') }}: {{ jpBoxBookName(booksByCode[last.book], isOrthodox) }} {{ last.chapter }}
