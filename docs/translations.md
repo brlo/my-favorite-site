@@ -1,5 +1,7 @@
 # Переводы статей
 
+**Статус:** канон (действующая процедура; правится вместе с кодом).
+
 > Для святоотеческой библиотеки на новом языке сначала `docs/library-pipeline.md`.
 
 Рабочая инструкция для агентов при переводе/правке статей (в т.ч. через импорт YAML). Для китайского проекта см. также `docs/chinese-translations.md`, для японского — `docs/japanese-translations.md`; для английского проекта святых отцов — `docs/english-translation-plan.md` (цитаты — `docs/english-quotes-project.md`, библиотека — `docs/english-library-project.md`).

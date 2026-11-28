@@ -1,8 +1,11 @@
 # jp-box: состояние перевода и как продолжить
 
+**Статус:** состояние (обновляется по ходу работы; порядок работы — в каноне).
+
 Итог на 2026-11-29: перевод **завершён целиком** — 77 книг, 1362 главы,
 37 146 стихов; на проде и в dev одно и то же (`jp-box`, прод — коммит `1ac55d8`).
-Подробный журнал решений и принципы — в `docs/japanese-bible.md` (читать первым).
+Правила и принципы — `docs/japanese-bible.md` (читать первым), журнал решений —
+`docs/japanese-bible-journal.md`.
 
 ## Что решено
 
@@ -48,7 +51,7 @@ docker exec bibleox bash -lc 'cd /app && BOOK=is bin/rails runner script/transla
 # импорт в dev
 docker exec bibleox bash -lc 'cd /app && IMPORT=1 bin/rails runner script/translations/bible/jp_box_build.rb'
 
-# деплой — только по команде, через замок tmp/deploy.lock
+# деплой — только по команде; замок скрипт берёт сам (--status покажет, кто держит)
 bash bin/bib_deploy.sh
 # на проде после деплоя:
 ssh bibleox 'sudo docker exec bibleox bash -lc "cd /app && IMPORT=1 bin/rails runner script/translations/bible/jp_box_build.rb"'
