@@ -517,6 +517,19 @@
   text-align: center;
 }
 
+/* Пара цифр в строке: зелёная — читают сейчас, серая — прочитали всего */
+.admin-ui .dash-counts {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.admin-ui .dash-count--total {
+  background: rgba(120, 120, 120, .12);
+  color: var(--text-secondary);
+}
+
 /* Последние реакции: вид реакции подписан словом, итоги по видам — в подвале карточки */
 .admin-ui .dash-reaction {
   display: inline-flex;
@@ -542,7 +555,7 @@
   white-space: nowrap;
 }
 
-/* Вспомогательные карточки недельной и вчерашней статистики */
+/* Вспомогательные карточки недельной и сравнительной статистики */
 .admin-ui .dash-stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -597,6 +610,128 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Сравнительные таблицы «вчера / сегодня»: две колонки чисел справа */
+.admin-ui .dash-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+
+.admin-ui .dash-compare th {
+  padding: 2px 0 4px;
+  color: var(--text-secondary);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-align: right;
+}
+
+.admin-ui .dash-compare th:first-child {
+  text-align: left;
+}
+
+.admin-ui .dash-compare abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+.admin-ui .dash-compare td {
+  padding: 4px 0;
+  border-top: 1px dashed var(--border-main);
+  vertical-align: baseline;
+}
+
+.admin-ui .dash-compare tbody tr:first-child td {
+  border-top: 0;
+}
+
+.admin-ui .dash-compare__label {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.admin-ui .dash-compare__value {
+  width: 4.5em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Недельный график переводов Библии: слева легенда, справа линии по дням */
+.admin-ui .dash-chart {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.admin-ui .dash-chart__legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-ui .dash-chart__legend-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: .82rem;
+}
+
+.admin-ui .dash-chart__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.admin-ui .dash-chart__legend-name {
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.admin-ui .dash-chart__legend-total {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-ui .dash-chart__plot {
+  min-width: 0;
+}
+
+.admin-ui .dash-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-ui .dash-chart__grid {
+  stroke: var(--border-main);
+  stroke-width: 1;
+}
+
+.admin-ui .dash-chart__axis-label {
+  fill: var(--text-secondary);
+  font-size: 10px;
+}
+
+.admin-ui .dash-chart__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.admin-ui .dash-chart__point {
+  stroke: var(--bg-card);
+  stroke-width: 1;
+}
+
 /* Список статей внутри карточки повторяет ритм строк «Читают сейчас» */
 .admin-ui .dash-card__list .list-item {
   padding: 8px 0;
@@ -606,6 +741,12 @@
 
 .admin-ui .dash-card__list .list-item:first-child {
   border-top: 0;
+}
+
+@media (max-width: 760px) {
+  .admin-ui .dash-chart {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {

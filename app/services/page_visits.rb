@@ -87,9 +87,14 @@ class PageVisits
       int_to_human_s(::RedisConnectionPool.get("vis#{Date.today}"))
     end
 
+    # Даты последней недели включительно по сегодняшний день — от старой к новой
+    def week_dates
+      (6.days.ago.to_date..Date.today).to_a
+    end
+
     # счётчики общих посещений за последнюю неделю
     def week_visits
-      days = (6.days.ago.to_date..Date.today).to_a.map(&:to_s)
+      days = week_dates.map(&:to_s)
       hash = {}
       {
         'Люди': '',
@@ -218,6 +223,15 @@ class PageVisits
     # код перевода => читателей за дату
     def day_top_bibles(date)
       stat_hash("#{BIBLE_VISITS_DAY_PREFIX}#{date}")
+    end
+
+    # Читатели переводов по дням за последнюю неделю:
+    # {код перевода => [за первый день, ..., за сегодня]}
+    def week_bible_visits
+      per_day = week_dates.map { |date| day_top_bibles(date) }
+      ::BIB_LANG_TO_LOCALE.keys.to_h do |code|
+        [code, per_day.map { |counts| counts[code].to_i }]
+      end
     end
 
     # Кто читает сейчас: общее число читателей, топ страниц и книг Библии

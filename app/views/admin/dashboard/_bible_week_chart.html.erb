@@ -1,0 +1,56 @@
+<%# locals: dates: [Date, ...], series: [{code:, values: [число, ...]}, ...] — общий график по дням %>
+<% width = 720 %>
+<% height = 220 %>
+<% pad_left = 42 %>
+<% pad_right = 26 %>
+<% pad_top = 10 %>
+<% pad_bottom = 24 %>
+<% plot_width = width - pad_left - pad_right %>
+<% plot_height = height - pad_top - pad_bottom %>
+
+<% max_value = series.flat_map { |item| item[:values] }.map(&:to_i).max.to_i %>
+<% step = admin_dash_chart_step(max_value) %>
+<% y_max = step * [(max_value.to_f / step).ceil, 1].max %>
+<% point_count = dates.size %>
+<% x_at = lambda do |index|
+     if point_count > 1
+       pad_left + plot_width * index / (point_count - 1.0)
+     else
+       pad_left + plot_width / 2.0
+     end
+   end %>
+<% y_at = ->(value) { pad_top + plot_height - (value.to_i.to_f / y_max * plot_height) } %>
+
+<svg class="dash-chart__svg" viewBox="0 0 <%= width %> <%= height %>" role="img"
+     aria-label="Читатели переводов Библии за последнюю неделю по дням">
+  <title>Читатели переводов Библии за последнюю неделю по дням</title>
+
+  <% (0..(y_max / step)).each do |i| %>
+    <% value = i * step %>
+    <% y = y_at.call(value) %>
+    <line class="dash-chart__grid" x1="<%= pad_left %>" y1="<%= y.round(1) %>"
+          x2="<%= width - pad_right %>" y2="<%= y.round(1) %>" />
+    <text class="dash-chart__axis-label" x="<%= pad_left - 6 %>" y="<%= (y + 3.5).round(1) %>"
+          text-anchor="end"><%= ::PageVisits.int_to_human_s(value) %></text>
+  <% end %>
+
+  <% dates.each_with_index do |date, index| %>
+    <text class="dash-chart__axis-label" x="<%= x_at.call(index).round(1) %>" y="<%= height - 8 %>"
+          text-anchor="middle"><%= admin_dash_day_label(date) %></text>
+  <% end %>
+
+  <% series.each do |item| %>
+    <% color = admin_bible_chart_color(item[:code]) %>
+    <% points = item[:values].each_with_index.map do |value, index|
+         "#{x_at.call(index).round(1)},#{y_at.call(value).round(1)}"
+       end.join(' ') %>
+    <polyline class="dash-chart__line" points="<%= points %>" style="stroke: <%= color %>" />
+    <% item[:values].each_with_index do |value, index| %>
+      <% next if value.to_i <= 0 %>
+      <circle class="dash-chart__point" cx="<%= x_at.call(index).round(1) %>"
+              cy="<%= y_at.call(value).round(1) %>" r="2.6" style="fill: <%= color %>">
+        <title><%= admin_bible_label(item[:code]) %>, <%= dates[index].strftime('%-d.%-m') %>: <%= value %></title>
+      </circle>
+    <% end %>
+  <% end %>
+</svg>

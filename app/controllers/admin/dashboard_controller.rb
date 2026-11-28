@@ -23,7 +23,7 @@ module Admin
         @today_stats.top_pages = top_pages(today)
         @yesterday_stats.top_pages = top_pages(yesterday)
 
-        prepare_bible_visits(today, yesterday)
+        prepare_bible_visits
         prepare_reading_now
         prepare_reactions
       end
@@ -47,18 +47,18 @@ module Admin
       )
     end
 
-    # топ статей за дату: [[название, просмотры], ...]
+    # топ статей за дату: [[id, название, просмотры], ...]
     def top_pages(date)
       day_top = ::PageVisits.day_top_pages(date).first(10)
       titles = ::Page.where(id: day_top.map(&:first)).pluck(:id, :title).to_h
-      day_top.map { |id, count| [titles[id.to_i], count] }
+      day_top.map { |id, count| [id.to_i, titles[id.to_i], count] }
     end
 
-    # Читатели переводов Библии: всего и за сегодня/вчера (heartbeat главы)
-    def prepare_bible_visits(today, yesterday)
+    # Читатели переводов Библии: всего и по дням последней недели (график)
+    def prepare_bible_visits
       @bible_visits = ::PageVisits.bible_visits
-      @today_bible_visits = ::PageVisits.day_top_bibles(today)
-      @yesterday_bible_visits = ::PageVisits.day_top_bibles(yesterday)
+      @bible_week_dates = ::PageVisits.week_dates
+      @bible_week_visits = ::PageVisits.week_bible_visits
     end
 
     # Страницы всех языков и книги Библии, которые читают прямо сейчас (общий Redis-ключ «reading»)
@@ -76,6 +76,8 @@ module Admin
 
       @reading_now = data.pages.filter_map { |id, count| [pages[id], count] if pages[id] }.first(10)
       @reading_now_bibles = data.bibles
+      # Всего прочитали: накопленные счётчики страниц за всё время
+      @reading_now_visits = ::PageVisits.visits(@reading_now.map { |page, _count| page.id }) if @reading_now.any?
     end
 
     # Последние реакции читателей: одна реакция на IP, поэтому это число людей, а не просмотров.

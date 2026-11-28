@@ -1,0 +1,19 @@
+<%# locals: rows: [[подпись, вчера, сегодня], ...], kind: — таблица с двумя колонками чисел %>
+<table class="dash-compare" data-kind="<%= kind %>">
+  <thead>
+    <tr>
+      <th scope="col"></th>
+      <th scope="col"><abbr title="Вчера">Вч.</abbr></th>
+      <th scope="col"><abbr title="Сегодня">Сгд.</abbr></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% rows.each do |label, yesterday, today| %>
+      <tr>
+        <td class="dash-compare__label"><%= label %></td>
+        <td class="dash-compare__value"><%= yesterday %></td>
+        <td class="dash-compare__value"><%= today %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -205,6 +205,28 @@ class PageVisitsTest < ActiveSupport::TestCase
     assert_empty PageVisits.reading_now.bibles
   end
 
+  test 'week_dates отдаёт семь дней включительно по сегодня' do
+    dates = PageVisits.week_dates
+
+    assert_equal 7, dates.size
+    assert_equal 6.days.ago.to_date, dates.first
+    assert_equal Date.today, dates.last
+  end
+
+  test 'week_bible_visits раскладывает читателей переводов по дням недели' do
+    PageVisits.touch_bible_reading('gen', ip: '10.0.6.1', content_lang: 'eng-nkjv')
+    PageVisits.touch_bible_reading('gen', ip: '10.0.6.2', content_lang: 'eng-nkjv')
+    PageVisits.touch_bible_reading('gen', ip: '10.0.6.3', content_lang: 'ru')
+    ::RedisConnectionPool.hincrby("btop#{Date.yesterday}", 'ru', 4)
+
+    week = PageVisits.week_bible_visits
+
+    assert_equal ::BIB_LANG_TO_LOCALE.keys.size, week.size
+    assert_equal [0, 0, 0, 0, 0, 0, 2], week['eng-nkjv']
+    assert_equal [0, 0, 0, 0, 0, 4, 1], week['ru']
+    assert_equal 7, week['jp-ni'].size
+  end
+
   private
 
   # значения строк сегодняшнего дня, ключи строками:
@@ -230,7 +252,9 @@ class PageVisitsTest < ActiveSupport::TestCase
   # счётчики переводов и метки «уже учтён»: их заводят все тесты с heartbeat'ом главы
   def bible_stat_keys
     ::RedisConnectionPool.pool.with do |redis|
-      redis.keys('vis:b:*') + redis.keys('bvis:*') + redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{@day}")
+      redis.keys('vis:b:*') + redis.keys('bvis:*') +
+        redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{@day}") +
+        redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{Date.yesterday}")
     end
   end
 end

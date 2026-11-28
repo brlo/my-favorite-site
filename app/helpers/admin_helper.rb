@@ -157,4 +157,68 @@ module AdminHelper
   def admin_time(time)
     time ? l(time.in_time_zone, format: '%Y-%m-%d %H:%M') : '—'
   end
+
+  # Строки сравнительной таблицы «вчера / сегодня»: объединение ключей двух срезов.
+  # Порядок — по убыванию суммы, отсутствующее значение показываем нулём.
+  def admin_compare_rows(yesterday, today, limit: 10)
+    y = yesterday.to_a.first(limit).to_h { |key, count| [key, count.to_i] }
+    t = today.to_a.first(limit).to_h { |key, count| [key, count.to_i] }
+    (y.keys | t.keys)
+      .sort_by { |key| [-(y[key].to_i + t[key].to_i), key.to_s] }
+      .map { |key| [key, y[key].to_i, t[key].to_i] }
+  end
+
+  # То же для топа статей: элементы [id, название, просмотры]
+  def admin_compare_articles(yesterday, today, limit: 10)
+    y = (yesterday || []).first(limit).to_h { |id, title, count| [id, [title, count.to_i]] }
+    t = (today || []).first(limit).to_h { |id, title, count| [id, [title, count.to_i]] }
+    (y.keys | t.keys)
+      .sort_by { |id| [-(y.dig(id, 1).to_i + t.dig(id, 1).to_i), (y.dig(id, 0) || t.dig(id, 0)).to_s] }
+      .map do |id|
+        [y.dig(id, 0) || t.dig(id, 0) || "Статья ##{id}", y.dig(id, 1).to_i, t.dig(id, 1).to_i]
+      end
+  end
+
+  # Палитра линий недельного графика переводов: оттенки разнесены по кругу,
+  # а соседние различаются ещё и светлотой — иначе близкие hue сливаются.
+  BIBLE_CHART_COLORS = 24.times.map do |index|
+    hue = (index * 360.0 / 24).round
+    lightness = index.even? ? 45 : 62
+    "hsl(#{hue}, 70%, #{lightness}%)"
+  end.freeze
+
+  # Цвет перевода на недельном графике: постоянный для кода, чтобы линия не меняла
+  # цвет при перестановке строк.
+  def admin_bible_chart_color(code)
+    index = ::BIB_LANG_TO_LOCALE.keys.index(code) || 0
+    BIBLE_CHART_COLORS[index % BIBLE_CHART_COLORS.size]
+  end
+
+  # Подпись дня под графиком: «пн 24»
+  def admin_dash_day_label(date)
+    "#{%w[вс пн вт ср чт пт сб][date.wday]} #{date.day}"
+  end
+
+  # Шаг сетки графика (1, 2, 5 или 10 с нужным порядком), чтобы ось была читаемой
+  def admin_dash_chart_step(max_value)
+    return 1 if max_value.to_i <= 4
+
+    raw = max_value / 4.0
+    magnitude = 10 ** Math.log10(raw).floor
+    normalized = raw / magnitude
+    factor = if normalized <= 1
+               1
+             elsif normalized <= 2
+               2
+             elsif normalized <= 5
+               5
+             else
+               10
+             end
+    (factor * magnitude).round
+  end
+
+  def admin_bible_label(code)
+    ::I18n.t("bib_translations.#{code}", default: code)
+  end
 end

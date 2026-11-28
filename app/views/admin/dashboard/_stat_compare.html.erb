@@ -1,0 +1,5 @@
+<%# locals: title:, kind:, rows: [[подпись, вчера, сегодня], ...] — карточка в сетке дневной статистики %>
+<div class="dash-stat dash-stat--compare" data-kind="<%= kind %>">
+  <h3 class="dash-stat__title"><%= title %></h3>
+  <%= render 'admin/dashboard/compare_table', rows: rows, kind: kind %>
+</div>
