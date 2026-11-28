@@ -1,11 +1,34 @@
 // Адрес сайта. В разработке пусто — запросы идут через прокси vite.
 export const API_BASE = import.meta.env?.VITE_API_BASE ?? 'https://bibleox.com'
 
+// Резервные адреса на случай, если основной домен блокируют.
+// Шлюз отдаёт тот же сайт и API по тем же путям, а статику
+// res.bibleox.com — под префиксом /__res.
+// В dev-сборке с явным VITE_API_BASE (телефон в той же wi-fi) шлюзы не нужны:
+// недоступный локальный сервер не должен уводить приложение на прод-шлюз.
+const IS_CUSTOM_BASE = !!import.meta.env?.VITE_API_BASE
+
+export const GATEWAYS = IS_CUSTOM_BASE ? [] : [
+  // Cloudflare-прокси на origin: другой IP, кэш статики на краю.
+  // Работает там, где блокируют IP сервера, но не диапазоны Cloudflare.
+  { id: 'cf', base: 'https://cdn.bibleox.com', res: '/__res' },
+  // Шлюз в Индии: свой IP и свой сертификат, не зависит от Cloudflare.
+  { id: 'in', base: 'https://in.bibleox.com:8443', res: '/__res' },
+  // Тот же шлюз по IP: нужен, когда не резолвится или подменяется домен.
+  // Сертификат Let's Encrypt выпущен прямо на IP, проверка TLS проходит.
+  { id: 'in-ip', base: 'https://5.253.30.241:8443', res: '/__res' },
+]
+
 // Хосты, ссылки на которые открываем внутри приложения
 export const SITE_HOSTS = ['bibleox.com', 'www.bibleox.com', 'localhost']
 try {
   if (API_BASE) SITE_HOSTS.push(new URL(API_BASE).hostname)
 } catch {}
+for (const g of GATEWAYS) {
+  try {
+    SITE_HOSTS.push(new URL(g.base).hostname)
+  } catch {}
+}
 
 // Как часто синхронизироваться в фоне (мс)
 export const SYNC_INTERVAL = 10 * 60 * 1000
@@ -23,7 +46,7 @@ export const bibForLocale = (loc) => LOCALE_TO_BIB[loc] || 'eng-nkjv'
 // Язык статей-комментариев к стихам для перевода (как BIB_LANG_TO_LOCALE на сервере)
 const BIB_TO_LOCALE = {
   ru: 'ru', 'csl-ru': 'ru', 'csl-pnm': 'ru', 'en-nrsv': 'en', 'eng-nkjv': 'en',
-  'heb-osm': 'he', 'gr-lxx-byz': 'el', 'jp-ni': 'ja', 'jp-joc': 'ja', 'cn-sb': 'zh-Hans', 'cn-sbt': 'zh-Hant',
+  'heb-osm': 'he', 'gr-lxx-byz': 'el', 'jp-ni': 'ja', 'jp-joc': 'ja', 'jp-box': 'ja', 'cn-sb': 'zh-Hans', 'cn-sbt': 'zh-Hant',
   'cn-cuv': 'zh-Hans', 'cn-cuvt': 'zh-Hant',
   'ge-sch': 'de', 'arab-avd': 'ar', 'ko-nkrv': 'ko', 'hi-ov': 'hi', 'fr-lsg': 'fr',
 }
@@ -38,6 +61,6 @@ export const RTL_LANGS = ['he', 'ar', 'fa']
 // CSS-класс шрифта для перевода (как font_classes на сервере)
 export function bibFontClass(tr) {
   if (tr === 'csl-pnm') return 'csl'
-  if (['jp-ni', 'jp-joc', 'arab-avd', 'cn-sb', 'cn-sbt', 'cn-cuv', 'cn-cuvt', 'ko-nkrv', 'heb-osm'].includes(tr)) return 'text-detailed'
+  if (['jp-ni', 'jp-joc', 'jp-box', 'arab-avd', 'cn-sb', 'cn-sbt', 'cn-cuv', 'cn-cuvt', 'ko-nkrv', 'heb-osm'].includes(tr)) return 'text-detailed'
   return ''
 }

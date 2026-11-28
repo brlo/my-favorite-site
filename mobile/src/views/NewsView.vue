@@ -6,7 +6,7 @@ import { t, uiLang } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
 import { online } from '../lib/net.js'
 import { loadFeedCache, saveFeedCache, fetchFeed, fetchReadingNow } from '../lib/feed.js'
-import { pageRoute } from '../router.js'
+import { pageRoute, chapterRoute } from '../router.js'
 import NewsCard from '../components/NewsCard.vue'
 
 const lang = computed(() => settings.pagesLang)
@@ -142,8 +142,10 @@ watch(online, (value) => { if (value) refresh() })
           <router-link :to="pageRoute(lang, p.path)">{{ p.title }}</router-link>
           <span class="reading-count">{{ p.count }}</span>
         </li>
-        <li v-for="b in reading.bibles" :key="'bible-' + b.book">
-          <span class="reading-item reading-item--bible">{{ b.title }}</span>
+        <li v-for="b in reading.bibles" :key="'bible-' + b.lang + '-' + b.book">
+          <router-link v-if="b.lang" :to="chapterRoute(b.lang, b.book, 1)">{{ b.title }}</router-link>
+          <span v-else class="reading-item reading-item--bible">{{ b.title }}</span>
+          <span v-if="b.locale && b.locale !== lang" class="reading-lang">{{ b.locale }}</span>
           <span class="reading-count">{{ b.count }}</span>
         </li>
       </ul>

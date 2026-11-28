@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { kvGet, kvSet } from './db.js'
 import { getJSON } from './net.js'
-import { API_BASE } from './config.js'
+import { resBase, mapUrl } from './route.js'
 import { uiLang } from './i18n.js'
 import FALLBACK_BOOKS from './books.json'
 
@@ -39,11 +39,12 @@ export function hasAudio(tr, book, chapter) {
   return !!bibleInfo(tr)?.audio?.[book]?.includes(Number(chapter))
 }
 
-// Абсолютный адрес файла на сервере ресурсов
+// Абсолютный адрес файла на сервере ресурсов.
+// Через шлюз он идёт на <шлюз>/__res — см. lib/route.js.
 export function resUrl(path) {
   if (!path) return null
-  if (/^https?:\/\//.test(path)) return path
-  const base = manifest.value?.res_base || API_BASE
+  if (/^https?:\/\//.test(path)) return mapUrl(path)
+  const base = resBase(manifest.value?.res_base)
   return `${base}${path.startsWith('/') ? '' : '/'}${path}`
 }
 

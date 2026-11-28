@@ -6,6 +6,7 @@ import { t, uiLang } from '../lib/i18n.js'
 import { online } from '../lib/net.js'
 import { localSrc, cacheFile } from '../lib/files.js'
 import { pageRoute } from '../router.js'
+import { resUrl } from '../lib/manifest.js'
 import { overlayStyle, overlayTextColor, overlayTitleClass } from '../lib/cover.js'
 import HtmlContent from './HtmlContent.vue'
 import ReactionBar from './ReactionBar.vue'
@@ -37,15 +38,18 @@ function tagLink(tag) {
 
 async function loadCover() {
   coverSrc.value = null
-  if (!props.card.cover) return
-  const local = await localSrc(props.card.cover)
+  // Сервер отдаёт абсолютный адрес на res.bibleox.com; через шлюз его
+  // нужно перевести на <шлюз>/__res — это делает resUrl.
+  const url = resUrl(props.card.cover)
+  if (!url) return
+  const local = await localSrc(url)
   if (local) {
     coverSrc.value = local
     return
   }
   if (online.value) {
-    coverSrc.value = props.card.cover
-    cacheFile(props.card.cover, 'images').catch(() => {})
+    coverSrc.value = url
+    cacheFile(url, 'images').catch(() => {})
   }
 }
 

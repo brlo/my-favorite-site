@@ -59,12 +59,13 @@ export async function sendReading(page, { leave = false } = {}) {
   } catch {}
 }
 
-// Глава Библии: в «Читают сейчас» показывается только книга, глава не нужна
-export async function sendBibleReading(book, { leave = false } = {}) {
+// Глава Библии: в «Читают сейчас» показывается только книга, глава не нужна,
+// но язык перевода нужен для пометки и ссылки на книгу
+export async function sendBibleReading(book, contentLang, { leave = false } = {}) {
   if (!online.value || !book) return
   const token = booksByCode.value[book]?.reading_token
   if (!token) return
-  const payload = { book, t: token }
+  const payload = { book, lang: contentLang || '', t: token }
   if (leave) payload.leave = 1
   try {
     await postJSON('/api/offline/reading', payload)

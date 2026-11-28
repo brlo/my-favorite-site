@@ -31,7 +31,7 @@ const info = computed(() => booksByCode.value[book])
 
 // Манифест с токеном книги приходит чуть позже первого рендера
 watch(() => info.value?.reading_token, (token) => {
-  if (token) sendBibleReading(book)
+  if (token) sendBibleReading(book, tr)
 })
 const isPsalm = book === 'ps'
 const title = computed(() => `${info.value?.name || book}, ${isPsalm ? t('psalm') : t('chapter')} ${chapter}`)
@@ -80,16 +80,16 @@ async function load() {
 let readingTimer = null
 
 function startReading() {
-  sendBibleReading(book)
+  sendBibleReading(book, tr)
   clearInterval(readingTimer)
   readingTimer = setInterval(() => {
-    if (!document.hidden) sendBibleReading(book)
+    if (!document.hidden) sendBibleReading(book, tr)
   }, 45_000)
 }
 
 function onVisibility() {
-  if (document.hidden) sendBibleReading(book, { leave: true })
-  else sendBibleReading(book)
+  if (document.hidden) sendBibleReading(book, tr, { leave: true })
+  else sendBibleReading(book, tr)
 }
 
 onMounted(() => {
@@ -101,7 +101,7 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', onVisibility)
   clearInterval(readingTimer)
-  sendBibleReading(book, { leave: true })
+  sendBibleReading(book, tr, { leave: true })
 })
 
 function changeTr(e) {

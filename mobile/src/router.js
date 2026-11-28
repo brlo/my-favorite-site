@@ -3,7 +3,7 @@ import { Browser } from '@capacitor/browser'
 import { settings } from './lib/settings.js'
 import { parseHref } from './lib/links.js'
 import { booksByCode } from './lib/manifest.js'
-import { API_BASE } from './lib/config.js'
+import { route } from './lib/route.js'
 import { rememberScroll, rememberedScroll, whenScrollable } from './lib/scroll.js'
 
 import BibleHome from './views/BibleHome.vue'
@@ -87,7 +87,7 @@ export function openHref(href, { lang = settings.pagesLang, onAnchor } = {}) {
       return true
     case 'external': {
       let url = link.url
-      if (url.startsWith('/')) url = `${API_BASE || 'https://bibleox.com'}${url}`
+      if (url.startsWith('/')) url = `${route.base}${url}`
       openExternal(url)
       return true
     }

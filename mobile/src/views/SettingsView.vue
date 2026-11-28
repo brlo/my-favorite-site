@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { t, uiLang, setUiLang, UI_LANGS } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
-import { online } from '../lib/net.js'
+import { online, checkConnection } from '../lib/net.js'
 import { bibleList, fetchManifest } from '../lib/manifest.js'
 import { installedBibles, installBible, deleteBible, installing } from '../lib/bible.js'
 import { bodiesStats, clearBodies, usedLangs } from '../lib/materials.js'
@@ -10,7 +10,30 @@ import { filesStats, clearFiles } from '../lib/files.js'
 import { syncAll, syncing, lastSync, syncError } from '../lib/sync.js'
 import { formatBytes } from '../lib/text.js'
 import { openExternal } from '../router.js'
-import { API_BASE } from '../lib/config.js'
+import { route, viaGateway } from '../lib/route.js'
+import { update, checkUpdate, openUpdate } from '../lib/update.js'
+
+const checking = ref(false)
+const checkingUpdate = ref(false)
+
+async function checkNow() {
+  checking.value = true
+  try {
+    await checkConnection()
+  } finally {
+    checking.value = false
+  }
+}
+
+async function checkUpdates() {
+  checkingUpdate.value = true
+  try {
+    const found = await checkUpdate({ force: true })
+    if (found) await openUpdate()
+  } finally {
+    checkingUpdate.value = false
+  }
+}
 
 const installed = ref({})
 const bodies = ref([])
@@ -89,6 +112,10 @@ async function syncNow() {
       <p>{{ online ? t('online') : t('offline') }}</p>
       <p class="muted">{{ t('last_sync') }}: {{ lastSyncText }}</p>
       <p v-if="syncError" class="muted">{{ t('error') }}: {{ syncError }}</p>
+      <p>{{ t('version') }}: {{ version }}</p>
+      <p>{{ t('connection') }}: {{ viaGateway ? t('via_gateway') : t('direct') }}</p>
+      <button class="btn small" :disabled="!online || checking" @click="checkNow">{{ checking ? t('checking') : t('check_connection') }}</button>
+      <button class="btn small" :disabled="!online || checkingUpdate" @click="checkUpdates">{{ checkingUpdate ? t('checking') : t('check_updates') }}</button>
       <button class="btn" :disabled="!online || syncing" @click="syncNow">{{ syncing ? t('syncing') : t('sync_now') }}</button>
     </section>
 
@@ -129,7 +156,7 @@ async function syncNow() {
     </section>
 
     <section>
-      <button class="link-btn" @click="openExternal(API_BASE || 'https://bibleox.com')">{{ t('open_site') }}</button>
+      <button class="link-btn" @click="openExternal(route.base)">{{ t('open_site') }}</button>
       <p class="muted small">Bibleox {{ version }}</p>
     </section>
   </div>
