@@ -8,6 +8,7 @@ import { localSrc, cacheFile } from '../lib/files.js'
 import { pageRoute } from '../router.js'
 import { resUrl } from '../lib/manifest.js'
 import { overlayStyle, overlayTextColor, overlayTitleClass } from '../lib/cover.js'
+import { RTL_LANGS } from '../lib/config.js'
 import HtmlContent from './HtmlContent.vue'
 import ReactionBar from './ReactionBar.vue'
 
@@ -20,6 +21,7 @@ const emit = defineEmits(['reaction'])
 const coverSrc = ref(null)
 const pageLink = computed(() => pageRoute(props.lang, props.card.path))
 const parentLink = computed(() => (props.card.parent ? pageRoute(props.lang, props.card.parent.path) : null))
+const contentDir = computed(() => (RTL_LANGS.includes(props.lang) ? 'rtl' : 'ltr'))
 const hasOverlay = computed(() => !!coverSrc.value && !!props.card.cover_overlay_bg)
 
 const dateText = computed(() => {
@@ -58,7 +60,7 @@ watch(() => props.card.cover, loadCover)
 </script>
 
 <template>
-  <article class="news-card">
+  <article class="news-card" :dir="contentDir">
     <div v-if="hasOverlay" class="news-cover is-overlay">
       <router-link :to="pageLink" class="news-cover-link" tabindex="-1" aria-hidden="true">
         <img :src="coverSrc" alt="" loading="lazy" decoding="async" />

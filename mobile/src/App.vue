@@ -4,19 +4,31 @@ import { useRouter, useRoute } from 'vue-router'
 import { App as CapApp } from '@capacitor/app'
 import { initDb } from './lib/db.js'
 import { initNetwork, onReconnect, online } from './lib/net.js'
-import { loadManifest } from './lib/manifest.js'
+import { loadManifest, fetchManifest } from './lib/manifest.js'
 import { loadSyncState, syncAll } from './lib/sync.js'
 import { update, checkUpdate, openUpdate, dismissUpdate } from './lib/update.js'
-import { applyTheme } from './lib/settings.js'
+import { applyTheme, settings } from './lib/settings.js'
+import { bibForLocale } from './lib/config.js'
 import { rememberCurrentScroll } from './router.js'
-import { t } from './lib/i18n.js'
+import { t, isFirstRun, setUiLang } from './lib/i18n.js'
 import AudioBar from './components/AudioBar.vue'
 import BottomNav from './components/BottomNav.vue'
+import LanguageDialog from './components/LanguageDialog.vue'
 
 const ready = ref(false)
 const fatal = ref(null)
+const showLangDialog = ref(isFirstRun())
 const router = useRouter()
 const route = useRoute()
+
+// Выбор при первом запуске сразу задаёт язык интерфейса, материалов и Библии.
+function chooseLanguage(code) {
+  setUiLang(code)
+  settings.pagesLang = code
+  settings.bible = bibForLocale(code)
+  showLangDialog.value = false
+  if (online.value) fetchManifest().catch(() => {})
+}
 
 onMounted(async () => {
   applyTheme()
@@ -52,18 +64,21 @@ onMounted(async () => {
 
 <template>
   <div class="app">
-    <div v-if="!online" class="offline-strip">{{ t('offline') }}</div>
-    <div v-if="ready && update.version" class="update-strip">
-      <span>{{ t('update_available') }} {{ update.version }}</span>
-      <button class="update-go" @click="openUpdate">{{ t('download') }}</button>
-      <button class="update-close" @click="dismissUpdate" :aria-label="t('later')">×</button>
-    </div>
-    <main class="main">
-      <div v-if="fatal" class="note error">{{ t('error') }}: {{ fatal }}</div>
-      <div v-else-if="!ready" class="note">{{ t('loading') }}</div>
-      <router-view v-else :key="$route.path" />
-    </main>
-    <AudioBar />
-    <BottomNav />
+    <LanguageDialog v-if="showLangDialog" @choose="chooseLanguage" />
+    <template v-else>
+      <div v-if="!online" class="offline-strip">{{ t('offline') }}</div>
+      <div v-if="ready && update.version" class="update-strip">
+        <span>{{ t('update_available') }} {{ update.version }}</span>
+        <button class="update-go" @click="openUpdate">{{ t('download') }}</button>
+        <button class="update-close" @click="dismissUpdate" :aria-label="t('later')">×</button>
+      </div>
+      <main class="main">
+        <div v-if="fatal" class="note error">{{ t('error') }}: {{ fatal }}</div>
+        <div v-else-if="!ready" class="note">{{ t('loading') }}</div>
+        <router-view v-else :key="$route.path" />
+      </main>
+      <AudioBar />
+      <BottomNav />
+    </template>
   </div>
 </template>

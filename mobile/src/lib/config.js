@@ -1,3 +1,5 @@
+import { RTL_LOCALES } from './i18n-core.js'
+
 // Адрес сайта. В разработке пусто — запросы идут через прокси vite.
 export const API_BASE = import.meta.env?.VITE_API_BASE ?? 'https://bibleox.com'
 
@@ -34,13 +36,15 @@ for (const g of GATEWAYS) {
 // Как часто синхронизироваться в фоне (мс)
 export const SYNC_INTERVAL = 10 * 60 * 1000
 
-// Какой перевод Библии открывать для языка интерфейса/материалов (как LOCALE_TO_BIB_LANG на сервере)
+// Какой перевод Библии открывать для языка интерфейса/материалов
+// (зеркало LOCALE_TO_BIB_LANG из config/initializers/constants.rb).
 const LOCALE_TO_BIB = {
   ru: 'ru', sr: 'ru', tk: 'ru', uz: 'ru', uk: 'ru', be: 'ru', kk: 'ru',
   en: 'eng-nkjv', he: 'heb-osm', el: 'gr-lxx-byz', grc: 'gr-lxx-byz',
   ja: 'jp-ni', 'zh-Hans': 'cn-cuv', 'zh-Hant': 'cn-cuvt', de: 'ge-sch', ar: 'arab-avd',
-  fr: 'fr-lsg',
-  ko: 'ko-nkrv', hi: 'hi-ov',
+  fr: 'fr-lsg', ko: 'ko-nkrv', hi: 'hi-ov',
+  la: 'eng-nkjv', es: 'eng-nkjv', fa: 'eng-nkjv', it: 'eng-nkjv',
+  sw: 'eng-nkjv', tr: 'eng-nkjv', vi: 'eng-nkjv', hy: 'eng-nkjv',
 }
 export const bibForLocale = (loc) => LOCALE_TO_BIB[loc] || 'eng-nkjv'
 
@@ -57,7 +61,8 @@ export const localeForBib = (tr) => BIB_TO_LOCALE[tr] || 'en'
 export const INTERLINEAR_FALLBACK = { 'gr-ru': 'ru', 'gr-en': 'eng-nkjv', 'gr-jp': 'jp-ni' }
 
 export const RTL_BIBS = ['heb-osm', 'arab-avd']
-export const RTL_LANGS = ['he', 'ar', 'fa']
+// Единый список RTL-языков — как RTL_LOCALES на сайте
+export const RTL_LANGS = RTL_LOCALES
 
 // CSS-класс шрифта для перевода (как font_classes на сервере)
 export function bibFontClass(tr) {

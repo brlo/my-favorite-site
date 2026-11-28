@@ -116,7 +116,7 @@ img { max-width: 100%; height: auto; }
 .audio-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .audio-sub { font-size: 12px; color: var(--muted); }
 .audio-info input[type='range'] { width: 100%; }
-.audio-time { font-size: 12px; color: var(--muted); min-width: 36px; text-align: right; }
+.audio-time { font-size: 12px; color: var(--muted); min-width: 36px; text-align: end; }
 .icon-btn { background: none; border: 0; color: var(--text); padding: 6px; display: flex; }
 
 /* ---------- кнопки, формы ---------- */
@@ -149,7 +149,7 @@ img { max-width: 100%; height: auto; }
 }
 .books h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 18px 0 6px; }
 .book-name {
-  display: block; width: 100%; text-align: left; font: inherit; font-size: 17px;
+  display: block; width: 100%; text-align: start; font: inherit; font-size: 17px;
   padding: 11px 4px; background: none; border: 0; border-bottom: 1px solid var(--border); color: var(--text);
 }
 .book-name.open { font-weight: 600; color: var(--accent); }
@@ -163,12 +163,11 @@ img { max-width: 100%; height: auto; }
 .verses { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
 .verse { margin: 0 0 0.45em; scroll-margin-top: 80px; }
 .verse.selected { background: var(--mark); border-radius: 4px; }
-.verse-num { font-size: 0.65em; color: var(--muted); vertical-align: super; margin-right: 4px; font-family: sans-serif; }
+.verse-num { font-size: 0.65em; color: var(--muted); vertical-align: super; margin-inline-end: 4px; font-family: sans-serif; }
 .zero-verse { font-style: italic; color: var(--muted); }
-.bib-comment { font-size: 0.7em; margin-left: 6px; font-family: sans-serif; }
+.bib-comment { font-size: 0.7em; margin-inline-start: 6px; font-family: sans-serif; }
 .csl { font-family: 'Ponomar', Verdana, Tahoma; font-size: 1.3em; line-height: 1.5em; }
 .text-detailed { line-height: 1.9; }
-.t-rtl { direction: rtl; }
 .prev-next { display: flex; justify-content: space-between; gap: 10px; margin: 24px 0 8px; }
 .prev-next .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 rt { font-size: 0.5em; }
@@ -186,11 +185,11 @@ rt { font-size: 0.5em; }
 .section-dl { margin: 6px 0; font-size: 14px; }
 
 .menu-tree .items { margin: 0; }
-.menu-tree .level { margin-left: 14px; }
+.menu-tree .level { margin-inline-start: 14px; }
 .menu-subject { font-weight: 600; margin: 0.9em 0 0.4em; }
 .menu-subject.depth-0 { font-size: 1.08em; }
 .menu-subject a { text-decoration: none; }
-.menu-unit { display: inline-block; margin: 2px 4px 2px 0; border-radius: 4px; overflow: hidden; vertical-align: top; }
+.menu-unit { display: inline-block; margin-block: 2px; margin-inline: 0 4px; border-radius: 4px; overflow: hidden; vertical-align: top; }
 .menu-unit a { display: flex; align-items: center; gap: 6px; text-decoration: none; padding: 6px 10px; color: var(--accent); background: var(--accent-bg); }
 .menu-unit > span { display: inline-block; padding: 6px 10px; color: var(--muted); background: #80808015; }
 .menu-unit.not-exist a { color: var(--muted); background: #80808015; }
@@ -204,8 +203,8 @@ rt { font-size: 0.5em; }
 .article-menu { background: var(--bg-2); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
 .article-menu .menu-name { font-weight: 600; margin-bottom: 4px; }
 .article-menu a { text-decoration: none; display: inline-block; padding: 3px 0; }
-.article-menu .nav-h3 { margin-left: 14px; }
-.article-menu .nav-h4 { margin-left: 28px; }
+.article-menu .nav-h3 { margin-inline-start: 14px; }
+.article-menu .nav-h4 { margin-inline-start: 28px; }
 .article-menu.is-collapsed { position: relative; max-height: 900px; overflow: hidden; }
 .article-menu.is-collapsed::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
@@ -215,7 +214,7 @@ rt { font-size: 0.5em; }
 
 .article { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
 .html-content h2, .html-content h3 { line-height: 1.3; scroll-margin-top: 20px; }
-.html-content blockquote { margin: 1em 0; padding-left: 14px; border-left: 3px solid var(--border); color: var(--muted); }
+.html-content blockquote { margin: 1em 0; padding-inline-start: 14px; border-inline-start: 3px solid var(--border); color: var(--muted); }
 .html-content table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
 .html-content td, .html-content th { border: 1px solid var(--border); padding: 4px 8px; }
 .html-content img { border-radius: 6px; }
@@ -330,7 +329,7 @@ rt { font-size: 0.5em; }
 .reading-now { background: var(--bg-2); border-radius: 10px; padding: 10px 12px; margin: 10px 0 16px; }
 .reading-now-title { display: flex; align-items: center; gap: 6px; font-size: 15px; margin: 0 0 6px; }
 .reading-dot { width: 8px; height: 8px; border-radius: 50%; background: #d9534f; display: inline-block; }
-.reading-total { margin-left: auto; color: var(--muted); font-size: 13px; }
+.reading-total { margin-inline-start: auto; color: var(--muted); font-size: 13px; }
 .reading-now ul { list-style: none; margin: 0; padding: 0; }
 .reading-now li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 14px; }
 .reading-now a { text-decoration: none; }
@@ -339,3 +338,29 @@ rt { font-size: 0.5em; }
   color: var(--muted); font-size: 10px; line-height: 1.7; text-transform: uppercase;
 }
 .reading-count { flex: 0 0 auto; color: var(--muted); }
+
+/* ---------- первый запуск: выбор языка ---------- */
+.lang-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: var(--bg);
+}
+.lang-dialog {
+  display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: 100%;
+}
+.lang-title { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+.lang-hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lang-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px;
+  flex: 1; min-height: 0; overflow-y: auto; padding: 2px; margin: 0 0 16px;
+}
+.lang-choice {
+  font: inherit; font-size: 15px; line-height: 1.25; min-height: 48px;
+  padding: 10px 8px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-2); color: var(--text); cursor: pointer; overflow-wrap: anywhere;
+}
+.lang-choice.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.lang-continue {
+  width: 100%; padding: 13px; font-size: 17px;
+  border-color: transparent; background: var(--accent); color: var(--bg);
+}

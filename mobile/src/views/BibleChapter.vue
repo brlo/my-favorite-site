@@ -34,6 +34,7 @@ watch(() => info.value?.reading_token, (token) => {
   if (token) sendBibleReading(book, tr)
 })
 const isPsalm = book === 'ps'
+const isRtlContent = RTL_BIBS.includes(tr)
 const title = computed(() => `${info.value?.name || book}, ${isPsalm ? t('psalm') : t('chapter')} ${chapter}`)
 const commentsLang = localeForBib(tr)
 const audioUrl = computed(() => (hasAudio(tr, book, chapter) ? bibleAudioUrl(tr, book, chapter) : null))
@@ -169,7 +170,8 @@ function onTouchEnd(e) {
     <article
       v-if="!loading && !error"
       class="verses"
-      :class="[bibFontClass(tr), { 't-rtl': RTL_BIBS.includes(tr) }]"
+      :class="bibFontClass(tr)"
+      :dir="isRtlContent ? 'rtl' : 'ltr'"
       :style="{ fontSize: 'var(--text-size)' }"
     >
       <template v-for="v in verses" :key="v.line">
@@ -183,8 +185,8 @@ function onTouchEnd(e) {
     </article>
 
     <div v-if="!loading" class="prev-next">
-      <button class="btn" :disabled="!prev" @click="go(prev)">← {{ prev ? `${booksByCode[prev.book]?.short || prev.book} ${prev.chapter}` : '' }}</button>
-      <button class="btn" :disabled="!next" @click="go(next)">{{ next ? `${booksByCode[next.book]?.short || next.book} ${next.chapter}` : '' }} →</button>
+      <button class="btn" :disabled="!prev" @click="go(prev)">{{ isRtlContent ? '→' : '←' }} {{ prev ? `${booksByCode[prev.book]?.short || prev.book} ${prev.chapter}` : '' }}</button>
+      <button class="btn" :disabled="!next" @click="go(next)">{{ next ? `${booksByCode[next.book]?.short || next.book} ${next.chapter}` : '' }} {{ isRtlContent ? '←' : '→' }}</button>
     </div>
   </div>
 </template>

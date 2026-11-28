@@ -61,6 +61,7 @@ let readingTimer = null
 const isList = computed(() => page.value?.page_type === PAGE_TYPE_LIST)
 const isArticle = computed(() => page.value?.page_type === 1)
 const rtl = RTL_LANGS.includes(lang)
+const contentDir = computed(() => (rtl ? 'rtl' : 'ltr'))
 const audioUrl = computed(() => (page.value?.audio ? resUrl(page.value.audio) : null))
 const isThisPlaying = computed(() => player.url && player.url === audioUrl.value)
 const langsList = computed(() => Object.entries(manifest.value?.page_langs || {}).sort((a, b) => b[1] - a[1]))
@@ -256,7 +257,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="page-pad" :class="{ 't-rtl': rtl }">
+  <div class="page-pad">
     <header class="top-bar">
       <h1 v-if="!path">{{ t('materials') }}</h1>
       <select v-if="!path && langsList.length" class="tr-select small" :value="lang" @change="changeLang">
@@ -269,7 +270,7 @@ onUnmounted(() => {
     <div v-if="notFound" class="note">{{ t('page_not_found') }}</div>
 
     <!-- нет корневой страницы-списка: показываем страницы верхнего уровня -->
-    <div v-if="!loading && !page && tops.length" class="menu-tree">
+    <div v-if="!loading && !page && tops.length" class="menu-tree" :dir="contentDir">
       <div class="items">
         <div v-for="p in tops" :key="p.id" class="menu-unit">
           <router-link :to="pageRoute(lang, p.path)"><span>{{ p.title }}</span></router-link>
@@ -278,14 +279,14 @@ onUnmounted(() => {
     </div>
 
     <template v-if="page && !loading">
-      <nav v-if="crumbs.length && page.is_show_parent" class="crumbs">
+      <nav v-if="crumbs.length && page.is_show_parent" class="crumbs" :dir="contentDir">
         <template v-for="(c, i) in crumbs" :key="c.id">
           <router-link :to="pageRoute(lang, c.path)">{{ c.title }}</router-link>
-          <span v-if="i < crumbs.length - 1"> › </span>
+          <span v-if="i < crumbs.length - 1"> {{ rtl ? '‹' : '›' }} </span>
         </template>
       </nav>
 
-      <div v-if="hasOverlay" class="cover-wrap">
+      <div v-if="hasOverlay" class="cover-wrap" :dir="contentDir">
         <img :src="cover" class="cover-img" :alt="page.title" />
         <div class="cover-overlay" :style="overlayStyle(page.cover_overlay_bg)">
           <div class="cover-overlay-caption" :class="overlayTitleClass(page.title)"
@@ -299,10 +300,10 @@ onUnmounted(() => {
       </div>
       <img v-else-if="cover" :src="cover" class="cover" alt="" />
 
-      <h1 v-if="path && !hasOverlay" class="page-title">{{ page.title }}</h1>
-      <div v-if="page.title_sub" class="title-sub">{{ page.title_sub }}</div>
+      <h1 v-if="path && !hasOverlay" class="page-title" :dir="contentDir">{{ page.title }}</h1>
+      <div v-if="page.title_sub" class="title-sub" :dir="contentDir">{{ page.title_sub }}</div>
 
-      <div v-if="page.links" class="btn-group">
+      <div v-if="page.links" class="btn-group" :dir="contentDir">
         <template v-for="([k, v], i) in page.links" :key="i">
           <button v-if="v" class="btn" @click="openLink(v)">{{ k }}</button>
           <span v-else class="btn pressed">{{ k }}</span>
@@ -315,7 +316,7 @@ onUnmounted(() => {
 
       <!-- страница-список: меню -->
       <template v-if="isList">
-        <HtmlContent v-if="body?.lead" :html="body.lead" :lang="lang" class="page-lead" />
+        <HtmlContent v-if="body?.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" />
 
         <div v-if="section && section.pages > 1" class="section-dl">
           <template v-if="sectionProgress">
@@ -329,7 +330,7 @@ onUnmounted(() => {
         </div>
 
         <input v-model="filter" class="filter-input" type="search" :placeholder="t('filter_menu')" />
-        <div class="menu-tree">
+        <div class="menu-tree" :dir="contentDir">
           <MenuTree :items="filteredTree" :lang="lang" :icons="icons" :downloaded="downloaded" />
         </div>
       </template>
@@ -339,7 +340,7 @@ onUnmounted(() => {
         <button class="btn small" @click="showSiblings = !showSiblings">
           {{ t('same_subject') }} ({{ sibs.idx + 1 }} / {{ sibs.list.length }}) {{ showSiblings ? '▴' : '▾' }}
         </button>
-        <div v-if="showSiblings" class="menu-tree">
+        <div v-if="showSiblings" class="menu-tree" :dir="contentDir">
           <div class="items">
             <div v-for="(m, i) in sibs.list" :key="m.id" class="menu-unit" :class="{ selected: i === sibs.idx, gold: m.is_gold }">
               <router-link :to="pageRoute(lang, m.path)"><span>{{ m.title }}</span></router-link>
@@ -353,12 +354,13 @@ onUnmounted(() => {
 
       <template v-if="body">
         <!-- лид идёт до оглавления; для старых скачанных страниц он ещё внутри body -->
-        <HtmlContent v-if="body.lead" :html="body.lead" :lang="lang" class="page-lead" />
+        <HtmlContent v-if="body.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" />
 
         <nav
           v-if="body.body_menu?.length"
           ref="tocEl"
           class="article-menu"
+          :dir="contentDir"
           :class="{ 'is-collapsed': tocTall && !tocOpen }"
         >
           <div class="menu-name">{{ t('contents') }}</div>
@@ -370,13 +372,13 @@ onUnmounted(() => {
           {{ tocOpen ? t('collapse_toc') : t('expand_toc') }}
         </button>
 
-        <article v-if="body.verses" class="verses" :style="{ fontSize: 'var(--text-size)' }">
+        <article v-if="body.verses" class="verses" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }">
           <template v-for="(ch, ci) in body.verses" :key="ci">
             <h3 v-if="ch.title" v-html="ch.title"></h3>
             <p v-for="(l, li) in ch.lines" :key="li" class="verse"><span class="verse-text" v-html="l"></span></p>
           </template>
         </article>
-        <HtmlContent v-else ref="content" :html="body.body" :lang="lang" class="article" :style="{ fontSize: 'var(--text-size)' }" />
+        <HtmlContent v-else ref="content" :html="body.body" :lang="lang" class="article" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }" />
       </template>
 
       <section v-if="isArticle" class="page-reactions-block">
@@ -384,12 +386,12 @@ onUnmounted(() => {
         <ReactionBar :page-id="page.id" />
       </section>
 
-      <section v-if="body?.refs" class="references">
+      <section v-if="body?.refs" class="references" :dir="contentDir">
         <h2>{{ t('references') }}</h2>
         <HtmlContent :html="body.refs" :lang="lang" tag="div" />
       </section>
 
-      <div v-if="tags.length" class="page-tags">
+      <div v-if="tags.length" class="page-tags" :dir="contentDir">
         <span class="page-tags-label">{{ t('tags') }}:</span>
         <router-link
           v-for="tag in tags"
@@ -401,10 +403,10 @@ onUnmounted(() => {
         </router-link>
       </div>
 
-      <div v-if="sibs && sibs.list.length > 1" class="prev-next">
-        <router-link v-if="sibs.idx > 0" class="btn" :to="pageRoute(lang, sibs.list[sibs.idx - 1].path)">← {{ sibs.list[sibs.idx - 1].title }}</router-link>
+      <div v-if="sibs && sibs.list.length > 1" class="prev-next" :dir="contentDir">
+        <router-link v-if="sibs.idx > 0" class="btn" :to="pageRoute(lang, sibs.list[sibs.idx - 1].path)">{{ rtl ? '→' : '←' }} {{ sibs.list[sibs.idx - 1].title }}</router-link>
         <span v-else></span>
-        <router-link v-if="sibs.idx < sibs.list.length - 1" class="btn" :to="pageRoute(lang, sibs.list[sibs.idx + 1].path)">{{ sibs.list[sibs.idx + 1].title }} →</router-link>
+        <router-link v-if="sibs.idx < sibs.list.length - 1" class="btn" :to="pageRoute(lang, sibs.list[sibs.idx + 1].path)">{{ sibs.list[sibs.idx + 1].title }} {{ rtl ? '←' : '→' }}</router-link>
       </div>
     </template>
   </div>

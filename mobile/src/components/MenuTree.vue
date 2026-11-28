@@ -1,5 +1,7 @@
 <script setup>
 // Дерево меню страницы-списка (как pages/_menu на сайте)
+import { RTL_LANGS } from '../lib/config.js'
+
 defineOptions({ name: 'MenuTree' })
 const props = defineProps({
   items: Array,
@@ -11,7 +13,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <div class="items">
+  <div class="items" :dir="RTL_LANGS.includes(props.lang) ? 'rtl' : 'ltr'">
     <template v-for="item in props.items" :key="item.id">
       <div v-if="item.childs.length" :class="['menu-subject', `depth-${props.depth}`, { gold: item.is_gold }]">
         <router-link v-if="item.path" :to="{ name: 'page', params: { lang: props.lang, path: item.path } }">{{ item.title }}</router-link>

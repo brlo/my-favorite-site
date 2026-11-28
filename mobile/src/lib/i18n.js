@@ -1,228 +1,72 @@
 import { ref } from 'vue'
+import {
+  DICT, LOCALES, LOCALE_NAMES, RTL_LOCALES, detectLocale, isRtl, resolveLocale,
+} from './i18n-core.js'
 
-const dict = {
-  ru: {
-    bible: 'Библия',
-    materials: 'Материалы',
-    search: 'Поиск',
-    settings: 'Настройки',
-    ot: 'Ветхий Завет',
-    nt: 'Новый Завет',
-    chapter: 'Глава',
-    psalm: 'Псалом',
-    back: 'Назад',
-    forward: 'Вперёд',
-    continue_reading: 'Продолжить чтение',
-    translation: 'Перевод',
-    loading: 'Загрузка…',
-    downloading: 'Скачивание…',
-    indexing: 'Подготовка поиска…',
-    offline: 'Нет подключения к интернету',
-    not_downloaded_bible: 'Этот перевод ещё не скачан. Он скачается автоматически, когда появится интернет и вы его откроете.',
-    not_downloaded_page: 'Текст этой страницы ещё не скачан. Он будет доступен, когда вы откроете страницу при подключении к интернету.',
-    not_downloaded_skeleton: 'Материалы на этом языке ещё не скачаны. Они скачаются, когда появится интернет.',
-    page_not_found: 'Страница не найдена',
-    error: 'Ошибка',
-    retry: 'Повторить',
-    comment: 'комментарий',
-    references: 'Примечания',
-    same_subject: 'Похожие материалы',
-    contents: 'Содержание',
-    filter_menu: 'Фильтр по меню…',
-    download_section: 'Скачать раздел для оффлайн',
-    section_pages: 'стр.',
-    section_downloaded: 'Раздел скачан',
-    cancel: 'Отмена',
-    search_placeholder: 'Что искать?',
-    search_bible: 'Библия',
-    search_pages: 'Материалы',
-    exact_phrase: 'Точная фраза',
-    found: 'Найдено',
-    nothing_found: 'Ничего не найдено',
-    search_hint_pages: 'Полнотекстовый поиск — по скачанным страницам. По заголовкам — по всем.',
-    in_titles: 'В заголовках',
-    in_texts: 'В текстах',
-    more: 'ещё',
-    audio_unavailable: 'Аудио ещё не скачано. Оно скачается при прослушивании с интернетом.',
-    listen: 'Слушать',
-    image_offline: 'Картинка недоступна оффлайн',
-    ui_lang: 'Язык интерфейса',
-    materials_lang: 'Язык материалов',
-    font_size: 'Размер шрифта',
-    theme: 'Тема',
-    theme_auto: 'Как в системе',
-    theme_light: 'Светлая',
-    theme_dark: 'Тёмная',
-    downloaded_bibles: 'Скачанные переводы',
-    downloaded_pages: 'Скачанные страницы',
-    pages_count: 'страниц',
-    audio_files: 'Аудио',
-    images: 'Картинки',
-    clear: 'Очистить',
-    delete: 'Удалить',
-    sync_now: 'Синхронизировать',
-    last_sync: 'Последняя синхронизация',
-    never: 'никогда',
-    syncing: 'Синхронизация…',
-    online: 'В сети',
-    status: 'Статус',
-    connection: 'Подключение',
-    direct: 'напрямую',
-    via_gateway: 'через шлюз',
-    check_connection: 'Проверить подключение',
-    check_updates: 'Проверить обновления',
-    update_available: 'Доступно обновление',
-    download: 'Скачать',
-    later: 'Позже',
-    version: 'Версия',
-    checking: 'Проверка…',
-    storage: 'Хранилище',
-    open_site: 'Открыть сайт',
-    confirm_delete: 'Удалить?',
-    external_link: 'Ссылка откроется в браузере',
-    news: 'Лента',
-    read_more: 'Читать далее',
-    editorial: 'Редакция',
-    reading_now: 'Читают сейчас',
-    offline_feed: 'Лента доступна только онлайн. Показаны сохранённые карточки.',
-    feed_updated: 'Обновлено',
-    feed_empty: 'В ленте пока нет статей',
-    load_more: 'Показать ещё',
-    refresh: 'Обновить',
-    reactions_title: 'Реакции читателей',
-    reaction_like: 'Нравится',
-    reaction_useful: 'Полезно',
-    reaction_thanks: 'Спасибо',
-    reaction_interesting: 'Интересно',
-    reaction_hundred: '100%',
-    tags: 'Теги',
-    articles_with_tag: 'Статей с тегом',
-    no_articles: 'Пока нет статей',
-    expand_toc: 'Показать оглавление полностью',
-    collapse_toc: 'Свернуть оглавление',
-  },
-  en: {
-    bible: 'Bible',
-    materials: 'Library',
-    search: 'Search',
-    settings: 'Settings',
-    ot: 'Old Testament',
-    nt: 'New Testament',
-    chapter: 'Chapter',
-    psalm: 'Psalm',
-    back: 'Back',
-    forward: 'Next',
-    continue_reading: 'Continue reading',
-    translation: 'Translation',
-    loading: 'Loading…',
-    downloading: 'Downloading…',
-    indexing: 'Preparing search…',
-    offline: 'No internet connection',
-    not_downloaded_bible: 'This translation is not downloaded yet. It will be downloaded automatically when you open it online.',
-    not_downloaded_page: 'This page is not downloaded yet. It will be available after you open it online.',
-    not_downloaded_skeleton: 'The library in this language is not downloaded yet. It will be downloaded when you are online.',
-    page_not_found: 'Page not found',
-    error: 'Error',
-    retry: 'Retry',
-    comment: 'comment',
-    references: 'Notes',
-    same_subject: 'Related',
-    contents: 'Contents',
-    filter_menu: 'Filter menu…',
-    download_section: 'Download section for offline',
-    section_pages: 'pages',
-    section_downloaded: 'Section downloaded',
-    cancel: 'Cancel',
-    search_placeholder: 'Search…',
-    search_bible: 'Bible',
-    search_pages: 'Library',
-    exact_phrase: 'Exact phrase',
-    found: 'Found',
-    nothing_found: 'Nothing found',
-    search_hint_pages: 'Full-text search covers downloaded pages. Titles are searched across all pages.',
-    in_titles: 'In titles',
-    in_texts: 'In texts',
-    more: 'more',
-    audio_unavailable: 'Audio is not downloaded yet. It will be saved when you listen online.',
-    listen: 'Listen',
-    image_offline: 'Image unavailable offline',
-    ui_lang: 'Interface language',
-    materials_lang: 'Library language',
-    font_size: 'Font size',
-    theme: 'Theme',
-    theme_auto: 'System',
-    theme_light: 'Light',
-    theme_dark: 'Dark',
-    downloaded_bibles: 'Downloaded translations',
-    downloaded_pages: 'Downloaded pages',
-    pages_count: 'pages',
-    audio_files: 'Audio',
-    images: 'Images',
-    clear: 'Clear',
-    delete: 'Delete',
-    sync_now: 'Sync now',
-    last_sync: 'Last sync',
-    never: 'never',
-    syncing: 'Syncing…',
-    online: 'Online',
-    status: 'Status',
-    connection: 'Connection',
-    direct: 'direct',
-    via_gateway: 'via gateway',
-    check_connection: 'Check connection',
-    check_updates: 'Check for updates',
-    update_available: 'Update available',
-    download: 'Download',
-    later: 'Later',
-    version: 'Version',
-    checking: 'Checking…',
-    storage: 'Storage',
-    open_site: 'Open website',
-    confirm_delete: 'Delete?',
-    external_link: 'The link will open in the browser',
-    news: 'Feed',
-    read_more: 'Read more',
-    editorial: 'Editorial team',
-    reading_now: 'Reading now',
-    offline_feed: 'The feed is available online only. Cached cards are shown.',
-    feed_updated: 'Updated',
-    feed_empty: 'No articles in the feed yet',
-    load_more: 'Load more',
-    refresh: 'Refresh',
-    reactions_title: 'Reader reactions',
-    reaction_like: 'Like',
-    reaction_useful: 'Useful',
-    reaction_thanks: 'Thanks',
-    reaction_interesting: 'Interesting',
-    reaction_hundred: '100%',
-    tags: 'Tags',
-    articles_with_tag: 'Articles with tag',
-    no_articles: 'No articles yet',
-    expand_toc: 'Show full contents',
-    collapse_toc: 'Collapse contents',
-  },
+export { DICT, LOCALES, LOCALE_NAMES, RTL_LOCALES, isRtl, resolveLocale }
+
+const STORAGE_KEY = 'ui_lang'
+
+// Языки для <select> в настройках: код → нативное название.
+export const UI_LANGS = LOCALE_NAMES
+
+export function savedUiLang() {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
 }
 
-const RU_LIKE = ['ru', 'uk', 'be', 'kk', 'sr', 'uz', 'tk']
+function browserLanguages() {
+  if (typeof navigator === 'undefined') return []
+  const list = Array.isArray(navigator.languages) ? navigator.languages : []
+  return navigator.language ? [navigator.language, ...list] : list
+}
 
-function detect() {
-  try {
-    const saved = localStorage.getItem('ui_lang')
-    if (saved && dict[saved]) return saved
-  } catch {}
-  const nav = (navigator.language || 'ru').slice(0, 2)
-  return RU_LIKE.includes(nav) ? 'ru' : 'en'
+// Сохранённый выбор важнее локали устройства; иначе — первый поддерживаемый
+// язык из navigator.languages, иначе en.
+export function detect() {
+  const saved = savedUiLang()
+  if (saved && resolveLocale(saved)) return detectLocale(null, saved)
+  for (const tag of browserLanguages()) {
+    const loc = resolveLocale(tag)
+    if (loc) return loc
+  }
+  return 'en'
 }
 
 export const uiLang = ref(detect())
 
+// Первый запуск — когда выбора ещё нет (или он битый).
+export function isFirstRun() {
+  const saved = savedUiLang()
+  return !saved || !resolveLocale(saved)
+}
+
+// Ставит lang и dir на <html>, как ui_direction на сайте. Контент при этом
+// может иметь собственное направление (dir у статей, глав и карточек).
+export function applyUiDirection(lang = uiLang.value) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.lang = lang
+  root.dir = isRtl(lang) ? 'rtl' : 'ltr'
+}
+
 export function setUiLang(lang) {
-  uiLang.value = lang
-  try { localStorage.setItem('ui_lang', lang) } catch {}
+  const next = resolveLocale(lang)
+  if (!next) return false
+  uiLang.value = next
+  try {
+    localStorage.setItem(STORAGE_KEY, next)
+  } catch {}
+  applyUiDirection(next)
+  return true
 }
 
 export function t(key) {
-  return dict[uiLang.value]?.[key] ?? dict.ru[key] ?? key
+  return DICT[uiLang.value]?.[key] ?? DICT.en[key] ?? DICT.ru[key] ?? key
 }
 
-export const UI_LANGS = { ru: 'Русский', en: 'English' }
+// Направление интерфейса нужно выставить до первого рендера.
+applyUiDirection()

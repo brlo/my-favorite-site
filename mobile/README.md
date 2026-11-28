@@ -38,6 +38,40 @@ npm test           # тесты нормализации текста, ссыл�
 
 В браузере SQLite работает через sql.js (jeep-sqlite). Версия sql.js зафиксирована в `overrides` под jeep-sqlite.
 
+## Языки интерфейса
+
+Приложение локализовано на 24 языка — тот же список, что `ALL_LOCALES` на сайте
+(`config/initializers/constants.rb`): `ar`, `hy`, `vi`, `de`, `en`, `es`, `fr`,
+`el`, `he`, `hi`, `fa`, `it`, `ja`, `sw`, `ko`, `sr`, `ru`, `tk`, `tr`, `uz`,
+`zh-Hans`, `zh-Hant`, `la`, `grc`. RTL: `ar`, `fa`, `he`.
+
+- Словари — `src/lib/locales/<код>.js`, по 101 ключу; эталон — `en.js`/`ru.js`.
+  Формулировки взяты из `config/locales/<locale>.yml`; для `la`/`grc` сайтового
+  перевода нет, поэтому они переведены отдельно. `font_size` и `ui_lang`
+  сознательно названы по-приложенному («Размер шрифта», «Язык интерфейса»), а не
+  как на сайте («Текст», «Язык сайта»).
+- Первый запуск: если в `localStorage` нет `ui_lang`, показывается диалог
+  `LanguageDialog.vue` с нативными названиями. Выбор задаёт `uiLang`,
+  `settings.pagesLang` и `settings.bible` (через `bibForLocale`); пока диалог
+  открыт, основные экраны не рендерятся.
+- Определение языка — `src/lib/i18n-core.js`: сохранённый выбор → точное
+  совпадение тега → китайская графика (`zh-Hant`/`zh-Hans`, в том числе
+  TW/HK/MO) → базовый код → `en`. `uk`/`be`/`kk` по-прежнему получают русский,
+  `iw` — иврит.
+- RTL: `applyUiDirection()` ставит `lang` и `dir` на `<html>`. Направление
+  контента задаётся отдельно (`dir` у статьи, главы, карточки ленты), чтобы
+  арабский интерфейс не разворачивал английский текст. В CSS физические
+  `margin-left`/`padding-right` заменены логическими (`margin-inline-*`).
+- Смена языка в настройках не удаляет скачанное: `settings.pagesLang` и
+  установленные переводы остаются.
+- Тесты: `test/i18n.test.js` — 24 языка, 101 ключ, непустые значения, RTL
+  совпадает с сайтом, `resolveLocale`/`detectLocale` (`zh-Hant-TW`, `pt-BR`,
+  `sr-Latn` и т.п.).
+
+Добавить язык: создать `src/lib/locales/<код>.js` с теми же ключами, добавить
+импорт и `LOCALE_NAMES` в `src/lib/i18n-core.js`, при необходимости — в
+`RTL_LOCALES`; затем `npm test`.
+
 ## Сборка APK
 
 Нужен только Docker: Android SDK лежит в образе `ghcr.io/cirruslabs/android-sdk:36`.

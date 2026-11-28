@@ -6,11 +6,13 @@ import { resUrl } from '../lib/manifest.js'
 import { localSrc, cacheFile } from '../lib/files.js'
 import { online } from '../lib/net.js'
 import { t } from '../lib/i18n.js'
+import { RTL_LANGS } from '../lib/config.js'
 
 const props = defineProps({ html: String, lang: String, tag: { type: String, default: 'article' } })
 const el = ref(null)
 
 // картинки не грузим сразу: сначала смотрим, нет ли их в кэше
+const contentDir = computed(() => (RTL_LANGS.includes(props.lang) ? 'rtl' : 'ltr'))
 const safeHtml = computed(() => String(props.html || '').replace(/<img\b([^>]*?)\ssrc=/gi, '<img$1 data-src='))
 
 function scrollToAnchor(id) {
@@ -57,5 +59,5 @@ defineExpose({ scrollToAnchor })
 </script>
 
 <template>
-  <component :is="props.tag" ref="el" class="html-content" v-html="safeHtml" @click="onClick" />
+  <component :is="props.tag" ref="el" class="html-content" :dir="contentDir" v-html="safeHtml" @click="onClick" />
 </template>

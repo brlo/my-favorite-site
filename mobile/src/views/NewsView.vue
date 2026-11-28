@@ -7,9 +7,11 @@ import { settings } from '../lib/settings.js'
 import { online } from '../lib/net.js'
 import { loadFeedCache, saveFeedCache, fetchFeed, fetchReadingNow } from '../lib/feed.js'
 import { pageRoute, chapterRoute } from '../router.js'
+import { RTL_LANGS } from '../lib/config.js'
 import NewsCard from '../components/NewsCard.vue'
 
 const lang = computed(() => settings.pagesLang)
+const contentDir = computed(() => (RTL_LANGS.includes(lang.value) ? 'rtl' : 'ltr'))
 const cards = ref([])
 const currentPage = ref(1)
 const totalPages = ref(1)
@@ -137,7 +139,7 @@ watch(online, (value) => { if (value) refresh() })
         <span class="reading-dot" aria-hidden="true"></span>{{ t('reading_now') }}
         <span class="reading-total">{{ reading.total }}</span>
       </h2>
-      <ul v-if="(reading.pages && reading.pages.length) || (reading.bibles && reading.bibles.length)">
+      <ul v-if="(reading.pages && reading.pages.length) || (reading.bibles && reading.bibles.length)" :dir="contentDir">
         <li v-for="p in reading.pages" :key="p.id">
           <router-link :to="pageRoute(lang, p.path)">{{ p.title }}</router-link>
           <span class="reading-count">{{ p.count }}</span>
