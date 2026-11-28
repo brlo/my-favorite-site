@@ -86,7 +86,7 @@
           <ul class="dash-chart__legend">
             <% bible_rows.each do |code, total| %>
               <li class="dash-chart__legend-row" data-series-code="<%= code %>"
-                  data-action="mouseenter->chart-hover#showLegend mouseleave->chart-hover#hide">
+                  data-action="mouseenter->chart-hover#show mouseleave->chart-hover#hide">
                 <span class="dash-chart__dot" style="background: <%= admin_bible_chart_color(code) %>" aria-hidden="true"></span>
                 <span class="dash-chart__legend-name">
                   <%= admin_bible_label(code) %>
