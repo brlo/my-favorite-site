@@ -1,7 +1,7 @@
 <% content_for(:head) do %>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="<%= @canonical_url %>"/>
-  <meta property="og:image" content="<%= image_url('psalom-screenshot.png') %>"/>
+  <meta property="og:image" content="<%= image_url('psalom-app.png') %>"/>
 <% end %>
 
 <div class="app-page psalom-page">
@@ -23,13 +23,19 @@
   </div>
   <p class="app-meta-line"><%= t('psalom_meta_line') %></p>
 
-  <figure class="psalom-shot">
-    <%= image_tag 'psalom-screenshot.png', alt: t('psalom_screenshot_alt'), loading: 'lazy', class: 'psalom-shot-img' %>
-    <figcaption><%= t('psalom_screenshot_caption') %></figcaption>
-  </figure>
+  <section class="psalom-simple">
+    <h2><%= t('psalom_simple_title') %></h2>
+    <p class="psalom-simple-lead"><%= t('psalom_simple_lead') %></p>
+    <ul class="psalom-simple-list">
+      <% (1..6).each do |i| %>
+        <li><%= t("psalom_simple_item_#{i}") %></li>
+      <% end %>
+    </ul>
+    <p class="psalom-simple-note"><%= t('psalom_simple_note') %></p>
+  </section>
 
   <div class="app-benefits">
-    <% %w[score bars playback export offline android].each do |key| %>
+    <% %w[transpose playback export offline android].each do |key| %>
       <div class="app-benefit">
         <h2><%= t("psalom_benefit_#{key}_title") %></h2>
         <p><%= t("psalom_benefit_#{key}_text") %></p>
@@ -45,10 +51,4 @@
       · <a href="https://psalom.bibleox.com/assets/apk/psalom-latest.apk" download><%= t('psalom_download_apk') %></a>
     </p>
   </section>
-
-  <p class="psalom-links">
-    <a href="https://psalom.bibleox.com/README.md"><%= t('psalom_readme') %></a>
-    <span class="psalom-links-sep" aria-hidden="true">·</span>
-    <a href="https://psalom.bibleox.com/examples/milost-mira.psalom.json"><%= t('psalom_example') %></a>
-  </p>
 </div>

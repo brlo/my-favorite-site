@@ -27,9 +27,17 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get '/ru/psalom'
     assert_response :success
     assert_select 'h1', text: I18n.t('psalom_page_title', locale: :ru)
+    assert_select 'section.psalom-simple h2', text: I18n.t('psalom_simple_title', locale: :ru)
     assert_select 'a[href="https://psalom.bibleox.com/"]', count: 1
     assert_select 'a[href="https://psalom.bibleox.com/assets/apk/psalom-latest.apk"]', count: 2
     assert_includes response.body, 'https://bibleox.com/ru/psalom/'
+  end
+
+  test "psalom page keeps technical docs and the sample score out" do
+    get '/ru/psalom'
+    assert_select 'a[href$="README.md"]', count: 0
+    assert_select 'a[href$=".psalom.json"]', count: 0
+    assert_no_match 'MIT', response.body
   end
 
   test "footer keeps its links in one row and links to Psalom" do

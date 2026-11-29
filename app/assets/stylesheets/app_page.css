@@ -128,20 +128,48 @@
   color: #4b3f2f;
 }
 
-.psalom-shot { margin: 26px 0 6px; }
-.psalom-shot-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid #ddd5c0;
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(58, 49, 38, 0.12);
+.psalom-simple {
+  margin: 30px 0 6px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: #6a6157;
+  color: #f6f1e6;
+  box-shadow: 0 12px 30px rgba(58, 49, 38, 0.18);
 }
-.psalom-shot figcaption {
-  margin: 10px 0 0;
-  color: #7a7566;
-  font-size: 14px;
-  text-align: center;
+.psalom-simple h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.2; color: #fff8ea; }
+.psalom-simple-lead { margin: 0 0 18px; color: #e8dfcd; font-size: 16px; line-height: 1.55; }
+.psalom-simple-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 9px 28px;
+}
+.psalom-simple-list li {
+  position: relative;
+  padding-left: 16px;
+  color: #efe8d8;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.psalom-simple-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d3ac67;
+}
+.psalom-simple-note {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(246, 241, 230, 0.18);
+  color: #e8dfcd;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .psalom-android {
@@ -155,11 +183,10 @@
 .psalom-android .app-meta-line { margin-top: 8px; }
 .psalom-android .app-meta-line a { color: #5d4a2f; }
 
-.psalom-links { margin: 22px 0 0; font-size: 15px; color: #7a7566; }
-.psalom-links a { color: #5f6552; }
-.psalom-links-sep { margin: 0 8px; color: #b9b39a; }
-
 @media (max-width: 520px) {
+  .psalom-simple { padding: 20px; }
+  .psalom-simple h2 { font-size: 21px; }
+  .psalom-simple-lead { font-size: 15px; }
   .psalom-android { padding: 16px; }
 }
 
@@ -173,9 +200,5 @@
 .night-mode .psalom-page .app-btn--secondary:visited { border-color: #6f7889; color: #c8cdd6; }
 .night-mode .psalom-page .app-btn--secondary:hover,
 .night-mode .psalom-page .app-btn--secondary:focus { background: #3a4150; color: #e6e9ef; }
-.night-mode .psalom-shot-img { border-color: #454d5b; }
-.night-mode .psalom-shot figcaption,
-.night-mode .psalom-links { color: #8b93a1; }
-.night-mode .psalom-links a { color: #9aa3b2; }
 .night-mode .psalom-android { background: #3a4150; }
 .night-mode .psalom-android p { color: #c8cdd6; }
