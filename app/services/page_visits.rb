@@ -92,27 +92,32 @@ class PageVisits
       (6.days.ago.to_date..Date.today).to_a
     end
 
-    # счётчики общих посещений за последнюю неделю
+    # Сырые недельные счётчики для графиков:
+    # {название => [за первый день, ..., за сегодня]}
+    def week_visits_counts
+      days = week_dates.map(&:to_s)
+      {
+        'Люди' => '',
+        'Уникальные IP' => nil,
+        'Подозрительные' => 's-',
+        'Поисковые боты' => 'b-'
+      }.to_h do |name, prefix|
+        values = if prefix.nil?
+                   days.map { |day| ::RedisConnectionPool.pfcount("uip#{day}") }
+                 else
+                   ::RedisConnectionPool.mget(days.map { |day| "#{prefix}vis#{day}" })
+                 end
+        [name, values.map(&:to_i)]
+      end
+    end
+
+    # счётчики общих посещений за последнюю неделю:
+    # {название => {дата => число, ...}, ...} — как в сводке до графиков
     def week_visits
       days = week_dates.map(&:to_s)
-      hash = {}
-      {
-        'Люди': '',
-        'Уникальные IP': nil,
-        'Подозрительные': 's-',
-        'Поисковые боты': 'b-'
-      }.each do |name, prefix|
-        if prefix.nil?
-          vals = days.map { |d| ::RedisConnectionPool.pfcount("uip#{d}") }
-        else
-          redis_keys = days.map { |d| "#{prefix}vis#{d}" }
-          vals = ::RedisConnectionPool.mget(redis_keys)
-        end
-        vals = vals.map { |v| int_to_human_s(v) }
-        hash[name] = days.zip(vals).to_h
+      week_visits_counts.transform_values do |values|
+        days.zip(values.map { |value| int_to_human_s(value) }).to_h
       end
-
-      hash
     end
 
     # Увеличивает счётчик посещения страницы,

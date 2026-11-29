@@ -579,35 +579,51 @@
   text-transform: uppercase;
 }
 
-.admin-ui .dash-stat__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Компактный недельный график посещений: столбики по дням и число над каждым */
+.admin-ui .dash-visits-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 2px;
 }
 
-.admin-ui .dash-stat__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
-  border-top: 1px dashed var(--border-main);
-  font-size: .82rem;
+.admin-ui .dash-visits-chart__baseline {
+  stroke: var(--border-main);
+  stroke-width: 1;
 }
 
-.admin-ui .dash-stat__row:first-child {
-  border-top: 0;
+.admin-ui .dash-visits-chart__hit {
+  fill: transparent;
+  pointer-events: all;
 }
 
-.admin-ui .dash-stat__label {
-  min-width: 0;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
+.admin-ui .dash-visits-chart__bar {
+  fill-opacity: .7;
+  transition: fill-opacity .15s ease;
 }
 
-.admin-ui .dash-stat__value {
-  flex: 0 0 auto;
+.admin-ui .dash-visits-chart__day.is-today .dash-visits-chart__bar,
+.admin-ui .dash-visits-chart__day:hover .dash-visits-chart__bar {
+  fill-opacity: 1;
+}
+
+.admin-ui .dash-visits-chart__value {
+  fill: var(--text-primary);
+  font-size: 9px;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.admin-ui .dash-visits-chart__day-label {
+  fill: var(--text-secondary);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.admin-ui .dash-visits-chart__day.is-today .dash-visits-chart__day-label,
+.admin-ui .dash-visits-chart__day.is-today .dash-visits-chart__value {
+  fill: var(--text-primary);
+  font-weight: 700;
 }
 
 /* Сравнительные таблицы «вчера / сегодня»: две колонки чисел справа */

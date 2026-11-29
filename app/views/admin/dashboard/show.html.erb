@@ -99,7 +99,7 @@
 
           <div class="dash-chart__plot">
             <%= render 'admin/dashboard/bible_week_chart',
-                  dates: @bible_week_dates,
+                  dates: @week_dates,
                   series: bible_rows.map { |code, _total| { code: code, values: @bible_week_visits[code] } }
                                     .sort_by { |item| [item[:values].sum, item[:code]] } %>
           </div>
@@ -110,16 +110,21 @@
     </section>
   <% end %>
 
-  <section class="dash-card">
-    <h2 class="dash-card__title">Посещения за неделю</h2>
+  <section class="dash-card" id="week-visits">
+    <h2 class="dash-card__title">
+      Посещения за неделю
+      <span class="dash-card__total">последние 7 дней · последний столбик — сегодня</span>
+    </h2>
     <p class="dash-card__lead">
       Просмотры за сутки по JS-маячку: засчитываются только клиенты, исполнившие JavaScript на странице,
-      поэтому скрейперы голого HTML не учитываются. «Подозрительные» — IP, сделавшие за день больше
+      поэтому скрейперы голого HTML не учитываются. Над каждым столбиком — число за день.
+      «Подозрительные» — IP, сделавшие за день больше
       <%= ::PageVisits::SUSPICIOUS_DAY_LIMIT %> запросов.
     </p>
     <div class="dash-stat-grid">
-      <% @week_visits.each do |name, days| %>
-        <%= render 'admin/dashboard/stat_card', title: name, rows: days.to_a %>
+      <% @week_visits.each do |name, values| %>
+        <%= render 'admin/dashboard/week_visits_chart', title: name, values: values,
+              dates: @week_dates, color: admin_visit_chart_color(name) %>
       <% end %>
     </div>
   </section>

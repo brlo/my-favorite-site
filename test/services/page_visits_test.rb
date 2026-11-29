@@ -22,6 +22,18 @@ class PageVisitsTest < ActiveSupport::TestCase
     assert_equal [['10.0.0.1', 1]], PageVisits.day_top_ips(@day)
   end
 
+  test 'недельные счётчики для графиков отдаются числами по каждому дню' do
+    PageVisits.day_visit(browser: CHROME, ip: '10.0.0.1', lang: :ru)
+
+    counts = PageVisits.week_visits_counts
+
+    assert_equal 7, counts['Люди'].size
+    assert_equal 1, counts['Люди'].last
+    assert_equal 1, counts['Уникальные IP'].last
+    assert_equal 0, counts['Подозрительные'].last
+    assert_equal 0, counts['Поисковые боты'].last
+  end
+
   test 'дневные ключи топ IP и уникальных IP получают TTL, а не копятся вечно' do
     PageVisits.day_visit(browser: CHROME, ip: '10.0.0.8', lang: :ru)
 

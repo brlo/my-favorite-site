@@ -199,6 +199,71 @@ module AdminHelper
     "#{%w[вс пн вт ср чт пт сб][date.wday]} #{date.day}"
   end
 
+  # Плавная линия через точки графика: монотонная кубическая интерполяция
+  # (Fritsch–Carlson). Обычная кривая Безье на резких пиках вылезает выше
+  # и ниже значений, а эта проходит точно по точкам и не даёт «горбов».
+  def admin_dash_smooth_path(points)
+    return '' if points.empty?
+
+    xs = points.map { |point| point[0].to_f }
+    ys = points.map { |point| point[1].to_f }
+    last = points.size - 1
+    path = +"M #{xs[0].round(1)},#{ys[0].round(1)}"
+    return path if last.zero?
+
+    slopes = (0...last).map { |index| (ys[index + 1] - ys[index]) / (xs[index + 1] - xs[index]) }
+    tangents = Array.new(points.size, 0.0)
+    tangents[0] = slopes.first
+    tangents[last] = slopes.last
+
+    (1...last).each do |index|
+      tangents[index] = if slopes[index - 1] * slopes[index] <= 0
+                          0.0
+                        else
+                          (slopes[index - 1] + slopes[index]) / 2.0
+                        end
+    end
+
+    # Fritsch–Carlson: если касательная слишком крутая, усредняем её с секущей,
+    # иначе кубика выходит за пределы соседних точек.
+    (0...last).each do |index|
+      next if slopes[index].zero?
+
+      alpha = tangents[index] / slopes[index]
+      beta = tangents[index + 1] / slopes[index]
+      next if alpha * alpha + beta * beta <= 9
+
+      scale = 3.0 / Math.sqrt(alpha * alpha + beta * beta)
+      tangents[index] = scale * alpha * slopes[index]
+      tangents[index + 1] = scale * beta * slopes[index]
+    end
+
+    (0...last).each do |index|
+      width = xs[index + 1] - xs[index]
+      c1x = xs[index] + width / 3.0
+      c1y = ys[index] + tangents[index] * width / 3.0
+      c2x = xs[index + 1] - width / 3.0
+      c2y = ys[index + 1] - tangents[index + 1] * width / 3.0
+      path << " C #{c1x.round(1)},#{c1y.round(1)} #{c2x.round(1)},#{c2y.round(1)} " \
+              "#{xs[index + 1].round(1)},#{ys[index + 1].round(1)}"
+    end
+
+    path
+  end
+
+  # Цвет столбиков компактного недельного графика посещений.
+  # Метрики разного порядка, поэтому у каждой своя карточка и свой цвет.
+  VISIT_CHART_COLORS = {
+    'Люди' => '#5f9e4f',
+    'Уникальные IP' => '#4a86c5',
+    'Подозрительные' => '#c8823c',
+    'Поисковые боты' => '#8a8f98',
+  }.freeze
+
+  def admin_visit_chart_color(name)
+    VISIT_CHART_COLORS.fetch(name, '#8a8f98')
+  end
+
   # Шаг сетки графика (1, 2, 5 или 10 с нужным порядком), чтобы ось была читаемой
   def admin_dash_chart_step(max_value)
     return 1 if max_value.to_i <= 4

@@ -7,7 +7,8 @@ module Admin
     DayStats = Struct.new(:date, :bots, :langs, :top_ips, :top_pages, keyword_init: true)
 
     def show
-      @week_visits = ::PageVisits.week_visits
+      @week_dates = ::PageVisits.week_dates
+      @week_visits = ::PageVisits.week_visits_counts
 
       # «Сегодня» — незакрытые сутки (цифры растут), «вчера» — закрытые.
       # Пишутся обе сводки в одни и те же дневные ключи Redis: различается только дата.
@@ -57,7 +58,6 @@ module Admin
     # Читатели переводов Библии: всего и по дням последней недели (график)
     def prepare_bible_visits
       @bible_visits = ::PageVisits.bible_visits
-      @bible_week_dates = ::PageVisits.week_dates
       @bible_week_visits = ::PageVisits.week_bible_visits
     end
 

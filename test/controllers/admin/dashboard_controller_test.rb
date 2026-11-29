@@ -37,6 +37,36 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_compare_row 'pages', 'Иконы и почитание', yesterday: 3, today: 0, scope: '#popular-pages'
   end
 
+  test 'посещения за неделю показаны компактными графиками по дням' do
+    ::RedisConnectionPool.set("vis#{@yday}", '4')
+    ::RedisConnectionPool.expire("vis#{@yday}", 3600)
+    ::RedisConnectionPool.set("vis#{@today}", '9')
+    ::RedisConnectionPool.expire("vis#{@today}", 3600)
+    ::RedisConnectionPool.set("s-vis#{@today}", '2')
+    ::RedisConnectionPool.expire("s-vis#{@today}", 3600)
+
+    get '/admin'
+    assert_response :success
+
+    assert_select '#week-visits .dash-visits-chart', count: 4
+    assert_select '#week-visits .dash-visits-chart__bar', count: 28
+    assert_select '#week-visits .dash-visits-chart__day', count: 28
+    # в каждой карточке последний, сегодняшний столбик выделен
+    assert_select '#week-visits .dash-visits-chart__day.is-today', count: 4
+
+    cards = css_select('#week-visits .dash-visits-chart')
+    people = cards.first
+    assert_equal 'Люди', people.css('.dash-stat__title').text.strip
+    # значения по дням, последние два — вчера и сегодня
+    assert_equal %w[0 0 0 0 0 4 9], people.css('.dash-visits-chart__value').map { |element| element.text.strip }
+    today_label = %w[вс пн вт ср чт пт сб][Date.today.wday]
+    assert_equal today_label, people.css('.dash-visits-chart__day-label').last.text.strip
+
+    suspicious = cards[2]
+    assert_equal 'Подозрительные', suspicious.css('.dash-stat__title').text.strip
+    assert_equal %w[0 0 0 0 0 0 2], suspicious.css('.dash-visits-chart__value').map { |element| element.text.strip }
+  end
+
   test 'вчерашняя и сегодняшняя статистика сведена в таблицы с двумя колонками' do
     today_page = create_page(title: 'Сегодняшняя статья')
     yday_page = create_page(title: 'Вчерашняя статья')
@@ -204,6 +234,9 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select '#bible-visits .dash-chart__series', count: 2
     assert_select '#bible-visits .dash-chart__series[data-series-code="ru"]', count: 1
     assert_select '#bible-visits .dash-chart__line', count: 2
+    # линия плавная: путь с кривыми Безье, а не ломаная
+    assert_select '#bible-visits path.dash-chart__line[d*=" C "]', count: 2
+    assert_select '#bible-visits polyline', count: 0
     # у каждой линии есть широкая прозрачная полоса для наведения
     assert_select '#bible-visits .dash-chart__hit', count: 2
 

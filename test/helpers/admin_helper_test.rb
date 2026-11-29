@@ -40,4 +40,29 @@ class AdminHelperTest < ActionView::TestCase
   test 'admin_dash_day_label подписывает день недели и число' do
     assert_equal 'вт 24', admin_dash_day_label(Date.new(2026, 11, 24))
   end
+
+  test 'admin_dash_smooth_path ведёт плавную кривую через все точки' do
+    path = admin_dash_smooth_path([[0, 50], [10, 10], [20, 40], [30, 40]])
+
+    assert path.start_with?('M 0.0,50.0')
+    assert path.end_with?('30.0,40.0')
+    # по сегменту Безье на каждый промежуток между точками
+    assert_equal 3, path.scan('C').size
+    assert_includes path, '10.0,10.0'
+    assert_includes path, '20.0,40.0'
+  end
+
+  test 'admin_dash_smooth_path не выводит кривую за пределы пика' do
+    # пик 10 между двумя нулями: контрольные точки не должны уходить выше/ниже
+    path = admin_dash_smooth_path([[0, 60], [10, 10], [20, 60]])
+    control_ys = path.scan(/C [\d.]+,([\d.]+) [\d.]+,([\d.]+)/).flatten.map(&:to_f)
+
+    assert control_ys.all? { |y| y.between?(10, 60) }, "кривая выходит за пределы точек: #{control_ys}"
+  end
+
+  test 'admin_dash_smooth_path возвращает точку для одной точки и пустую строку без точек' do
+    assert_equal 'M 7.0,8.0', admin_dash_smooth_path([[7, 8]])
+    assert_equal '', admin_dash_smooth_path([])
+  end
+
 end
