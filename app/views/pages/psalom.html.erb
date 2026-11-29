@@ -1,7 +1,7 @@
 <% content_for(:head) do %>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="<%= @canonical_url %>"/>
-  <meta property="og:image" content="<%= image_url('psalom-app.png') %>"/>
+  <meta property="og:image" content="<%= image_url('psalom-screenshot.png') %>"/>
 <% end %>
 
 <div class="app-page psalom-page">
@@ -22,6 +22,14 @@
     </a>
   </div>
   <p class="app-meta-line"><%= t('psalom_meta_line') %></p>
+
+  <figure class="psalom-shot">
+    <%= image_tag 'psalom-screenshot.png', alt: t('psalom_screenshot_alt'), loading: 'lazy', class: 'psalom-shot-img' %>
+    <figcaption>
+      <span class="psalom-shot-caption"><%= t('psalom_screenshot_caption') %></span>
+      <a class="psalom-shot-link" href="https://psalom.bibleox.com/examples/agni-parfene.psalom.json" download><%= t('psalom_example_link') %></a>
+    </figcaption>
+  </figure>
 
   <section class="psalom-simple">
     <h2><%= t('psalom_simple_title') %></h2>

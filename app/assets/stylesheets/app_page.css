@@ -128,6 +128,24 @@
   color: #4b3f2f;
 }
 
+.psalom-shot { margin: 26px 0 6px; }
+.psalom-shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd5c0;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(58, 49, 38, 0.12);
+}
+.psalom-shot figcaption {
+  margin: 10px 0 0;
+  color: #7a7566;
+  font-size: 14px;
+  text-align: center;
+}
+.psalom-shot-caption { display: block; }
+.psalom-shot-link { display: inline-block; margin-top: 4px; color: #5d4a2f; }
+
 .psalom-simple {
   margin: 30px 0 6px;
   padding: 26px 28px;
@@ -200,5 +218,8 @@
 .night-mode .psalom-page .app-btn--secondary:visited { border-color: #6f7889; color: #c8cdd6; }
 .night-mode .psalom-page .app-btn--secondary:hover,
 .night-mode .psalom-page .app-btn--secondary:focus { background: #3a4150; color: #e6e9ef; }
+.night-mode .psalom-shot-img { border-color: #454d5b; }
+.night-mode .psalom-shot figcaption { color: #8b93a1; }
+.night-mode .psalom-shot figcaption a { color: #9aa3b2; }
 .night-mode .psalom-android { background: #3a4150; }
 .night-mode .psalom-android p { color: #c8cdd6; }

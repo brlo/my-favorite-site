@@ -33,10 +33,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'https://bibleox.com/ru/psalom/'
   end
 
-  test "psalom page keeps technical docs and the sample score out" do
+  test "psalom page shows the demo score and keeps technical docs out" do
     get '/ru/psalom'
+    assert_select 'figure.psalom-shot img[src*="psalom-screenshot"]', count: 1
+    assert_select 'a[href="https://psalom.bibleox.com/examples/agni-parfene.psalom.json"]', count: 1
     assert_select 'a[href$="README.md"]', count: 0
-    assert_select 'a[href$=".psalom.json"]', count: 0
     assert_no_match 'MIT', response.body
   end
 
