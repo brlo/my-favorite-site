@@ -122,7 +122,7 @@ ssh bibleox 'cd /var/www/apk && mv version.json.new version.json && cat version.
 Cloudflare не нужно. Проверить все три входа (прямой, Cloudflare, шлюз):
 
 ```bash
-for base in https://bibleox.com https://cdn.bibleox.com https://in.bibleox.com:8443; do
+for base in https://bibleox.com https://cdn.bibleox.com https://in.bibleox.com; do
   echo "== $base"
   curl -fsS "$base/apk/version.json"
   curl -fsSI "$base/apk/bibleox-X.Y.Z.apk" | grep -Ei 'HTTP/|content-length|last-modified'

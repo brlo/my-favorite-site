@@ -4,7 +4,7 @@ import { routeOrder, isTransportError, isRouteError, mapAbsoluteUrl, probePassed
 
 const ROUTES = [
   { id: 'direct', base: 'https://bibleox.com', res: null },
-  { id: 'in', base: 'https://in.bibleox.com:8443', res: '/__res' },
+  { id: 'in', base: 'https://in.bibleox.com', res: '/__res' },
 ]
 
 test('routeOrder: основной адрес первым, текущий пропускается', () => {
@@ -36,23 +36,23 @@ test('mapAbsoluteUrl: напрямую адреса не меняются', () =
 })
 
 test('mapAbsoluteUrl: через шлюз статика уходит на /__res', () => {
-  const opts = { base: 'https://in.bibleox.com:8443', res: '/__res', siteHost: 'bibleox.com', resHost: 'res.bibleox.com' }
+  const opts = { base: 'https://in.bibleox.com', res: '/__res', siteHost: 'bibleox.com', resHost: 'res.bibleox.com' }
   assert.equal(
     mapAbsoluteUrl('https://res.bibleox.com/s/audio/bib/ru/gen/gen1.mp3', opts),
-    'https://in.bibleox.com:8443/__res/s/audio/bib/ru/gen/gen1.mp3'
+    'https://in.bibleox.com/__res/s/audio/bib/ru/gen/gen1.mp3'
   )
   assert.equal(
     mapAbsoluteUrl('https://bibleox.com/img/cover.png?v=2', opts),
-    'https://in.bibleox.com:8443/img/cover.png?v=2'
+    'https://in.bibleox.com/img/cover.png?v=2'
   )
   assert.equal(
     mapAbsoluteUrl('https://www.bibleox.com/ru/', opts),
-    'https://in.bibleox.com:8443/ru/'
+    'https://in.bibleox.com/ru/'
   )
 })
 
 test('mapAbsoluteUrl: чужие ссылки не трогаем', () => {
-  const opts = { base: 'https://in.bibleox.com:8443', res: '/__res', siteHost: 'bibleox.com', resHost: 'res.bibleox.com' }
+  const opts = { base: 'https://in.bibleox.com', res: '/__res', siteHost: 'bibleox.com', resHost: 'res.bibleox.com' }
   assert.equal(mapAbsoluteUrl('https://example.com/a', opts), 'https://example.com/a')
   assert.equal(mapAbsoluteUrl('not a url', opts), 'not a url')
   assert.equal(mapAbsoluteUrl('/relative/path', opts), '/relative/path')
