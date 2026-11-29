@@ -21,6 +21,29 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select 'footer a[href="/ru/app/"]', count: 1
   end
 
+  # --- страница нотного редактора «Псалом» ---
+
+  test "psalom page offers the editor and the Android APK" do
+    get '/ru/psalom'
+    assert_response :success
+    assert_select 'h1', text: I18n.t('psalom_page_title', locale: :ru)
+    assert_select 'a[href="https://psalom.bibleox.com/"]', count: 1
+    assert_select 'a[href="https://psalom.bibleox.com/assets/apk/psalom-latest.apk"]', count: 2
+    assert_includes response.body, 'https://bibleox.com/ru/psalom/'
+  end
+
+  test "footer keeps its links in one row and links to Psalom" do
+    get '/ru/about'
+    assert_response :success
+    assert_select 'footer nav.footer-links a', count: 3
+    assert_select 'footer a[href="/ru/psalom/"]', count: 1
+  end
+
+  test "short psalom address redirects to the browser language" do
+    get '/psalom', headers: { 'Accept-Language' => 'en-US,en;q=0.9' }
+    assert_redirected_to '/en/psalom/'
+  end
+
   def create_published(overrides = {})
     create_page({ is_published: true, body: LONG_BODY }.merge(overrides))
   end

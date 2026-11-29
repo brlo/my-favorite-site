@@ -139,6 +139,20 @@ class PagesController < ApplicationController
     @canonical_url = build_canonical_url('/app/')
   end
 
+  def psalom
+    @page_title = I18n.t('psalom_page_title')
+    @meta_description = I18n.t('psalom_page_description')
+    @canonical_url = build_canonical_url('/psalom/')
+  end
+
+  # Короткий адрес /psalom/ ведёт на языковую версию: язык выбираем по браузеру,
+  # как на корне сайта. Редирект временный — он зависит от Accept-Language.
+  def psalom_root
+    locale = ::AcceptLanguage.best_locale(request.headers['Accept-Language'])
+    response.headers['Vary'] = [response.headers['Vary'], 'Accept-Language'].compact.join(', ')
+    redirect_to "/#{locale}/psalom/", status: :found
+  end
+
   private
 
   def page_path_link(page)

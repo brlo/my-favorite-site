@@ -230,6 +230,9 @@ Rails.application.routes.draw do
     # Страница Android-приложения: APK и RuStore
     get '/app', to: 'pages#app', as: :android_app
 
+    # Страница нотного редактора «Псалом»: веб-приложение и Android
+    get '/psalom', to: 'pages#psalom', as: :psalom_app
+
     # Теги статей: каталог тегов и статьи одного тега (на языке текущей локали)
     get '/tags', to: 'tags#index', as: :tags
     get '/tags/:slug', to: 'tags#show', as: :tag
@@ -259,6 +262,9 @@ Rails.application.routes.draw do
 
   get '/:book_code/:chapter', to: 'verses#redirect_to_new_address',
     :constraints => lambda { |req| BOOKS.key?(req.params[:book_code]) }
+
+  # Короткий адрес страницы «Псалома»: /psalom/ → /{язык}/psalom/
+  get '/psalom', to: 'pages#psalom_root'
 
   root 'pages#main'
 end

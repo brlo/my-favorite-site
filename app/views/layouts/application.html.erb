@@ -265,10 +265,24 @@
 
     <footer>
       <div class="container">
-        <dd>2022-<%= Date.today.strftime('%Y') %> <%= I18n.t('years_from') %></dd>
-        <dd><%= ::I18n.t('about_site_short') %></dd>
-        <dd><a title="<%= day_count() %>" href="<%= my_link_to('/about/') %>"><%= I18n.t('about_site') %></a></dd>
-        <dd><a href="<%= my_link_to('/app/') %>"><%= I18n.t('android_app') %></a></dd>
+        <nav class="footer-links" aria-label="<%= t('footer_nav') %>">
+          <a class="footer-link" title="<%= day_count() %>" href="<%= my_link_to('/about/') %>">
+            <svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>
+            <span><%= I18n.t('about_site') %></span>
+          </a>
+          <a class="footer-link" href="<%= my_link_to('/app/') %>">
+            <svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3.2" width="10" height="17.6" rx="2.2"/><path d="M10.2 6h3.6"/><path d="M10.8 17.2h2.4"/></svg>
+            <span><%= I18n.t('android_app') %></span>
+          </a>
+          <a class="footer-link footer-link--psalom" href="<%= my_link_to('/psalom/') %>">
+            <svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17.5V5.5l9-2v12"/><circle cx="6.8" cy="17.7" r="2.2"/><circle cx="15.8" cy="15.7" r="2.2"/></svg>
+            <span><%= I18n.t('psalom_link') %></span>
+          </a>
+        </nav>
+        <div class="footer-meta">
+          <span>2022-<%= Date.today.strftime('%Y') %> <%= I18n.t('years_from') %> ·</span>
+          <span><%= ::I18n.t('about_site_short') %></span>
+        </div>
       </div>
     </footer>
 

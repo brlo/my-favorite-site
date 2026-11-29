@@ -96,3 +96,86 @@
   .app-lead { font-size: 16px; }
   .app-btn { width: 100%; }
 }
+
+/* ---------- «Псалом» (/psalom/) ---------- */
+
+/* Тёплый акцент вместо зелёного: страница про нотный редактор, а не про
+   приложение Bibleox. Цвета заданы для всех состояний ссылки-кнопки. */
+.psalom-page .app-btn--primary,
+.psalom-page .app-btn--primary:link,
+.psalom-page .app-btn--primary:visited {
+  background: #3a3126;
+  border-color: #3a3126;
+  color: #f6f1e6;
+}
+.psalom-page .app-btn--primary:hover,
+.psalom-page .app-btn--primary:focus,
+.psalom-page .app-btn--primary:active {
+  background: #4b3f2f;
+  border-color: #4b3f2f;
+  color: #fffaf0;
+}
+.psalom-page .app-btn--secondary,
+.psalom-page .app-btn--secondary:link,
+.psalom-page .app-btn--secondary:visited {
+  border-color: #8a7a5e;
+  color: #5d4a2f;
+}
+.psalom-page .app-btn--secondary:hover,
+.psalom-page .app-btn--secondary:focus,
+.psalom-page .app-btn--secondary:active {
+  background: #f3efe0;
+  color: #4b3f2f;
+}
+
+.psalom-shot { margin: 26px 0 6px; }
+.psalom-shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd5c0;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(58, 49, 38, 0.12);
+}
+.psalom-shot figcaption {
+  margin: 10px 0 0;
+  color: #7a7566;
+  font-size: 14px;
+  text-align: center;
+}
+
+.psalom-android {
+  margin: 28px 0 18px;
+  padding: 20px 22px;
+  background: #f3f0e1;
+  border-radius: 14px;
+}
+.psalom-android h2 { margin: 0 0 8px; font-size: 20px; }
+.psalom-android p { margin: 0; color: #4a4638; font-size: 15px; }
+.psalom-android .app-meta-line { margin-top: 8px; }
+.psalom-android .app-meta-line a { color: #5d4a2f; }
+
+.psalom-links { margin: 22px 0 0; font-size: 15px; color: #7a7566; }
+.psalom-links a { color: #5f6552; }
+.psalom-links-sep { margin: 0 8px; color: #b9b39a; }
+
+@media (max-width: 520px) {
+  .psalom-android { padding: 16px; }
+}
+
+/* Ночной режим: карточки и кнопки не должны оставаться белыми. */
+.night-mode .psalom-page .app-lead,
+.night-mode .psalom-page .app-meta-line { color: #9aa3b2; }
+.night-mode .psalom-page .app-benefit { background: #2f3541; border-color: #454d5b; }
+.night-mode .psalom-page .app-benefit p { color: #abb2bf; }
+.night-mode .psalom-page .app-btn--secondary,
+.night-mode .psalom-page .app-btn--secondary:link,
+.night-mode .psalom-page .app-btn--secondary:visited { border-color: #6f7889; color: #c8cdd6; }
+.night-mode .psalom-page .app-btn--secondary:hover,
+.night-mode .psalom-page .app-btn--secondary:focus { background: #3a4150; color: #e6e9ef; }
+.night-mode .psalom-shot-img { border-color: #454d5b; }
+.night-mode .psalom-shot figcaption,
+.night-mode .psalom-links { color: #8b93a1; }
+.night-mode .psalom-links a { color: #9aa3b2; }
+.night-mode .psalom-android { background: #3a4150; }
+.night-mode .psalom-android p { color: #c8cdd6; }

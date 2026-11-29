@@ -1,0 +1,54 @@
+<% content_for(:head) do %>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="<%= @canonical_url %>"/>
+  <meta property="og:image" content="<%= image_url('psalom-screenshot.png') %>"/>
+<% end %>
+
+<div class="app-page psalom-page">
+  <div class="app-hero">
+    <%= image_tag 'psalom-app.png', alt: t('psalom_name'), width: 96, height: 96, class: 'app-icon' %>
+    <div class="app-hero-text">
+      <h1><%= t('psalom_page_title') %></h1>
+      <p class="app-lead"><%= t('psalom_lead') %></p>
+    </div>
+  </div>
+
+  <div class="app-actions">
+    <a class="app-btn app-btn--primary" href="https://psalom.bibleox.com/">
+      <%= t('psalom_open_editor') %>
+    </a>
+    <a class="app-btn app-btn--secondary" href="https://psalom.bibleox.com/assets/apk/psalom-latest.apk" download>
+      <%= t('psalom_download_apk') %>
+    </a>
+  </div>
+  <p class="app-meta-line"><%= t('psalom_meta_line') %></p>
+
+  <figure class="psalom-shot">
+    <%= image_tag 'psalom-screenshot.png', alt: t('psalom_screenshot_alt'), loading: 'lazy', class: 'psalom-shot-img' %>
+    <figcaption><%= t('psalom_screenshot_caption') %></figcaption>
+  </figure>
+
+  <div class="app-benefits">
+    <% %w[score bars playback export offline android].each do |key| %>
+      <div class="app-benefit">
+        <h2><%= t("psalom_benefit_#{key}_title") %></h2>
+        <p><%= t("psalom_benefit_#{key}_text") %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <section class="psalom-android">
+    <h2><%= t('psalom_android_title') %></h2>
+    <p><%= t('psalom_android_text') %></p>
+    <p class="app-meta-line">
+      <%= t('psalom_android_meta') %>
+      · <a href="https://psalom.bibleox.com/assets/apk/psalom-latest.apk" download><%= t('psalom_download_apk') %></a>
+    </p>
+  </section>
+
+  <p class="psalom-links">
+    <a href="https://psalom.bibleox.com/README.md"><%= t('psalom_readme') %></a>
+    <span class="psalom-links-sep" aria-hidden="true">·</span>
+    <a href="https://psalom.bibleox.com/examples/milost-mira.psalom.json"><%= t('psalom_example') %></a>
+  </p>
+</div>
