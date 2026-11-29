@@ -47,6 +47,7 @@ export default {
   "ui_lang": "زبان رابط",
   "materials_lang": "زبان کتابخانه",
   "font_size": "اندازهٔ متن",
+  "font_sample": "متن هنگام خواندن این‌گونه دیده می‌شود — اندازۀ مناسب را انتخاب کنید.",
   "theme": "پوسته",
   "theme_auto": "مطابق سیستم",
   "theme_light": "روشن",

@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Interfeýs dili",
   "materials_lang": "Kitaphana dili",
   "font_size": "Tekstiň ululygy",
+  "font_sample": "Okanyňyzda tekst şeýle görüner — özüňize amatly ölçegi saýlaň.",
   "theme": "Tema",
   "theme_auto": "Ulgam ýaly",
   "theme_light": "Ýagty",

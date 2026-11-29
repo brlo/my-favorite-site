@@ -47,6 +47,7 @@ export default {
   "ui_lang": "인터페이스 언어",
   "materials_lang": "라이브러리 언어",
   "font_size": "글자 크기",
+  "font_sample": "읽을 때 본문은 이렇게 보입니다. 편한 크기를 선택하세요.",
   "theme": "테마",
   "theme_auto": "시스템",
   "theme_light": "라이트",

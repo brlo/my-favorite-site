@@ -4,12 +4,12 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { t } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
-import { books, bibleList, booksByCode } from '../lib/manifest.js'
-import { installedBibles } from '../lib/bible.js'
+import { books, bibleInfo, booksByCode } from '../lib/manifest.js'
 import { chapterRoute } from '../router.js'
 import { jpBoxBookName } from '../lib/jpbox.js'
 import CalqueToggle from '../components/CalqueToggle.vue'
 import FuriganaToggle from '../components/FuriganaToggle.vue'
+import TranslationDialog from '../components/TranslationDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,10 +19,10 @@ const openBook = ref(route.query.book || null)
 const isOrthodox = computed(() => tr.value === 'jp-box' && settings.jpBoxOrthodox)
 // у этих переводов приложение строит <ruby>, поэтому фуригану есть что скрывать
 const canToggleFurigana = computed(() => tr.value === 'jp-box' || tr.value === 'jp-ni')
-const installed = ref({})
+const currentBible = computed(() => bibleInfo(tr.value))
+const picking = ref(false)
 
-onMounted(async () => {
-  installed.value = await installedBibles()
+onMounted(() => {
   if (openBook.value) {
     setTimeout(() => document.getElementById(`book-${openBook.value}`)?.scrollIntoView({ block: 'center' }), 50)
   }
@@ -32,9 +32,11 @@ const ot = computed(() => books.value.filter((b) => b.zavet === 1))
 const nt = computed(() => books.value.filter((b) => b.zavet === 2))
 const last = computed(() => settings.lastRead)
 
-function changeTr(e) {
-  settings.bible = e.target.value
-  router.replace({ name: 'bible', params: { tr: e.target.value }, query: route.query })
+function chooseTr(code) {
+  picking.value = false
+  if (code === tr.value) return
+  settings.bible = code
+  router.replace({ name: 'bible', params: { tr: code }, query: route.query })
 }
 
 function toggleBook(code) {
@@ -50,12 +52,13 @@ function toggleBook(code) {
   <div class="page-pad">
     <header class="top-bar">
       <h1>{{ t('bible') }}</h1>
-      <select class="tr-select" :value="tr" @change="changeTr">
-        <option v-for="b in bibleList" :key="b.tr_code" :value="b.tr_code">
-          {{ b.title }}{{ b.desc ? ` — ${b.desc}` : '' }}{{ installed[b.tr_code] ? ' ✓' : '' }}
-        </option>
-        <option v-if="!bibleList.length" :value="tr">{{ tr }}</option>
-      </select>
+      <button type="button" class="tr-picker" @click="picking = true">
+        <span class="tr-picker-text">
+          <span class="tr-picker-name">{{ currentBible?.title || tr }}</span>
+          <span v-if="currentBible?.desc" class="tr-picker-desc">{{ currentBible.desc }}</span>
+        </span>
+        <span class="tr-picker-arrow" aria-hidden="true">▾</span>
+      </button>
     </header>
 
     <div v-if="canToggleFurigana" class="chapter-tools">
@@ -78,5 +81,12 @@ function toggleBook(code) {
         </div>
       </div>
     </section>
+
+    <TranslationDialog
+      v-if="picking"
+      :model-value="tr"
+      @choose="chooseTr"
+      @close="picking = false"
+    />
   </div>
 </template>

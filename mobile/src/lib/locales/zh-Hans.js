@@ -47,6 +47,7 @@ export default {
   "ui_lang": "界面语言",
   "materials_lang": "资料库语言",
   "font_size": "字号",
+  "font_sample": "阅读时正文会这样显示——请选择合适的大小。",
   "theme": "主题",
   "theme_auto": "跟随系统",
   "theme_light": "浅色",

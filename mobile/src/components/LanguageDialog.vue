@@ -1,10 +1,26 @@
 <script setup>
-// Первый запуск: выбор языка интерфейса до рендера основных экранов.
-import { ref } from 'vue'
+// Выбор языка интерфейса: первый запуск (с кнопкой «Продолжить») или
+// экран из настроек (выбор применяется сразу, есть закрытие).
+import { ref, computed } from 'vue'
 import { t, uiLang, LOCALES, LOCALE_NAMES } from '../lib/i18n.js'
+import PickerDialog from './PickerDialog.vue'
 
-const emit = defineEmits(['choose'])
+const props = defineProps({
+  // 'first-run' — выбор ещё не сохранён; 'settings' — смена языка в настройках
+  mode: { type: String, default: 'first-run' },
+})
+const emit = defineEmits(['choose', 'close'])
+
+const isSettings = computed(() => props.mode === 'settings')
 const selected = ref(uiLang.value)
+
+const title = computed(() => (isSettings.value ? t('ui_lang') : t('choose_language')))
+const hint = computed(() => (isSettings.value ? '' : t('choose_language_hint')))
+
+function pick(code) {
+  selected.value = code
+  if (isSettings.value) emit('choose', code)
+}
 
 function choose() {
   emit('choose', selected.value)
@@ -12,29 +28,33 @@ function choose() {
 </script>
 
 <template>
-  <div class="lang-overlay" role="dialog" aria-modal="true" :aria-label="t('choose_language')">
-    <div class="lang-dialog">
-      <h1 class="lang-title">{{ t('choose_language') }}</h1>
-      <p class="lang-hint">{{ t('choose_language_hint') }}</p>
+  <PickerDialog
+    :title="title"
+    :hint="hint"
+    :dismissible="isSettings"
+    @close="emit('close')"
+  >
+    <li v-for="code in LOCALES" :key="code">
+      <button
+        type="button"
+        class="picker-choice"
+        :class="{ active: selected === code }"
+        :aria-pressed="selected === code"
+        :lang="code"
+        dir="auto"
+        @click="pick(code)"
+      >
+        <span class="picker-item-body">
+          <span class="picker-name">{{ LOCALE_NAMES[code] }}</span>
+        </span>
+        <span class="picker-check" aria-hidden="true">{{ selected === code ? '✓' : '' }}</span>
+      </button>
+    </li>
 
-      <div class="lang-grid" role="listbox" :aria-label="t('ui_lang')">
-        <button
-          v-for="code in LOCALES"
-          :key="code"
-          type="button"
-          class="lang-choice"
-          :class="{ active: selected === code }"
-          role="option"
-          :aria-selected="selected === code"
-          :lang="code"
-          dir="auto"
-          @click="selected = code"
-        >
-          {{ LOCALE_NAMES[code] }}
-        </button>
-      </div>
-
-      <button type="button" class="btn lang-continue" @click="choose">{{ t('continue') }}</button>
-    </div>
-  </div>
+    <template #footer>
+      <button v-if="!isSettings" type="button" class="btn picker-continue" @click="choose">
+        {{ t('continue') }}
+      </button>
+    </template>
+  </PickerDialog>
 </template>

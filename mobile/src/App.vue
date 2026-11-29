@@ -10,6 +10,7 @@ import { update, checkUpdate, openUpdate, dismissUpdate } from './lib/update.js'
 import { applyTheme, settings } from './lib/settings.js'
 import { bibForLocale } from './lib/config.js'
 import { rememberCurrentScroll } from './router.js'
+import { isOverlayOpen } from './lib/overlay.js'
 import { t, isFirstRun, setUiLang } from './lib/i18n.js'
 import AudioBar from './components/AudioBar.vue'
 import BottomNav from './components/BottomNav.vue'
@@ -56,6 +57,8 @@ onMounted(async () => {
   })
   CapApp.addListener('pause', rememberCurrentScroll)
   CapApp.addListener('backButton', ({ canGoBack }) => {
+    // Открытый выбор языка/перевода закрывает сам себя, с экрана не уходим.
+    if (isOverlayOpen()) return
     if (canGoBack && route.name !== 'bible') router.back()
     else CapApp.exitApp()
   })

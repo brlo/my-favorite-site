@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Lingua",
   "materials_lang": "Lingua bibliothecae",
   "font_size": "Magnitudo litterarum",
+  "font_sample": "Sic textus in legendo apparebit — elige magnitudinem quae tibi placet.",
   "theme": "Thema",
   "theme_auto": "Sicut in systemate",
   "theme_light": "Lucidum",

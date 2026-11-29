@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Interface language",
   "materials_lang": "Library language",
   "font_size": "Font size",
+  "font_sample": "This is how the text will look while reading — choose the size that suits you.",
   "theme": "Theme",
   "theme_auto": "System",
   "theme_light": "Light",

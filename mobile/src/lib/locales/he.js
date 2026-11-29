@@ -47,6 +47,7 @@ export default {
   "ui_lang": "שפת הממשק",
   "materials_lang": "שפת הספרייה",
   "font_size": "גודל טקסט",
+  "font_sample": "כך ייראה הטקסט בזמן הקריאה — בחרו את הגודל הנוח לכם.",
   "theme": "ערכת נושא",
   "theme_auto": "לפי המערכת",
   "theme_light": "בהיר",

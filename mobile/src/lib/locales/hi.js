@@ -47,6 +47,7 @@ export default {
   "ui_lang": "इंटरफ़ेस भाषा",
   "materials_lang": "सामग्री की भाषा",
   "font_size": "फ़ॉन्ट आकार",
+  "font_sample": "पढ़ते समय पाठ ऐसा दिखेगा — अपने अनुकूल आकार चुनें।",
   "theme": "थीम",
   "theme_auto": "सिस्टम",
   "theme_light": "हल्की",

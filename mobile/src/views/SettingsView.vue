@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { t, uiLang, setUiLang, UI_LANGS } from '../lib/i18n.js'
+import { t, uiLang, setUiLang, LOCALE_NAMES } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
 import { online, checkConnection } from '../lib/net.js'
 import { bibleList, fetchManifest } from '../lib/manifest.js'
@@ -12,9 +12,11 @@ import { formatBytes } from '../lib/text.js'
 import { openExternal } from '../router.js'
 import { route, viaGateway } from '../lib/route.js'
 import { update, checkUpdate, openUpdate } from '../lib/update.js'
+import LanguageDialog from '../components/LanguageDialog.vue'
 
 const checking = ref(false)
 const checkingUpdate = ref(false)
+const pickingLang = ref(false)
 
 async function checkNow() {
   checking.value = true
@@ -51,8 +53,10 @@ onMounted(refresh)
 
 const lastSyncText = computed(() => (lastSync.value ? new Date(lastSync.value).toLocaleString() : t('never')))
 
-async function changeUiLang(e) {
-  setUiLang(e.target.value)
+async function changeUiLang(code) {
+  pickingLang.value = false
+  if (code === uiLang.value) return
+  setUiLang(code)
   if (online.value) await fetchManifest().catch(() => {})
 }
 
@@ -90,14 +94,19 @@ async function syncNow() {
     <header class="top-bar"><h1>{{ t('settings') }}</h1></header>
 
     <section>
-      <label>{{ t('ui_lang') }}
-        <select :value="uiLang" @change="changeUiLang">
-          <option v-for="(name, code) in UI_LANGS" :key="code" :value="code">{{ name }}</option>
-        </select>
-      </label>
+      <div class="setting-field">
+        <span class="setting-label">{{ t('ui_lang') }}</span>
+        <button type="button" class="setting-value" @click="pickingLang = true">
+          <span class="setting-value-name">{{ LOCALE_NAMES[uiLang] }}</span>
+          <span class="setting-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
       <label>{{ t('font_size') }}: {{ settings.fontSize }}
         <input v-model.number="settings.fontSize" type="range" min="14" max="30" step="1" />
       </label>
+      <p class="font-preview" :style="{ fontSize: `${settings.fontSize}px` }" dir="auto">
+        {{ t('font_sample') }}
+      </p>
       <label>{{ t('theme') }}
         <select v-model="settings.theme">
           <option value="auto">{{ t('theme_auto') }}</option>
@@ -114,9 +123,11 @@ async function syncNow() {
       <p v-if="syncError" class="muted">{{ t('error') }}: {{ syncError }}</p>
       <p>{{ t('version') }}: {{ version }}</p>
       <p>{{ t('connection') }}: {{ viaGateway ? t('via_gateway') : t('direct') }}</p>
-      <button class="btn small" :disabled="!online || checking" @click="checkNow">{{ checking ? t('checking') : t('check_connection') }}</button>
-      <button class="btn small" :disabled="!online || checkingUpdate" @click="checkUpdates">{{ checkingUpdate ? t('checking') : t('check_updates') }}</button>
-      <button class="btn" :disabled="!online || syncing" @click="syncNow">{{ syncing ? t('syncing') : t('sync_now') }}</button>
+      <div class="settings-actions">
+        <button class="btn small" :disabled="!online || checking" @click="checkNow">{{ checking ? t('checking') : t('check_connection') }}</button>
+        <button class="btn small" :disabled="!online || checkingUpdate" @click="checkUpdates">{{ checkingUpdate ? t('checking') : t('check_updates') }}</button>
+        <button class="btn small btn-primary btn-wide" :disabled="!online || syncing" @click="syncNow">{{ syncing ? t('syncing') : t('sync_now') }}</button>
+      </div>
     </section>
 
     <section>
@@ -159,5 +170,12 @@ async function syncNow() {
       <button class="link-btn" @click="openExternal(route.base)">{{ t('open_site') }}</button>
       <p class="muted small">Bibleox {{ version }}</p>
     </section>
+
+    <LanguageDialog
+      v-if="pickingLang"
+      mode="settings"
+      @choose="changeUiLang"
+      @close="pickingLang = false"
+    />
   </div>
 </template>

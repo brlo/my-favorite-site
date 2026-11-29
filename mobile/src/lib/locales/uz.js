@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Interfeys tili",
   "materials_lang": "Kutubxona tili",
   "font_size": "Shrift oʻlchami",
+  "font_sample": "O‘qish paytida matn shunday ko‘rinadi — o‘zingizga qulay o‘lchamni tanlang.",
   "theme": "Mavzu",
   "theme_auto": "Tizimdagidek",
   "theme_light": "Yorugʻ",

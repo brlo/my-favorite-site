@@ -47,6 +47,7 @@ export default {
   "ui_lang": "لغة الواجهة",
   "materials_lang": "لغة المكتبة",
   "font_size": "حجم الخط",
+  "font_sample": "هكذا سيبدو النص أثناء القراءة — اختر الحجم الذي يناسبك.",
   "theme": "المظهر",
   "theme_auto": "حسب النظام",
   "theme_light": "فاتح",

@@ -47,6 +47,7 @@ export default {
   "ui_lang": "言語",
   "materials_lang": "ライブラリの言語",
   "font_size": "文字サイズ",
+  "font_sample": "読むときの本文はこのように表示されます。読みやすい大きさを選んでください。",
   "theme": "テーマ",
   "theme_auto": "システム",
   "theme_light": "ライト",

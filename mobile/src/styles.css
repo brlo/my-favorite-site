@@ -97,6 +97,21 @@ img { max-width: 100%; height: auto; }
   border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
 }
 .tr-select.small { max-width: 46%; font-size: 14px; }
+/* кнопка выбора перевода: название языка и подтип мелким шрифтом */
+.tr-picker {
+  display: flex; align-items: center; gap: 8px; max-width: 62%;
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg-2); color: var(--text); font: inherit; font-size: 15px;
+  text-align: start; cursor: pointer;
+}
+.tr-picker.compact { max-width: 40%; min-width: 104px; padding: 5px 8px; font-size: 14px; }
+.tr-picker-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.tr-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-picker-desc {
+  color: var(--muted); font-size: 11.5px; line-height: 1.3;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tr-picker-arrow { flex: 0 0 auto; color: var(--muted); font-size: 14px; line-height: 1; }
 /* jp-box: строка с переключателями 「正教」 и фуриганы под шапкой главы */
 .chapter-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -6px 0 6px; }
 
@@ -266,6 +281,26 @@ rt { font-size: 0.5em; }
 .settings h2 { font-size: 16px; margin: 0 0 8px; }
 .settings label { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; font-size: 15px; }
 .settings select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); }
+.setting-field { margin: 0 0 14px; }
+.setting-label { display: block; font-size: 15px; margin: 0 0 6px; }
+.setting-value {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  font: inherit; font-size: 16px; text-align: start; cursor: pointer;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
+}
+.setting-value-name { flex: 1; min-width: 0; }
+.setting-chevron { flex: 0 0 auto; color: var(--muted); font-size: 20px; line-height: 1; }
+[dir='rtl'] .setting-chevron { transform: scaleX(-1); }
+.font-preview {
+  margin: -2px 0 16px; padding: 12px 14px; border-radius: 10px;
+  background: var(--bg-2);
+  font-family: Georgia, 'Times New Roman', serif; line-height: 1.6;
+}
+.settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
+.settings-actions .btn { text-align: center; }
+.btn-primary { border-color: transparent; background: var(--accent); color: var(--bg); }
+.btn-wide { grid-column: 1 / -1; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .row > div { min-width: 0; }
 
@@ -366,27 +401,44 @@ rt { font-size: 0.5em; }
 .reading-count { flex: 0 0 auto; color: var(--muted); }
 
 /* ---------- первый запуск: выбор языка ---------- */
-.lang-overlay {
+.picker-overlay {
   position: fixed; inset: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center;
   padding: 16px; background: var(--bg);
 }
-.lang-dialog {
+.picker-dialog {
   display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: 100%;
 }
-.lang-title { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
-.lang-hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.lang-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px;
-  flex: 1; min-height: 0; overflow-y: auto; padding: 2px; margin: 0 0 16px;
+.picker-title { flex: 1; min-width: 0; margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+.picker-hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.picker-head { display: flex; align-items: flex-start; gap: 8px; }
+.picker-dialog.no-hint .picker-list { margin-top: 8px; }
+.picker-close {
+  flex: 0 0 auto; font: inherit; font-size: 28px; line-height: 1;
+  padding: 0 4px; margin-top: -2px; border: 0; background: none;
+  color: var(--muted); cursor: pointer;
 }
-.lang-choice {
-  font: inherit; font-size: 15px; line-height: 1.25; min-height: 48px;
-  padding: 10px 8px; border: 1px solid var(--border); border-radius: 10px;
-  background: var(--bg-2); color: var(--text); cursor: pointer; overflow-wrap: anywhere;
+.picker-list {
+  position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  list-style: none; margin: 0 0 16px; padding: 0;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2);
 }
-.lang-choice.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 600; }
-.lang-continue {
+.picker-list li + li .picker-choice { border-top: 1px solid var(--border); }
+.picker-choice {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 14px; border: 0; background: none; color: var(--text);
+  font: inherit; font-size: 17px; line-height: 1.3; text-align: start; cursor: pointer;
+}
+.picker-choice.active { background: var(--accent-bg); color: var(--accent); }
+.picker-item-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.picker-name { min-width: 0; overflow-wrap: anywhere; }
+.picker-choice.active .picker-name { font-weight: 600; }
+.picker-item-desc {
+  color: var(--muted); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.picker-choice.active .picker-item-desc { color: var(--accent); opacity: 0.75; }
+.picker-check { flex: 0 0 auto; min-width: 1em; text-align: center; color: var(--accent); font-size: 15px; }
+.picker-continue {
   width: 100%; padding: 13px; font-size: 17px;
   border-color: transparent; background: var(--accent); color: var(--bg);
 }

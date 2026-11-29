@@ -4,7 +4,7 @@ import { ref, shallowRef, computed, onMounted, onUnmounted, nextTick, watch } fr
 import { useRoute, useRouter } from 'vue-router'
 import { t } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
-import { books, booksByCode, bibleList, hasAudio, bibleAudioUrl } from '../lib/manifest.js'
+import { books, booksByCode, bibleInfo, hasAudio, bibleAudioUrl } from '../lib/manifest.js'
 import { getChapter, installing } from '../lib/bible.js'
 import { hasSkeleton, verseComments } from '../lib/materials.js'
 import { localeForBib, bibFontClass, RTL_BIBS } from '../lib/config.js'
@@ -17,6 +17,7 @@ import { sendBibleReading } from '../lib/visit.js'
 import StatusNote from '../components/StatusNote.vue'
 import CalqueToggle from '../components/CalqueToggle.vue'
 import FuriganaToggle from '../components/FuriganaToggle.vue'
+import TranslationDialog from '../components/TranslationDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -29,8 +30,10 @@ const rows = ref([])
 const comments = ref({})
 const loading = ref(true)
 const error = ref(null)
+const picking = ref(false)
 
 const info = computed(() => booksByCode.value[book])
+const currentBible = computed(() => bibleInfo(tr))
 
 // Манифест с токеном книги приходит чуть позже первого рендера
 watch(() => info.value?.reading_token, (token) => {
@@ -180,8 +183,10 @@ onUnmounted(() => {
   sendBibleReading(book, tr, { leave: true })
 })
 
-function changeTr(e) {
-  router.replace(chapterRoute(e.target.value, book, chapter, verse))
+function chooseTr(code) {
+  picking.value = false
+  if (code === tr) return
+  router.replace(chapterRoute(code, book, chapter, verse))
 }
 
 function go(target, autoplay = false) {
@@ -230,10 +235,12 @@ function onTouchEnd(e) {
       <router-link class="chapter-title" :to="{ name: 'bible', params: { tr }, query: { book } }">
         {{ title }} ▾
       </router-link>
-      <select class="tr-select small" :value="tr" @change="changeTr">
-        <option v-for="b in bibleList" :key="b.tr_code" :value="b.tr_code">{{ b.title }}{{ b.desc ? ` — ${b.desc}` : '' }}</option>
-        <option v-if="!bibleList.some((b) => b.tr_code === tr)" :value="tr">{{ tr }}</option>
-      </select>
+      <button type="button" class="tr-picker compact" @click="picking = true">
+        <span class="tr-picker-text">
+          <span class="tr-picker-name">{{ currentBible?.title || tr }}</span>
+        </span>
+        <span class="tr-picker-arrow" aria-hidden="true">▾</span>
+      </button>
     </header>
 
     <div v-if="tr === 'jp-box' || showFuriganaToggle" class="chapter-tools">
@@ -277,5 +284,12 @@ function onTouchEnd(e) {
       <button class="btn" :disabled="!prev" @click="go(prev)">{{ isRtlContent ? '→' : '←' }} {{ prev ? `${jpBoxBookName(booksByCode[prev.book], isOrthodox, true)} ${prev.chapter}` : '' }}</button>
       <button class="btn" :disabled="!next" @click="go(next)">{{ next ? `${jpBoxBookName(booksByCode[next.book], isOrthodox, true)} ${next.chapter}` : '' }} {{ isRtlContent ? '←' : '→' }}</button>
     </div>
+
+    <TranslationDialog
+      v-if="picking"
+      :model-value="tr"
+      @choose="chooseTr"
+      @close="picking = false"
+    />
   </div>
 </template>

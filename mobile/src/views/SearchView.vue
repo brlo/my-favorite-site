@@ -5,12 +5,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { t } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
 import { bibleList, booksByCode } from '../lib/manifest.js'
-import { searchBible, installedBibles, ensureBible, installing } from '../lib/bible.js'
+import { searchBible, ensureBible, installing } from '../lib/bible.js'
 import { searchTitles, searchTexts, usedLangs, ensureSkeleton } from '../lib/materials.js'
 import { queryTerms, highlightText, snippet, stripTags } from '../lib/text.js'
 import { jpBoxPlain, jpBoxBookName } from '../lib/jpbox.js'
 import { chapterRoute, pageRoute } from '../router.js'
 import StatusNote from '../components/StatusNote.vue'
+import TranslationDialog from '../components/TranslationDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,8 +22,8 @@ const exact = ref(route.query.exact === '1')
 const tr = ref(route.query.tr || settings.bible)
 const lang = ref(route.query.lang || settings.pagesLang)
 
-const installed = ref({})
 const langs = ref([])
+const pickingTr = ref(false)
 const loading = ref(false)
 const error = ref(null)
 const bibleRes = ref(null)
@@ -31,10 +32,10 @@ const textRes = ref(null)
 const terms = ref({ words: [], cjk: '' })
 const expanded = ref(new Set())
 
-const trOptions = computed(() => bibleList.value.length ? bibleList.value : [{ tr_code: tr.value, title: tr.value }])
+const trOptions = computed(() => bibleList.value.length ? bibleList.value : [{ tr_code: tr.value, title: tr.value, desc: '' }])
+const currentTr = computed(() => trOptions.value.find((b) => b.tr_code === tr.value))
 
 onMounted(async () => {
-  installed.value = await installedBibles()
   langs.value = await usedLangs()
   if (!langs.value.includes(lang.value)) langs.value.push(lang.value)
   if (q.value) run()
@@ -52,7 +53,6 @@ async function run() {
     if (scope.value === 'bible') {
       bibleRes.value = null
       await ensureBible(tr.value)
-      installed.value = await installedBibles()
       bibleRes.value = await searchBible(tr.value, text, { exact: exact.value })
     } else {
       textRes.value = null
@@ -65,6 +65,13 @@ async function run() {
   } finally {
     loading.value = false
   }
+}
+
+function chooseTr(code) {
+  pickingTr.value = false
+  if (code === tr.value) return
+  tr.value = code
+  run()
 }
 
 function hl(html) {
@@ -93,9 +100,12 @@ function toggleExpand(id) {
         <button :class="{ active: scope === 'bible' }" @click="scope = 'bible'; run()">{{ t('search_bible') }}</button>
         <button :class="{ active: scope === 'pages' }" @click="scope = 'pages'; run()">{{ t('search_pages') }}</button>
       </div>
-      <select v-if="scope === 'bible'" v-model="tr" class="tr-select small" @change="run">
-        <option v-for="b in trOptions" :key="b.tr_code" :value="b.tr_code">{{ b.title }}{{ b.desc ? ` — ${b.desc}` : '' }}{{ installed[b.tr_code] ? ' ✓' : '' }}</option>
-      </select>
+      <button v-if="scope === 'bible'" type="button" class="tr-picker compact" @click="pickingTr = true">
+        <span class="tr-picker-text">
+          <span class="tr-picker-name">{{ currentTr?.title || tr }}</span>
+        </span>
+        <span class="tr-picker-arrow" aria-hidden="true">▾</span>
+      </button>
       <select v-else v-model="lang" class="tr-select small" @change="run">
         <option v-for="l in langs" :key="l" :value="l">{{ l }}</option>
       </select>
@@ -142,5 +152,12 @@ function toggleExpand(id) {
         </button>
       </div>
     </template>
+
+    <TranslationDialog
+      v-if="pickingTr"
+      :model-value="tr"
+      @choose="chooseTr"
+      @close="pickingTr = false"
+    />
   </div>
 </template>

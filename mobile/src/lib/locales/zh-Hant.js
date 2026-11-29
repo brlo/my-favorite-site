@@ -47,6 +47,7 @@ export default {
   "ui_lang": "介面語言",
   "materials_lang": "資料庫語言",
   "font_size": "字體大小",
+  "font_sample": "閱讀時正文會這樣顯示——請選擇合適的大小。",
   "theme": "主題",
   "theme_auto": "跟隨系統",
   "theme_light": "淺色",

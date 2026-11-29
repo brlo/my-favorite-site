@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Միջերեսի լեզու",
   "materials_lang": "Գրադարանի լեզու",
   "font_size": "Տառաչափ",
+  "font_sample": "Այսպես կհայտնվի տեքստը ընթերցելիս — ընտրե՛ք ձեզ հարմար չափը։",
   "theme": "Թեմա",
   "theme_auto": "Համակարգային",
   "theme_light": "Բաց",

@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Ngôn ngữ giao diện",
   "materials_lang": "Ngôn ngữ thư viện",
   "font_size": "Cỡ chữ",
+  "font_sample": "Văn bản khi đọc sẽ hiển thị như thế này — hãy chọn cỡ chữ phù hợp.",
   "theme": "Chủ đề",
   "theme_auto": "Hệ thống",
   "theme_light": "Sáng",

@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Lugha ya kiolesura",
   "materials_lang": "Lugha ya maktaba",
   "font_size": "Ukubwa wa herufi",
+  "font_sample": "Maandishi yataonekana hivi wakati wa kusoma — chagua ukubwa unaokufaa.",
   "theme": "Mandhari",
   "theme_auto": "Mfumo",
   "theme_light": "Nuru",

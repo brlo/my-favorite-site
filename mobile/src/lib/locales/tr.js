@@ -47,6 +47,7 @@ export default {
   "ui_lang": "Arayüz dili",
   "materials_lang": "Kütüphane dili",
   "font_size": "Yazı boyutu",
+  "font_sample": "Metin okurken böyle görünecek — size uygun boyutu seçin.",
   "theme": "Tema",
   "theme_auto": "Sistemle aynı",
   "theme_light": "Açık",
