@@ -63,7 +63,7 @@ module Page::HtmlRenderer
     rendered = mark_quote_sources(rendered)
     # добавляем картинкам параметр отложенной загрузки: loading='lazy'
     rendered = lazy_images(rendered)
-    # Add furigana: "私[わたし]" => "<ruby><rb>私</rb><rt>わたし</rt></ruby>"
+    # Add furigana: "私[わたし]" => "<ruby>私<rt>わたし</rt></ruby>"
     rendered = ::Tools::StringUtils::Rubyfy.call(rendered)
 
     lead = render_lead(lead, lang)

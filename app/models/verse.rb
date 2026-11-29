@@ -43,7 +43,7 @@ class Verse < ApplicationRecord
     # арабский поиск сравнивает текст без огласовок, поэтому держим нормализованную копию
     self.text_search_ar = (::ArabicSearchNormalizer.normalize(self.text_search) if lang.to_s == 'ar')
 
-    # "私[わたし]" => "<ruby><rb>私</rb><rt>わたし</rt></ruby>"
+    # "私[わたし]" => "<ruby>私<rt>わたし</rt></ruby>"
     # self.text = ::Tools::StringUtils::Rubyfy.call(self.body_rendered)
   end
 

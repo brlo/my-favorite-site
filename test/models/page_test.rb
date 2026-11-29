@@ -129,9 +129,12 @@ class PageTest < ActiveSupport::TestCase
     assert_includes page.body_rendered, 'loading="eager"'
   end
 
+  # Базу (<rb>) не выводим: в WebKit она раздувает минимальную ширину
+  # ruby-прогона, и таблица стихов вылезает за экран во встроенных браузерах.
   test "furigana markup is converted to ruby tags" do
     page = create_page(body: '<p>私[わたし]</p>')
-    assert_includes page.body_rendered, '<ruby>'
+    assert_includes page.body_rendered, '<ruby>私<rt>わたし</rt></ruby>'
+    refute_includes page.body_rendered, '<rb>'
   end
 
   # --- references (сноски внизу) ---
