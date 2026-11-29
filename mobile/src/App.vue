@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { App as CapApp } from '@capacitor/app'
 import { initDb } from './lib/db.js'
@@ -19,6 +19,8 @@ import LanguageDialog from './components/LanguageDialog.vue'
 const ready = ref(false)
 const fatal = ref(null)
 const showLangDialog = ref(isFirstRun())
+// При видимой полосе обновления/офлайна она сама занимает место под статус-баром
+const hasStrip = computed(() => !online.value || (ready.value && update.version))
 const router = useRouter()
 const route = useRoute()
 
@@ -66,7 +68,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'has-strip': hasStrip }">
     <LanguageDialog v-if="showLangDialog" @choose="chooseLanguage" />
     <template v-else>
       <div v-if="!online" class="offline-strip">{{ t('offline') }}</div>

@@ -18,7 +18,12 @@
   --gold: #a07c10;
   --text-size: 18px;
   --nav-h: 58px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Capacitor SystemBars подставляет --safe-area-inset-* (Android, edge-to-edge);
+     env() — запасной путь для WebView, где safe-area считается сам. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
   color-scheme: light;
 }
 
@@ -70,14 +75,20 @@ mo { color: var(--mary); }
 img { max-width: 100%; height: auto; }
 
 .app { min-height: 100vh; }
-.main { padding-bottom: calc(var(--nav-h) + 72px + var(--safe-bottom)); padding-top: env(safe-area-inset-top, 0px); }
+/* полоса под системным статус-баром: текст не просвечивает под часами и батареей */
+.app::before {
+  content: ''; position: fixed; z-index: 19; top: 0; left: 0; right: 0;
+  height: var(--safe-top); background: var(--bg); pointer-events: none;
+}
+.app.has-strip .main { padding-top: 0; }
+.main { padding-bottom: calc(var(--nav-h) + 72px + var(--safe-bottom)); padding-top: var(--safe-top); }
 .page-pad { padding: 8px 16px 16px; max-width: 820px; margin: 0 auto; overflow-wrap: anywhere; }
 
 .update-strip {
   position: sticky; top: 0; z-index: 21;
   display: flex; align-items: center; gap: 10px; justify-content: center;
   background: #1f4f2a; color: #fff; font-size: 13px; padding: 5px 10px;
-  padding-top: calc(5px + env(safe-area-inset-top, 0px));
+  padding-top: calc(5px + var(--safe-top));
 }
 .update-strip button { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 2px 8px; }
 .update-strip .update-close { border: 0; padding: 2px 6px; font-size: 16px; line-height: 1; }
@@ -85,7 +96,7 @@ img { max-width: 100%; height: auto; }
 .offline-strip {
   position: sticky; top: 0; z-index: 20;
   background: #8a5a00; color: #fff; font-size: 13px; text-align: center; padding: 4px 8px;
-  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  padding-top: calc(4px + var(--safe-top));
 }
 
 /* ---------- верхняя панель ---------- */
@@ -404,7 +415,12 @@ rt { font-size: 0.5em; }
 .picker-overlay {
   position: fixed; inset: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: var(--bg);
+  padding:
+    calc(16px + var(--safe-top))
+    calc(16px + var(--safe-right))
+    calc(16px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
+  background: var(--bg);
 }
 .picker-dialog {
   display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: 100%;
