@@ -33,7 +33,7 @@ Bibleox combines Scripture and Sacred Tradition in one place. Interface in 25 la
 - [French, Louis Segond (LSG, 1910)](https://bibleox.com/fr/fr-lsg/mf/1/) — no deuterocanonical books; Orthodox readings absent from the base edition are given in square brackets (e.g. the Johannine Comma, 1 John 5:7).
 - [Greek: Septuagint OT + Byzantine-text NT](https://bibleox.com/el/gr-lxx-byz/mf/1/)
 - [Hebrew OT + Greek NT](https://bibleox.com/he/heb-osm/mf/1/)
-- Greek interlinear (word by word), enabled by the `?interlinear=1` mode over any Russian, English or Japanese translation: [→ Russian](https://bibleox.com/ru/ru/mf/1/?interlinear=1), [→ English](https://bibleox.com/en/eng-nkjv/mf/1/?interlinear=1), [→ Japanese](https://bibleox.com/ja/jp-ni/mf/1/?interlinear=1)
+- Greek interlinear (word by word), enabled by the `?interlinear=1` mode over any Russian, Church Slavonic, English or Japanese translation: [→ Russian](https://bibleox.com/ru/ru/mf/1/?interlinear=1), [→ Church Slavonic](https://bibleox.com/ru/csl-ru/mf/1/?interlinear=1), [→ English](https://bibleox.com/en/eng-nkjv/mf/1/?interlinear=1), [→ Japanese](https://bibleox.com/ja/jp-ni/mf/1/?interlinear=1)
 
 ## Bible book URL codes
 

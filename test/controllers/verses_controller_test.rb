@@ -109,10 +109,39 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     assert_select '#btn-interlinear.off'
   end
 
+  test "interlinear button is shown for church slavonic translations" do
+    %w[csl-ru csl-pnm].each do |tr_code|
+      create_verse(tr_code: tr_code, lang: 'ru', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                   text: 'В начале бе Слово.')
+      get "/ru/#{tr_code}/in/1/"
+      assert_response :success
+      assert_select '#btn-interlinear.off', { minimum: 1 }, "expected the button for #{tr_code}"
+    end
+  end
+
   test "interlinear button is hidden for a translation without an interlinear" do
-    get '/ru/csl-ru/gen/1/'
+    create_verse(tr_code: 'gr-lxx-byz', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'Ἐν ἀρχῇ ἦν ὁ λόγος')
+    get '/ru/gr-lxx-byz/in/1/'
     assert_response :success
     assert_select '#btn-interlinear', count: 0
+  end
+
+  test "church slavonic interlinear shows russian word translations" do
+    %w[csl-ru csl-pnm].each do |tr_code|
+      create_verse(tr_code: tr_code, lang: 'ru', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                   text: 'В начале бе Слово.')
+    end
+    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'Ἐν ἀρχῇ ἦν ὁ λόγος',
+                 data: { 'w' => ['Ἐν'], 'wi' => [{ 'raw' => 'Ἐν', 'trl' => { 'ru' => 'russkij-gloss', 'en' => 'english-gloss' } }], 'ok_ru' => 1 })
+
+    get '/ru/csl-ru/in/1/?interlinear=1'
+    assert_response :success
+    assert_select '#btn-interlinear:not(.off)'
+    assert_includes response.body, 'Ἐν'
+    assert_includes response.body, '>russkij-gloss<'
+    assert_not_includes response.body, 'english-gloss'
   end
 
   test "interlinear words follow the verse number" do

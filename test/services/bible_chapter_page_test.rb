@@ -7,10 +7,10 @@ class BibleChapterPageTest < ActiveSupport::TestCase
   end
 
   test "interlinear is available for every translation in a language that has one" do
-    %w[ru eng-nkjv en-nrsv jp-ni jp-joc jp-box].each do |lang|
+    %w[ru csl-ru csl-pnm eng-nkjv en-nrsv jp-ni jp-joc jp-box].each do |lang|
       assert chapter_page(content_lang: lang).interlinear_available?, "expected interlinear for #{lang}"
     end
-    %w[csl-ru csl-pnm heb-osm gr-lxx-byz].each do |lang|
+    %w[heb-osm gr-lxx-byz].each do |lang|
       assert_not chapter_page(content_lang: lang).interlinear_available?, "expected no interlinear for #{lang}"
     end
   end
@@ -20,7 +20,8 @@ class BibleChapterPageTest < ActiveSupport::TestCase
     assert page.is_interliner?
     assert_equal 'jp-box', page.reading_tr_code
     assert_not chapter_page(content_lang: 'jp-box').is_interliner?
-    assert_not chapter_page(content_lang: 'csl-ru', interlinear: true).is_interliner?
+    assert chapter_page(content_lang: 'csl-ru', interlinear: true).is_interliner?
+    assert_not chapter_page(content_lang: 'gr-lxx-byz', interlinear: true).is_interliner?
   end
 
   test "verses are ordered by line and limited to the chapter" do
@@ -54,6 +55,18 @@ class BibleChapterPageTest < ActiveSupport::TestCase
     create_verse(tr_code: 'gr-ru', lang: 'gr', text: 'Ἐν ἀρχῇ')
     assert_nil chapter_page.verses_gr
     assert_equal ['Ἐν ἀρχῇ'], chapter_page(interlinear: true).verses_gr.map(&:text)
+  end
+
+  test "church slavonic interlinear keeps its translation and reads the greek rows" do
+    create_verse(tr_code: 'csl-pnm', lang: 'ru', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'В начале бе Слово.')
+    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'Ἐν ἀρχῇ ἦν ὁ λόγος')
+    page = chapter_page(content_lang: 'csl-pnm', book_code: 'in', chapter: 1, interlinear: true)
+
+    assert page.is_interliner?
+    assert_equal 'csl-pnm', page.reading_tr_code
+    assert_equal ['Ἐν ἀρχῇ ἦν ὁ λόγος'], page.verses_gr.map(&:text)
   end
 
   test "greek verses are indexed by verse number, not by position" do
