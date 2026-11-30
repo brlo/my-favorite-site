@@ -80,7 +80,9 @@ module ApplicationHelper
     # название языка универсальное (на том языке, именем которого называется)
     l_name_uni = ::BIB_LANGS[translation_code]
     if is_translate
-      "#{l_flag} #{l_name_tr} — #{l_name_uni} (#{short})"
+      # У древних текстов исходное название на греческом/иврите не показываем:
+      # строка становилась слишком длинной и в списке появлялся горизонтальный скролл.
+      "#{l_flag} #{l_name_tr} (#{short})"
     else
       "#{l_flag} #{l_name_uni} (#{short})"
     end

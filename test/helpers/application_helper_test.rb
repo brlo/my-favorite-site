@@ -83,4 +83,26 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_equal "聖神[せいしん]", jp_box_text("{聖霊[せいれい]|聖神[せいしん]}", true)
     assert_equal "聖霊[せいれい]", jp_box_text("{聖霊[せいれい]|聖神[せいしん]}", false)
   end
+
+  # Древние тексты в списке языков показываем только локализованным названием:
+  # с исходным греческим/еврейским названием строка не помещалась по ширине.
+  test "ancient bible texts in the language list show the localized name and the translation" do
+    I18n.with_locale('ru') do
+      assert_equal '🇬🇷📜 Греческий (древний) (LXX+Byz)',
+                   bib_lang_string_full('gr-lxx-byz', short: 'LXX+Byz', is_translate: true)
+      assert_equal '🇮🇱📜 Иврит (OSM+DHNT)',
+                   bib_lang_string_full('heb-osm', short: 'OSM+DHNT', is_translate: true)
+    end
+
+    I18n.with_locale('en') do
+      assert_equal '🇬🇷📜 Ancient Greek (LXX+Byz)',
+                   bib_lang_string_full('gr-lxx-byz', short: 'LXX+Byz', is_translate: true)
+    end
+  end
+
+  test "translations in the language list keep the native language name" do
+    I18n.with_locale('ru') do
+      assert_equal '🇺🇸 English (NKJV)', bib_lang_string_full('eng-nkjv', short: 'NKJV')
+    end
+  end
 end
