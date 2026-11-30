@@ -20,6 +20,8 @@ el:
   fast_search: Γρήγορη αναζήτηση
   voice: φωνή
   furigana: 'Φουριγκάνα'
+  interlinear:
+    btn: 'Διάστιχη'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

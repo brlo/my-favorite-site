@@ -2,8 +2,12 @@ class VersesController < ApplicationController
   skip_before_action :require_login_and_activation
 
   before_action :require_admin, only: %w[update update_interlinear_word]
+  # старые адреса подстрочников /ru/gr-ru/... ведут на обычный перевод с включённым режимом
+  before_action :redirect_legacy_interlinear, only: %w[index]
   # переключатель кальки jp-box: кука, чтобы режим держался при переходах
   before_action :set_calque_cookie, only: %w[index]
+  # переключатель подстрочника: кука, чтобы режим держался при переходах по главам
+  before_action :set_interlinear_cookie, only: %w[index]
 
   # https://github.com/rails/actionpack-page_caching
   # caches_page :index
@@ -123,16 +127,38 @@ class VersesController < ApplicationController
 
   private
 
+  # Старый адрес подстрочника как отдельного языка: /ru/gr-ru/in/1/ → /ru/ru/in/1/?interlinear=1
+  def redirect_legacy_interlinear
+    reading_lang = ::BibleChapterPage::LEGACY_INTERLINEAR_LANGS[params[:content_lang]]
+    return if reading_lang.blank?
+
+    path = "/#{I18n.locale}/#{reading_lang}"
+    path += "/#{params[:book_code]}/#{params[:chapter]}" if params[:book_code].present? && params[:chapter].present?
+    query = request.query_parameters.except('interlinear').merge('interlinear' => '1')
+    redirect_to "#{path}/?#{query.to_query}", status: :moved_permanently
+  end
+
   def set_calque_cookie
     return if params[:calque].blank?
 
     cookies[:calque] = { value: params[:calque] == 'orthodox' ? 'orthodox' : 'common', expires: 1.year.from_now }
   end
 
+  def set_interlinear_cookie
+    return unless params.key?(:interlinear)
+
+    cookies[:interlinear] = {
+      value: params[:interlinear].to_s == '1' ? '1' : '0',
+      expires: 1.year.from_now,
+    }
+  end
+
   # ГЛАВНАЯ СТРАНИЦА
   def show_main_page
     # для работы переключателя языка
     @current_bib_lang = current_bib_lang()
+    # тот же перевод, что и на странице главы: от этого зависят калька и названия книг
+    @content_lang = @current_bib_lang
     @locale_by_bib = locale_for_content_lang(@current_bib_lang)
 
     @page = ::Page.where(path_low: "links_#{@locale_by_bib.downcase}").first
@@ -154,17 +180,24 @@ class VersesController < ApplicationController
 
   # Страница главы Библии. Данные собирает BibleChapterPage, тут раскладываем их по переменным шаблона
   def show_chapter
+    # ?interlinear=1 включает режим, ?interlinear=0 выключает; без параметра смотрим куку
+    interlinear = if params.key?(:interlinear)
+                    params[:interlinear].to_s == '1'
+                  else
+                    cookies[:interlinear].to_s == '1'
+                  end
     chapter = ::BibleChapterPage.new(
       content_lang: current_bib_lang(),
       book_code: params[:book_code] || 'gen',
       chapter: params[:chapter] || 1,
       ui_locale: ::I18n.locale,
       orthodox: cookies[:calque].to_s == 'orthodox',
+      interlinear: interlinear,
     )
 
     @content_lang = chapter.content_lang
+    @interlinear_available = chapter.interlinear_available?
     @is_interliner = chapter.is_interliner?
-    @int_content_lang = chapter.interliner_tr_code
     @no_index = true if chapter.no_index?
     @book_code = chapter.book_code
     @chapter = chapter.chapter
@@ -180,7 +213,7 @@ class VersesController < ApplicationController
     @other_translations = chapter.other_translations_for_book
     @has_furigana = @verses.any? { |v| v.text.to_s.include?('[') }
     @furigana_off = cookies[:furigana] == '0'
-    @verses_gr = chapter.verses_gr
+    @verses_gr_by_line = chapter.verses_gr_by_line
     @comments = chapter.comments
     @cite_counts = chapter.cite_counts
     @cite_max = chapter.cite_max

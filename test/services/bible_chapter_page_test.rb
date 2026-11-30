@@ -1,16 +1,26 @@
 require "test_helper"
 
 class BibleChapterPageTest < ActiveSupport::TestCase
-  def chapter_page(content_lang: 'ru', book_code: 'gen', chapter: 1, ui_locale: 'ru')
-    BibleChapterPage.new(content_lang: content_lang, book_code: book_code, chapter: chapter, ui_locale: ui_locale)
+  def chapter_page(content_lang: 'ru', book_code: 'gen', chapter: 1, ui_locale: 'ru', interlinear: false)
+    BibleChapterPage.new(content_lang: content_lang, book_code: book_code, chapter: chapter, ui_locale: ui_locale,
+                         interlinear: interlinear)
   end
 
-  test "interlinear languages read the main text from the paired translation" do
-    page = chapter_page(content_lang: 'gr-en')
+  test "interlinear is available for every translation in a language that has one" do
+    %w[ru eng-nkjv en-nrsv jp-ni jp-joc jp-box].each do |lang|
+      assert chapter_page(content_lang: lang).interlinear_available?, "expected interlinear for #{lang}"
+    end
+    %w[csl-ru csl-pnm heb-osm gr-lxx-byz].each do |lang|
+      assert_not chapter_page(content_lang: lang).interlinear_available?, "expected no interlinear for #{lang}"
+    end
+  end
+
+  test "interlinear mode shows the same translation with the greek text" do
+    page = chapter_page(content_lang: 'jp-box', interlinear: true)
     assert page.is_interliner?
-    assert_equal 'eng-nkjv', page.interliner_tr_code
-    assert_not chapter_page.is_interliner?
-    assert_nil chapter_page.interliner_tr_code
+    assert_equal 'jp-box', page.reading_tr_code
+    assert_not chapter_page(content_lang: 'jp-box').is_interliner?
+    assert_not chapter_page(content_lang: 'csl-ru', interlinear: true).is_interliner?
   end
 
   test "verses are ordered by line and limited to the chapter" do
@@ -43,7 +53,16 @@ class BibleChapterPageTest < ActiveSupport::TestCase
   test "greek verses are loaded only for interlinear" do
     create_verse(tr_code: 'gr-ru', lang: 'gr', text: 'Ἐν ἀρχῇ')
     assert_nil chapter_page.verses_gr
-    assert_equal ['Ἐν ἀρχῇ'], chapter_page(content_lang: 'gr-ru').verses_gr.map(&:text)
+    assert_equal ['Ἐν ἀρχῇ'], chapter_page(interlinear: true).verses_gr.map(&:text)
+  end
+
+  test "greek verses are indexed by verse number, not by position" do
+    create_verse(tr_code: 'gr-ru', lang: 'gr', line: 2, text: 'δεύτερος')
+    create_verse(tr_code: 'gr-ru', lang: 'gr', line: 1, text: 'πρῶτος')
+    page = chapter_page(interlinear: true)
+
+    assert_equal %w[πρῶτος δεύτερος], page.verses_gr_by_line.keys.map { |line| page.verses_gr_by_line[line].text }
+    assert_equal 'δεύτερος', page.verses_gr_by_line[2].text
   end
 
   test "no_index when the UI language differs from the content language" do
@@ -131,10 +150,11 @@ class BibleChapterPageTest < ActiveSupport::TestCase
     assert_equal [], page.other_translations_for_book
   end
 
-  test "interlinear looks for the missing book in translations of the paired language" do
+  test "interlinear looks for the missing book in translations of the same language" do
     verse_for(tr_code: 'en-nrsv', lang: 'en', book: 'tov', book_id: 170)
-    page = chapter_page(content_lang: 'gr-en', book_code: 'tov', chapter: 1, ui_locale: 'en')
+    page = chapter_page(content_lang: 'eng-nkjv', book_code: 'tov', chapter: 1, ui_locale: 'en', interlinear: true)
 
+    assert page.is_interliner?
     assert page.book_missing?
     assert_equal %w[en-nrsv], page.other_translations_for_book
   end

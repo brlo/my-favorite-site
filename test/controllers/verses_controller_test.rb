@@ -76,11 +76,117 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/noindex/, response.body)
   end
 
-  test "interlinear chapter renders with greek verses" do
-    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 43, chapter: 1, line: 1, zavet: false,
-                 text: 'Ἐν ἀρχῇ ἦν ὁ λόγος', data: { 'w' => %w[Ἐν ἀρχῇ] })
-    get '/ru/gr-ru/in/1/'
+  test "interlinear languages are not in the bible language list" do
+    get '/ru/ru/gen/1/'
     assert_response :success
+    %w[gr-ru gr-en gr-jp].each do |code|
+      assert_select "#lang-select option[value='#{code}']", count: 0
+    end
+  end
+
+  test "interlinear button is shown for a translation that has an interlinear" do
+    create_interlinear_chapter
+    get '/ru/ru/in/1/'
+    assert_response :success
+    assert_select '#btn-interlinear.off'
+  end
+
+  test "interlinear button is shown for every japanese translation" do
+    %w[jp-ni jp-joc jp-box].each do |tr_code|
+      create_verse(tr_code: tr_code, lang: 'ja', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                   text: '初めに言があった。')
+      get "/ja/#{tr_code}/in/1/"
+      assert_response :success
+      assert_select '#btn-interlinear.off', { minimum: 1 }, "expected the button for #{tr_code}"
+    end
+  end
+
+  test "interlinear button is shown for english translations too" do
+    create_verse(tr_code: 'en-nrsv', lang: 'en', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'In the beginning was the Word.')
+    get '/en/en-nrsv/in/1/'
+    assert_response :success
+    assert_select '#btn-interlinear.off'
+  end
+
+  test "interlinear button is hidden for a translation without an interlinear" do
+    get '/ru/csl-ru/gen/1/'
+    assert_response :success
+    assert_select '#btn-interlinear', count: 0
+  end
+
+  test "interlinear words follow the verse number" do
+    %w[1 3].each do |line|
+      create_verse(tr_code: 'ru', lang: 'ru', book: 'in', book_id: 500, chapter: 1, line: line.to_i, zavet: false,
+                   text: "Стих #{line}")
+    end
+    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'πρῶτος', data: { 'w' => ['πρῶτος'], 'wi' => [{ 'raw' => 'πρῶτος', 'trl' => { 'ru' => 'первый' } }], 'ok_ru' => 1 })
+    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 2, zavet: false,
+                 text: 'δεύτερος', data: { 'w' => ['δεύτερος'], 'wi' => [{ 'raw' => 'δεύτερος', 'trl' => { 'ru' => 'второй' } }], 'ok_ru' => 1 })
+
+    get '/ru/ru/in/1/?interlinear=1'
+    assert_response :success
+    assert_includes response.body, 'πρῶτος'
+    assert_not_includes response.body, 'δεύτερος'
+  end
+
+  test "interlinear button has only the greek letter and a hover title" do
+    create_interlinear_chapter
+    get '/ru/ru/in/1/'
+    assert_response :success
+    assert_select '#btn-interlinear[title="Подстрочник"]', text: 'α'
+  end
+
+  test "interlinear page marks the rendered mode for the cache guard" do
+    create_interlinear_chapter
+    get '/ru/ru/in/1/'
+    assert_response :success
+    assert_select 'body[data-interlinear="0"]'
+    assert_select 'meta[name="turbo-cache-control"][content="no-cache"]'
+
+    get '/ru/ru/in/1/?interlinear=1'
+    assert_response :success
+    assert_select 'body[data-interlinear="1"]'
+  end
+
+  test "interlinear mode renders the greek text rows" do
+    create_interlinear_chapter
+
+    get '/ru/ru/in/1/?interlinear=1'
+    assert_response :success
+    assert_select '#btn-interlinear:not(.off)'
+    assert_select '.verse-interline', minimum: 1
+  end
+
+  test "interlinear mode is kept in a cookie when moving to another chapter" do
+    create_interlinear_chapter
+
+    get '/ru/ru/in/1/?interlinear=1'
+    assert_response :success
+    get '/ru/ru/in/1/'
+    assert_response :success
+    assert_select '.verse-interline', minimum: 1
+  end
+
+  test "interlinear mode can be turned off" do
+    create_interlinear_chapter
+
+    get '/ru/ru/in/1/?interlinear=1'
+    get '/ru/ru/in/1/?interlinear=0'
+    assert_response :success
+    assert_select '#btn-interlinear.off'
+    assert_select '.verse-interline', count: 0
+  end
+
+  test "old interlinear language URL redirects to the translation with the mode on" do
+    create_interlinear_chapter
+    get '/ru/gr-ru/in/1/'
+    assert_redirected_to '/ru/ru/in/1/?interlinear=1'
+
+    follow_redirect!
+    assert_response :success
+    assert_select '#btn-interlinear:not(.off)'
   end
 
   test "psalm chapter uses psalm wording" do
@@ -158,6 +264,26 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select '.pre-bible-text .furigana-text', text: /初\[はじ\]め/
     assert_select '#btn-furigana'
+  end
+
+  test "jp-box main page uses orthodox book names with the calque cookie" do
+    create_verse(tr_code: 'jp-box', lang: 'ja', book: '1in', book_id: 690, line: 1, zavet: false,
+                 text: '神は愛なり。')
+    cookies[:calque] = 'orthodox'
+    get '/ja/jp-box/'
+    assert_response :success
+    assert_select 'body[data-calque="orthodox"]'
+    assert_includes response.body, JP_BOX_ORTHODOX_BOOKS['1in']
+    assert_includes response.body, JP_BOX_ORTHODOX_SHORT['1in']
+  end
+
+  test "jp-box main page keeps common book names without the calque cookie" do
+    create_verse(tr_code: 'jp-box', lang: 'ja', book: '1in', book_id: 690, line: 1, zavet: false,
+                 text: '神は愛なり。')
+    get '/ja/jp-box/'
+    assert_response :success
+    assert_select 'body[data-calque="common"]'
+    assert_not_includes response.body, JP_BOX_ORTHODOX_BOOKS['1in']
   end
 
   # --- редиректы ---
@@ -291,5 +417,15 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     sign_in(create_user(is_admin: true))
     patch "/ru/ru/verses/#{verse.id}/update_interlinear_word", params: { word_index: 5, word: 'x' }
     assert_response :unprocessable_entity
+  end
+
+  private
+
+  # Глава с основным русским переводом и греческим текстом для режима подстрочника
+  def create_interlinear_chapter
+    create_verse(tr_code: 'ru', lang: 'ru', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'В начале было Слово.')
+    create_verse(tr_code: 'gr-ru', lang: 'gr', book: 'in', book_id: 500, chapter: 1, line: 1, zavet: false,
+                 text: 'Ἐν ἀρχῇ ἦν ὁ λόγος', data: { 'w' => %w[Ἐν ἀρχῇ] })
   end
 end

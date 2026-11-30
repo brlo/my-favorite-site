@@ -20,6 +20,8 @@ tk:
   fast_search: 'Sözlem ýa-da Ýak 2 16 gözleg'
   voice: Seslendir
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Setirara'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

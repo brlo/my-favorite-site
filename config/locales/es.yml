@@ -20,6 +20,8 @@ es:
   fast_search: 'Buscar frase o Sant 2 16'
   voice: Vocalizar
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Interlineal'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

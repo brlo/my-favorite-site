@@ -20,6 +20,8 @@ tr:
   fast_search: 'İfade ara ya da Yak 2 16'
   voice: Seslendir
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Satır arası'
   quote_start: '“'
   quote_end: '”'
   bracket_start: '('

@@ -20,6 +20,8 @@ fa:
   fast_search: 'جستجوی عبارت یا یعقوب ۲:۱۶'
   voice: 'خواندن متن'
   furigana: 'فوریگانا'
+  interlinear:
+    btn: 'بین‌السطر'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

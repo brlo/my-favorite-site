@@ -21,6 +21,8 @@ zh-Hans:
   fast_search: 快速搜索
   voice: 嗓音
   furigana: '振假名'
+  interlinear:
+    btn: '逐词对照'
   quote_start: '“'
   quote_end: '”'
   bracket_start: '（'

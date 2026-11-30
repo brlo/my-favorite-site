@@ -20,6 +20,8 @@ he:
   fast_search: חיפוש מהיר
   voice: קוֹל
   furigana: 'פוריגנה'
+  interlinear:
+    btn: 'בין השורות'
   quote_start: '"'
   quote_end: '"'
   bracket_start: '('

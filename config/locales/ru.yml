@@ -246,6 +246,8 @@ ru:
   fast_search: 'Поиск фразы или Иак 2 16'
   voice: Озвучить
   furigana: 'Фуригана'
+  interlinear:
+    btn: 'Подстрочник'
   audio:
     play: Воспроизвести
     pause: Пауза

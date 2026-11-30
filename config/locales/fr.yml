@@ -20,6 +20,8 @@ fr:
   fast_search: 'Rechercher une phrase ou Jac 2 16'
   voice: Écouter
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Interlinéaire'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

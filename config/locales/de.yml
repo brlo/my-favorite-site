@@ -20,6 +20,8 @@ de:
   fast_search: 'Phrase suchen oder Jak 2 16'
   voice: Vorlesen
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Interlinear'
   quote_start: '„'
   quote_end: '“'
   bracket_start: '('

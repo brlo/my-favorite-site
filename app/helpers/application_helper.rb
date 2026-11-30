@@ -484,6 +484,19 @@ module ApplicationHelper
     "#{base}?calque=#{calque_orthodox? ? 'common' : 'orthodox'}"
   end
 
+  # Ссылка-переключатель подстрочника для text-bar.
+  # Режим держится кукой, а параметр в адресе сразу включает/выключает его,
+  # чтобы ссылкой можно было поделиться.
+  def interlinear_toggle_path
+    base = if @book_code.present? && @chapter.present?
+             my_bib_link_to("/#{@book_code}/#{@chapter}/")
+           else
+             request.path
+           end
+    query = request.query_parameters.except('interlinear').merge('interlinear' => @is_interliner ? '0' : '1')
+    "#{base}?#{query.to_query}"
+  end
+
   # OLD VERSION
   #
   # def interliner_helper(words, dict)

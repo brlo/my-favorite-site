@@ -20,6 +20,8 @@ sr:
   fast_search: 'Претрага фразе или Јаков 2 16'
   voice: Озвучи
   furigana: 'Фуригана'
+  interlinear:
+    btn: 'Подстрочник'
   quote_start: '„'
   quote_end: '“'
   bracket_start: '('

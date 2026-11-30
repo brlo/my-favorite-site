@@ -81,8 +81,9 @@
                   <td>
                     <div class='verse-extra-area'>
                       <div class='interliner'>
-                        <% if @verses_gr && @verses_gr[i] %>
-                          <%= interliner_helper(@verses_gr[i]).html_safe %>
+                        <% interlinear_verse = @verses_gr_by_line && @verses_gr_by_line[v.line] %>
+                        <% if interlinear_verse %>
+                          <%= interliner_helper(interlinear_verse).html_safe %>
                         <% end %>
                       </div>
 

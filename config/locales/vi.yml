@@ -20,6 +20,8 @@ vi:
   fast_search: 'Tìm cụm từ hoặc Gc 2 16'
   voice: Đọc thành tiếng
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Xen dòng'
   quote_start: '“'
   quote_end: '”'
   bracket_start: '('

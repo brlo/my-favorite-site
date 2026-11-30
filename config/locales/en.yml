@@ -70,6 +70,8 @@ en:
   fast_search: Fast search
   voice: Voice
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Interlinear'
   audio:
     play: Play
     pause: Pause

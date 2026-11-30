@@ -1,18 +1,28 @@
 # Всё, что нужно для показа главы Библии: стихи, комментарии, карта цитирования,
 # заголовок, описание, хлебные крошки. Контроллер только раскладывает это по переменным шаблона.
 class BibleChapterPage
-  # переводы-подстрочники: язык контента -> код перевода, из которого берём основной текст
-  INTERLINEAR_TR_CODES = { 'gr-ru' => 'ru', 'gr-en' => 'eng-nkjv', 'gr-jp' => 'jp-ni' }.freeze
+  # Подстрочник — не отдельный язык, а режим чтения поверх обычного перевода.
+  # Переводы слов подстрочника есть для этих языков, поэтому режим доступен
+  # поверх любого перевода на такой язык (ru, en, ja).
+  INTERLINEAR_LANGS = %w[ru en ja].freeze
+
+  # Старые адреса, где подстрочник был отдельным «языком»: /ru/gr-ru/...
+  # Нужны для редиректа на обычный перевод с включённым режимом.
+  LEGACY_INTERLINEAR_LANGS = { 'gr-ru' => 'ru', 'gr-en' => 'eng-nkjv', 'gr-jp' => 'jp-ni' }.freeze
+
+  # Греческий текст и подстрочный перевод слов хранятся под этим кодом
+  INTERLINEAR_DATA_TR_CODE = 'gr-ru'
 
   attr_reader :content_lang, :book_code, :chapter, :ui_locale
 
-  # content_lang - код перевода Библии (ru, eng-nkjv, gr-ru...), ui_locale - язык интерфейса
-  def initialize(content_lang:, book_code:, chapter:, ui_locale:, orthodox: false)
+  # content_lang - код перевода Библии (ru, eng-nkjv...), ui_locale - язык интерфейса
+  def initialize(content_lang:, book_code:, chapter:, ui_locale:, orthodox: false, interlinear: false)
     @content_lang = content_lang
     @book_code = book_code
     @chapter = chapter.to_i
     @ui_locale = ui_locale.to_s
     @orthodox = orthodox
+    @interlinear = interlinear
   end
 
   # В jp-box с кнопкой 「正教」 названия книг — церковные (см. JP_BOX_ORTHODOX_BOOKS).
@@ -29,19 +39,20 @@ class BibleChapterPage
     ::I18n.t("books.#{kind}.#{book_code}")
   end
 
-  # Запрошен подстрочник
+  # Для этого перевода есть подстрочник: смотрим на язык текста, а не на код перевода.
+  # Так он доступен и для jp-box/jp-joc, и для en-nrsv, а для церковнославянского — нет.
+  def interlinear_available?
+    INTERLINEAR_LANGS.include?(::BIB_LANG_BY_TRANSLATION[content_lang])
+  end
+
+  # Включён режим подстрочника. Если для языка подстрочника нет, режим ничего не меняет.
   def is_interliner?
-    INTERLINEAR_TR_CODES.key?(content_lang)
+    @interlinear && interlinear_available?
   end
 
-  # Из какого перевода берём основной текст при подстрочнике
-  def interliner_tr_code
-    INTERLINEAR_TR_CODES[content_lang]
-  end
-
-  # Перевод, из которого берётся основной текст: у подстрочника — парный перевод
+  # Основной текст всегда берём из выбранного перевода: подстрочник идёт поверх него
   def reading_tr_code
-    interliner_tr_code || content_lang
+    content_lang
   end
 
   # Книги нет в этом переводе совсем (а не просто пустая глава)
@@ -95,13 +106,20 @@ class BibleChapterPage
   end
 
   def verses
-    @verses ||= ::Verse.where(tr_code: interliner_tr_code || content_lang, book: book_code, chapter: chapter).order(line: :asc).to_a
+    @verses ||= ::Verse.where(tr_code: reading_tr_code, book: book_code, chapter: chapter).order(line: :asc).to_a
   end
 
   # Для подстрочника: сначала строчка из нормального перевода, потом греческие слова с подстрочным переводом
   def verses_gr
     return unless is_interliner?
-    @verses_gr ||= ::Verse.where(tr_code: 'gr-ru', book: book_code, chapter: chapter).order(line: :asc).to_a
+    @verses_gr ||= ::Verse.where(tr_code: INTERLINEAR_DATA_TR_CODE, book: book_code, chapter: chapter).order(line: :asc).to_a
+  end
+
+  # Греческие стихи по номеру стиха. Нумерация в переводах может расходиться,
+  # поэтому сопоставляем не по порядку в массиве, а по номеру строки.
+  def verses_gr_by_line
+    return unless is_interliner?
+    @verses_gr_by_line ||= verses_gr.index_by(&:line)
   end
 
   # Статьи-комментарии к стихам, по номерам стихов

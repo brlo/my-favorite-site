@@ -20,6 +20,8 @@ hy:
   fast_search: Արագ որոնում
   voice: Ձայն
   furigana: 'Ֆուրիգանա'
+  interlinear:
+    btn: 'Միջտողային'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

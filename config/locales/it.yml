@@ -20,6 +20,8 @@ it:
   fast_search: 'Cerca una frase o Gc 2 16'
   voice: Ascolta
   furigana: 'Furigana'
+  interlinear:
+    btn: 'Interlineare'
   quote_start: '«'
   quote_end: '»'
   bracket_start: '('

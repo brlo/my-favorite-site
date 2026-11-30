@@ -20,6 +20,8 @@ ja:
   fast_search: 高速検索
   voice: 声
   furigana: 'ふりがな'
+  interlinear:
+    btn: '逐語訳'
   quote_start: '「'
   quote_end: '」'
   bracket_start: '（'

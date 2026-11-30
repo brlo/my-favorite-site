@@ -13,7 +13,6 @@
               eng-nkjv en-nrsv ru csl-pnm csl-ru arab-avd jp-ni jp-joc jp-box
               cn-sb cn-sbt cn-cuv cn-cuvt ge-sch fr-lsg ko-nkrv hi-ov
             ],
-            t('dropdown.interliners') => %w[gr-en gr-ru gr-jp],
             t('dropdown.encient_texts') => %w[gr-lxx-byz heb-osm],
           }
           # у древних текстов помимо названия языка показываем исходное название перевода
@@ -40,6 +39,20 @@
 
 
   <div class='right-group'>
+    <% if @interlinear_available && @book_code.present? && @verses.present? %>
+      <%
+        interlinear_on = @is_interliner
+        interlinear_label = t('interlinear.btn', default: 'Interlinear')
+      %>
+      <a class='bar-el btn interlinear-toggle<%= ' off' unless interlinear_on %>' id='btn-interlinear'
+         href='<%= interlinear_toggle_path %>'
+         title='<%= interlinear_label %>'
+         aria-label='<%= interlinear_label %>'
+         aria-pressed='<%= interlinear_on %>'
+         data-interlinear-next='<%= interlinear_on ? '0' : '1' %>'>
+        <span class='tb-interlinear-ico' aria-hidden='true'>α</span>
+      </a>
+    <% end %>
     <% if current_bib_lang() == 'jp-box' %>
       <%
         calque_on = calque_orthodox?

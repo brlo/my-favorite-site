@@ -196,6 +196,13 @@ header .container, footer .container {
 #text-bar .furigana-toggle { padding: 0 8px; }
 #text-bar .furigana-toggle.off { opacity: .55; }
 #text-bar .calque-toggle.off { opacity: .55; }
+#text-bar .interlinear-toggle { padding: 0 8px; }
+#text-bar .interlinear-toggle.off { opacity: .55; }
+#text-bar .tb-interlinear-ico {
+  font-family: 'Ponomar', 'Times New Roman', serif;
+  font-size: 17px;
+  line-height: 1;
+}
 /* Фуригану скрываем только там, где она бывает: в тексте стихов и в цитате на
    главной. Глушить все <rt> подряд нельзя: в подстрочнике над греческими
    словами стоят переводы — при выключенной фуригане они тоже пропадали. */

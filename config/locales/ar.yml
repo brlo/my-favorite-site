@@ -20,6 +20,8 @@ ar:
   fast_search: بحث سريع
   voice: صوت
   furigana: 'فوريغانا'
+  interlinear:
+    btn: 'بين السطور'
   audio:
     play: تشغيل
     pause: إيقاف مؤقت

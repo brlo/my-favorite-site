@@ -35,7 +35,7 @@
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <% if @content_lang == 'jp-box' %><meta name="turbo-cache-control" content="no-cache"><% end %>
+    <% if @content_lang == 'jp-box' || (@interlinear_available && @book_code.present? && @verses.present?) %><meta name="turbo-cache-control" content="no-cache"><% end %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <style type="text/css">
       @font-face {font-family: 'Ponomar';src: url('<%= my_res_link_to('/fonts/PonomarUnicode.otf') %>') format("opentype");font-display: swap;}
@@ -46,6 +46,7 @@
   <body
     class="<%= 'night-mode' if @is_night_mode %>"
     <% if @content_lang == 'jp-box' %>data-calque="<%= calque_orthodox? ? 'orthodox' : 'common' %>"<% end %>
+    <% if @interlinear_available && @book_code.present? && @verses.present? %>data-interlinear="<%= @is_interliner ? '1' : '0' %>"<% end %>
     data-controller="books-menu metrics landing visit-beacon bib-notes<%= ' chat-unread' if chat_notification_member %>"
     data-action="click->books-menu#clickOutside"
     data-chat-unread-url-value="<%= chat_unread_path(locale: I18n.locale) %>"
@@ -319,6 +320,49 @@
           if (!btn) return;
           var m = (btn.getAttribute('href') || '').match(/calque=(orthodox|common)/);
           try { localStorage.setItem(KEY, m ? m[1] : 'orthodox'); } catch (err) {}
+        }, true);
+      })();
+    </script>
+  <% end %>
+    <% if @interlinear_available && @book_code.present? && @verses.present? %>
+    <script>
+      (function () {
+        var KEY = 'interlinear';
+        function cookieState() {
+          var m = document.cookie.match(/(?:^|;\s*)interlinear=([^;]+)/);
+          return m && m[1] === '1' ? '1' : '0';
+        }
+        function remember(state) {
+          try { localStorage.setItem(KEY, state); } catch (e) {}
+          // куку обновляем сразу: страница из кэша Turbo может не сходить на сервер
+          document.cookie = KEY + '=' + state + '; path=/; max-age=31536000; samesite=lax';
+        }
+        function settle() {
+          var el = document.body;
+          if (!el || !el.dataset.interlinear) return;
+          var param = new URLSearchParams(window.location.search).get('interlinear');
+          var want = null;
+          // явный параметр в адресе сильнее сохранённого выбора: ссылкой можно поделиться
+          if (param === '1' || param === '0') {
+            want = param;
+          } else {
+            try { want = localStorage.getItem(KEY); } catch (e) {}
+            if (want !== '1' && want !== '0') want = cookieState();
+          }
+          remember(want);
+          if (want === el.dataset.interlinear) return;
+          var url = new URL(window.location.href);
+          url.searchParams.set('interlinear', want);
+          window.location.replace(url.toString());
+        }
+        document.addEventListener('DOMContentLoaded', settle);
+        document.addEventListener('turbo:load', settle);
+        window.addEventListener('pageshow', settle);
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('#btn-interlinear');
+          if (!btn) return;
+          var next = btn.getAttribute('data-interlinear-next');
+          if (next === '1' || next === '0') remember(next);
         }, true);
       })();
     </script>

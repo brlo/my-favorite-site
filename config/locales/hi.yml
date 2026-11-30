@@ -20,6 +20,8 @@ hi:
   fast_search: 'वाक्यांश या याकूब 2:16 खोजें'
   voice: आवाज़ दें
   furigana: 'फुरिगाना'
+  interlinear:
+    btn: 'इंटरलीनियर'
   quote_start: '“'
   quote_end: '”'
   bracket_start: '('
