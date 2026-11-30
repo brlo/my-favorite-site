@@ -1,6 +1,9 @@
 const localizations = {
   ar: {
     copyTitle: 'نسخ',
+    copyQuote: 'نسخ الاقتباس',
+    quoteCopied: 'تم نسخ الاقتباس',
+    quoteCopyFailed: 'تعذر نسخ الاقتباس',
     day: 'يوم',
     night: 'ليلة',
     linkIsCopied: 'تم نسخ الرابط',
@@ -11,6 +14,9 @@ const localizations = {
   },
   'zh-Hans': {
     copyTitle: '复制的',
+    copyQuote: '复制引文',
+    quoteCopied: '引文已复制',
+    quoteCopyFailed: '无法复制引文',
     day: '天',
     night: '夜晚',
     linkIsCopied: '链接已复制',
@@ -21,6 +27,9 @@ const localizations = {
   },
   'zh-Hant': {
     copyTitle: '复制的',
+    copyQuote: '複製引文',
+    quoteCopied: '引文已複製',
+    quoteCopyFailed: '無法複製引文',
     day: '天',
     night: '夜晚',
     linkIsCopied: '链接已复制',
@@ -31,6 +40,9 @@ const localizations = {
   },
   de: {
     copyTitle: 'kopiert',
+    copyQuote: 'Zitat kopieren',
+    quoteCopied: 'Zitat kopiert',
+    quoteCopyFailed: 'Zitat konnte nicht kopiert werden',
     day: 'Tag',
     night: 'Nacht',
     linkIsCopied: 'Der Link wurde kopiert',
@@ -41,6 +53,9 @@ const localizations = {
   },
   en: {
     copyTitle: 'Copied',
+    copyQuote: 'Copy quote',
+    quoteCopied: 'Quote copied',
+    quoteCopyFailed: 'Could not copy the quote',
     day: 'Day',
     night: 'Night',
     linkIsCopied: 'The link is copied',
@@ -51,6 +66,9 @@ const localizations = {
   },
   el: {
     copyTitle: 'αντιγράφηκε',
+    copyQuote: 'Αντιγραφή παραθέματος',
+    quoteCopied: 'Το παράθεμα αντιγράφηκε',
+    quoteCopyFailed: 'Δεν ήταν δυνατή η αντιγραφή του παραθέματος',
     day: 'Ημέρα',
     night: 'Νύχτα',
     linkIsCopied: 'Ο σύνδεσμος αντιγράφεται',
@@ -61,6 +79,9 @@ const localizations = {
   },
   he: {
     copyTitle: 'מוּעֲתָק',
+    copyQuote: 'העתקת ציטוט',
+    quoteCopied: 'הציטוט הועתק',
+    quoteCopyFailed: 'לא ניתן היה להעתיק את הציטוט',
     day: 'יְוֹם',
     night: 'לַיְלָה',
     linkIsCopied: 'הקישור מועתק',
@@ -71,6 +92,9 @@ const localizations = {
   },
   ja: {
     copyTitle: 'コピーされました',
+    copyQuote: '引用をコピー',
+    quoteCopied: '引用をコピーしました',
+    quoteCopyFailed: '引用をコピーできませんでした',
     day: '昼',
     night: '夜',
     linkIsCopied: 'リンクがコピーされました',
@@ -81,6 +105,9 @@ const localizations = {
   },
   ru: {
     copyTitle: 'Скопировано',
+    copyQuote: 'Копировать цитату',
+    quoteCopied: 'Цитата скопирована',
+    quoteCopyFailed: 'Не удалось скопировать цитату',
     day: 'День',
     night: 'Ночь',
     linkIsCopied: 'Ссылка скопирована',
@@ -91,6 +118,9 @@ const localizations = {
   },
   "es": { // испанский
     "copyTitle": "Copiado",
+    "copyQuote": "Copiar cita",
+    "quoteCopied": "Cita copiada",
+    "quoteCopyFailed": "No se pudo copiar la cita",
     "day": "Día",
     "night": "Noche",
     "linkIsCopied": "Enlace copiado",
@@ -101,6 +131,9 @@ const localizations = {
   },
   "fr": { // французский
     "copyTitle": "Copié",
+    "copyQuote": "Copier la citation",
+    "quoteCopied": "Citation copiée",
+    "quoteCopyFailed": "Impossible de copier la citation",
     "day": "Jour",
     "night": "Nuit",
     "linkIsCopied": "Lien copié",
@@ -111,6 +144,9 @@ const localizations = {
   },
   "hi": { // хинди
     "copyTitle": "कॉपी किया गया",
+    "copyQuote": "उद्धरण कॉपी करें",
+    "quoteCopied": "उद्धरण कॉपी किया गया",
+    "quoteCopyFailed": "उद्धरण कॉपी नहीं हो सका",
     "day": "दिन",
     "night": "रात",
     "linkIsCopied": "लिंक कॉपी किया गया",
@@ -121,6 +157,9 @@ const localizations = {
   },
   "fa": { // персидский
     "copyTitle": "کپی شد",
+    "copyQuote": "کپی نقل‌قول",
+    "quoteCopied": "نقل‌قول کپی شد",
+    "quoteCopyFailed": "کپی نقل‌قول ممکن نشد",
     "day": "روز",
     "night": "شب",
     "linkIsCopied": "لینک کپی شد",
@@ -131,6 +170,9 @@ const localizations = {
   },
   "it": { // итальянский
     "copyTitle": "Copiato",
+    "copyQuote": "Copia citazione",
+    "quoteCopied": "Citazione copiata",
+    "quoteCopyFailed": "Impossibile copiare la citazione",
     "day": "Giorno",
     "night": "Notte",
     "linkIsCopied": "Link copiato",
@@ -141,6 +183,9 @@ const localizations = {
   },
   "sw": { // суахили
     "copyTitle": "Imenakiliwa",
+    "copyQuote": "Nakili nukuu",
+    "quoteCopied": "Nukuu imenakiliwa",
+    "quoteCopyFailed": "Imeshindwa kunakili nukuu",
     "day": "Mchana",
     "night": "Usiku",
     "linkIsCopied": "Kiunga kimenakiliwa",
@@ -151,6 +196,9 @@ const localizations = {
   },
   "ko": { // корейский
     "copyTitle": "복사됨",
+    "copyQuote": "인용 복사",
+    "quoteCopied": "인용이 복사되었습니다",
+    "quoteCopyFailed": "인용을 복사하지 못했습니다",
     "day": "낮",
     "night": "밤",
     "linkIsCopied": "링크가 복사되었습니다",
@@ -161,6 +209,9 @@ const localizations = {
   },
   "sr": { // сербский
     "copyTitle": "Копирано",
+    "copyQuote": "Копирај цитат",
+    "quoteCopied": "Цитат је копиран",
+    "quoteCopyFailed": "Није успело копирање цитата",
     "day": "Дан",
     "night": "Ноћ",
     "linkIsCopied": "Линк је копиран",
@@ -171,6 +222,9 @@ const localizations = {
   },
   "tk": { // туркменский
     "copyTitle": "Kopyalandy",
+    "copyQuote": "Sitata göçürmek",
+    "quoteCopied": "Sitat göçürildi",
+    "quoteCopyFailed": "Sitaty göçürip bolmady",
     "day": "Gün",
     "night": "Gije",
     "linkIsCopied": "Link kopyalandy",
@@ -181,6 +235,9 @@ const localizations = {
   },
   "tr": { // турецкий
     "copyTitle": "Kopyalandı",
+    "copyQuote": "Alıntıyı kopyala",
+    "quoteCopied": "Alıntı kopyalandı",
+    "quoteCopyFailed": "Alıntı kopyalanamadı",
     "day": "Gün",
     "night": "Gece",
     "linkIsCopied": "Bağlantı kopyalandı",
@@ -191,6 +248,9 @@ const localizations = {
   },
   "uz": { // узбекский
     "copyTitle": "Nusxa olindi",
+    "copyQuote": "Iqtibosni nusxalash",
+    "quoteCopied": "Iqtibos nusxalandi",
+    "quoteCopyFailed": "Iqtibosni nusxalab bo‘lmadi",
     "day": "Kun",
     "night": "Tun",
     "linkIsCopied": "Havola nusxa olindi",
@@ -201,6 +261,9 @@ const localizations = {
   },
   "vi": { // вьетнамский
     "copyTitle": "Đã sao chép",
+    "copyQuote": "Sao chép trích dẫn",
+    "quoteCopied": "Đã sao chép trích dẫn",
+    "quoteCopyFailed": "Không sao chép được trích dẫn",
     "day": "Ngày",
     "night": "Đêm",
     "linkIsCopied": "Đã sao chép liên kết",
