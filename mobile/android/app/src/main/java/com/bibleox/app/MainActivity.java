@@ -26,12 +26,16 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (volumePaging && event.getAction() == KeyEvent.ACTION_DOWN) {
+        if (volumePaging) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_VOLUME_DOWN || key == KeyEvent.KEYCODE_VOLUME_UP) {
-                int direction = key == KeyEvent.KEYCODE_VOLUME_DOWN ? 1 : -1;
-                getBridge().getWebView().evaluateJavascript(
-                    "window.__onVolumeKey && window.__onVolumeKey(" + direction + ")", null);
+                // В режиме листания забираем и нажатие, и отпускание: иначе
+                // система успевает показать свою шкалу громкости.
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    int direction = key == KeyEvent.KEYCODE_VOLUME_DOWN ? 1 : -1;
+                    getBridge().getWebView().evaluateJavascript(
+                        "window.__onVolumeKey && window.__onVolumeKey(" + direction + ")", null);
+                }
                 return true;
             }
         }

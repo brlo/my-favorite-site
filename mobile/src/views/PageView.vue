@@ -303,7 +303,7 @@ async function speakPage() {
   if (!root) return
 
   const result = await speakText({ root, lang, title: page.value?.title || '' })
-  if (result.ok || result.error === 'empty') return
+  if (result.ok || ['empty', 'cancelled'].includes(result.error)) return
   showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
 }
 

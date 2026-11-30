@@ -367,7 +367,7 @@ async function speakChapter() {
   if (!root) return
 
   const result = await speakText({ root, lang: localeForBib(tr), title: title.value })
-  if (result.ok || result.error === 'empty') return
+  if (result.ok || ['empty', 'cancelled'].includes(result.error)) return
   showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
 }
 
