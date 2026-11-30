@@ -127,15 +127,18 @@ class VersesController < ApplicationController
 
   private
 
-  # Старый адрес подстрочника как отдельного языка: /ru/gr-ru/in/1/ → /ru/ru/in/1/?interlinear=1
+  # Старый адрес подстрочника как отдельного языка: /ru/gr-ru/in/1/ → /ru/ru/in/1/
+  # Режим не включаем: кому он нужен, тот нажмёт кнопку в text-bar.
   def redirect_legacy_interlinear
     reading_lang = ::BibleChapterPage::LEGACY_INTERLINEAR_LANGS[params[:content_lang]]
     return if reading_lang.blank?
 
     path = "/#{I18n.locale}/#{reading_lang}"
     path += "/#{params[:book_code]}/#{params[:chapter]}" if params[:book_code].present? && params[:chapter].present?
-    query = request.query_parameters.except('interlinear').merge('interlinear' => '1')
-    redirect_to "#{path}/?#{query.to_query}", status: :moved_permanently
+    path += "/"
+    query = request.query_parameters.except('interlinear')
+    path += "?#{query.to_query}" if query.any?
+    redirect_to path, status: :moved_permanently
   end
 
   def set_calque_cookie

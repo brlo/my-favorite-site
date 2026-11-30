@@ -179,14 +179,23 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     assert_select '.verse-interline', count: 0
   end
 
-  test "old interlinear language URL redirects to the translation with the mode on" do
+  test "old interlinear language URL redirects without enabling the mode" do
     create_interlinear_chapter
     get '/ru/gr-ru/in/1/'
-    assert_redirected_to '/ru/ru/in/1/?interlinear=1'
+    assert_redirected_to '/ru/ru/in/1/'
 
     follow_redirect!
     assert_response :success
-    assert_select '#btn-interlinear:not(.off)'
+    assert_select '#btn-interlinear.off'
+    assert_select '.verse-interline', count: 0
+  end
+
+  test "old interlinear main URL and other query params redirect without the mode" do
+    get '/ru/gr-ru/'
+    assert_redirected_to '/ru/ru/'
+
+    get '/ru/gr-ru/in/1/?calque=orthodox'
+    assert_redirected_to '/ru/ru/in/1/?calque=orthodox'
   end
 
   test "psalm chapter uses psalm wording" do
