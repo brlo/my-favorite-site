@@ -9,12 +9,15 @@ public class MainActivity extends BridgeActivity {
 
     // Включается только из режима чтения, когда ничего не играет.
     private volatile boolean volumePaging = false;
+    private TtsBridge ttsBridge;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BrightnessPlugin.class);
         super.onCreate(savedInstanceState);
         getBridge().getWebView().addJavascriptInterface(new ReaderBridge(), "AndroidReader");
+        ttsBridge = new TtsBridge(this);
+        getBridge().getWebView().addJavascriptInterface(ttsBridge, "AndroidTts");
     }
 
     public class ReaderBridge {
@@ -22,6 +25,12 @@ public class MainActivity extends BridgeActivity {
         public void setVolumePaging(boolean enabled) {
             volumePaging = enabled;
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (ttsBridge != null) ttsBridge.destroy();
+        super.onDestroy();
     }
 
     @Override

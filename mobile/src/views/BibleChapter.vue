@@ -11,7 +11,7 @@ import { hasSkeleton, verseComments } from '../lib/materials.js'
 import { localeForBib, bibFontClass, RTL_BIBS } from '../lib/config.js'
 import { rubyfy } from '../lib/text.js'
 import { jpBoxVerse, jpBoxBookName } from '../lib/jpbox.js'
-import { formatVerse, nodeText, cleanText } from '../lib/quote.js'
+import { formatVerse, formatVerseAddress, joinVerseGroups, nodeText, cleanText } from '../lib/quote.js'
 import { appendToNote } from '../lib/notes.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
@@ -230,13 +230,8 @@ function pickedPayload() {
 
   const name = jpBoxBookName(info.value, isOrthodox.value, true) || book
   const groups = verseRanges(lines)
-  const refs = groups.map((group) => (
-    group.length === 1
-      ? `${name} ${chapter}:${group[0]}`
-      : `${name} ${chapter}:${group[0]}-${group[group.length - 1]}`
-  ))
-  const text = groups.map((group) => group.map(verseTextOf).join(' ')).join(' ')
-  const address = refs.join(',')
+  const address = formatVerseAddress(name, chapter, groups)
+  const text = joinVerseGroups(groups.map((group) => group.map(verseTextOf)))
 
   return {
     text: formatVerse(text, address),
@@ -273,7 +268,7 @@ function openVerse(line) {
   const name = jpBoxBookName(info.value, isOrthodox.value, true) || book
   verseSheet.value = {
     text,
-    ref: `${name} ${chapter}:${line}`,
+    ref: formatVerseAddress(name, chapter, [[line]]),
     preview: text.trim().slice(0, 240),
   }
 }
@@ -364,7 +359,7 @@ async function speakChapter() {
 
   const result = await speakText({ root, lang: localeForBib(tr), title: title.value })
   if (result.ok || result.error === 'cancelled') return
-  showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
+  showToast(t(['unsupported', 'unavailable'].includes(result.error) ? 'tts_unavailable' : 'error'))
 }
 
 onMounted(() => {

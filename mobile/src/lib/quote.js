@@ -41,11 +41,27 @@ export function cleanText(text) {
     .trim()
 }
 
+// Пунктуация, которая не должна прилипать к кавычкам изнутри.
+// В конце сохраняем ? ! … — это часть цитаты, а не случайная пунктуация.
+function trimOuter(value) {
+  return value.replace(/^[\s.,;:!?…—–-]+/, '').replace(/[\s.,;:—–-]+$/, '')
+}
+
+function trimInside(value) {
+  return value
+    .replace(/^([«»"“”„‟「」『』])[\s.,;:!?…—–-]+/, '$1')
+    .replace(/([\s.,;:—–-]+)([«»"“”„‟「」『』])$/, '$2')
+}
+
 // У цитаты уже могут быть кавычки — вторые не ставим.
+// Пунктуацию сразу после открывающих и перед закрывающими кавычками убираем.
 export function quoteAround(text) {
-  const value = String(text || '').trim()
+  let value = trimOuter(String(text || '').trim())
   if (!value) return ''
-  return QUOTE_MARKS.test(value) ? value : `«${value}»`
+  const alreadyQuoted = QUOTE_MARKS.test(value)
+  value = trimInside(value)
+  if (!value) return ''
+  return alreadyQuoted ? value : `«${value}»`
 }
 
 // «Текст цитаты» + строка источника, если он есть под цитатой.
@@ -54,6 +70,21 @@ export function formatQuote(text, source = null) {
   if (!quoted) return ''
   if (!source?.name) return quoted
   return `${quoted}\n\n— ${source.name}${source.url ? `: ${source.url}` : ''}`
+}
+
+// Адрес выбранных стихов: книга с точкой, глава один раз, диапазоны через запятую.
+// Например: Еф. 1:1,3 или Еф. 1:1-3,5.
+export function formatVerseAddress(book, chapter, groups) {
+  const name = String(book || '').replace(/\.$/, '')
+  const ranges = groups
+    .map((group) => (group.length === 1 ? String(group[0]) : `${group[0]}-${group[group.length - 1]}`))
+    .join(',')
+  return `${name}. ${chapter}:${ranges}`
+}
+
+// Между пропущенными стихами ставим <...>, как в выделении на сайте.
+export function joinVerseGroups(groups) {
+  return groups.map((group) => group.join(' ')).join(' <...> ')
 }
 
 // «Текст стиха» (Ин. 3:16) — адрес сразу после цитаты, без ссылки на сайт.

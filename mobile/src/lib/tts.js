@@ -1,13 +1,14 @@
-// Синтез речи для статьи или главы: нативный TTS, очередь из кусков текста,
+// Синтез речи для статьи или главы: нативный мост AndroidTts (MainActivity),
 // объявления «Цитата» / «Конец цитаты» / «ссылка».
-// Все куски ставятся в нативную очередь сразу, поэтому чтение не зависит
+// Все куски уходят в нативную очередь сразу, поэтому чтение не зависит
 // от того, успевает ли WebView обрабатывать ответы при выключенном экране.
 import { reactive } from 'vue'
 import { Capacitor } from '@capacitor/core'
-import { TextToSpeech, QueueStrategy } from '@capacitor-community/text-to-speech'
 import { stop as stopAudio } from './player.js'
 import { phrasesFor, tagFor } from './tts-phrases.js'
 import { chunkSegments } from './tts-chunks.js'
+import { t } from './i18n.js'
+import { showToast } from './toast.js'
 
 export const tts = reactive({
   active: false,
@@ -16,42 +17,112 @@ export const tts = reactive({
   title: '',
 })
 
-function isNative() {
-  return Capacitor.isNativePlatform()
-}
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'RT', 'RP', 'BUTTON'])
+const SKIP_CLASSES = ['verse-num', 'verse-check', 'bib-comment', 'bib-note', 'foot-ref']
+const BLOCK_TAGS = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'LI', 'TD', 'TH'])
 
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
-  ])
-}
+// Ошибки от старой очереди после остановки не должны показывать тост.
+let mutedUntil = 0
 
-async function isLanguageSupported(lang) {
-  if (!isNative()) return false
-  // движок синтеза инициализируется не мгновенно; ответ нативного вызова
-  // тоже не должен подвешивать кнопку навсегда
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const { supported } = await withTimeout(TextToSpeech.isLanguageSupported({ lang }), 1800)
-      if (supported) return true
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 250))
-  }
-  return false
-}
-
-export async function stopTts() {
-  generation += 1
-  if (tts.active && isNative()) {
-    try {
-      await TextToSpeech.stop()
-    } catch {}
-  }
+function reset() {
   tts.active = false
   tts.playing = false
   tts.checking = false
   tts.title = ''
+}
+
+if (typeof window !== 'undefined') {
+  window.__onTtsEnded = () => reset()
+  window.__onTtsError = (code) => {
+    if (Date.now() < mutedUntil) return
+    try {
+      window.AndroidTts?.stop()
+    } catch {}
+    reset()
+    showToast(code === 'unavailable' || code === 'unsupported' ? t('tts_unavailable') : t('error'))
+  }
+}
+
+function clean(text) {
+  return String(text || '').replace(/[\s\u00A0]+/g, ' ').trim()
+}
+
+function rubyBase(node) {
+  return clean(
+    Array.from(node.childNodes)
+      .filter((child) => !(child.nodeType === 1 && ['RT', 'RP'].includes(child.tagName)))
+      .map((child) => child.textContent || '')
+      .join(''),
+  )
+}
+
+function shouldSkip(node) {
+  if (SKIP_TAGS.has(node.tagName)) return true
+  return SKIP_CLASSES.some((name) => node.classList?.contains(name))
+}
+
+// Речь одного абзаца: текст, ссылка проговаривается с пометкой «ссылка».
+function blockSpeech(node, phrases) {
+  let out = ''
+  for (const child of node.childNodes) {
+    if (child.nodeType === 3) {
+      out += child.nodeValue
+      continue
+    }
+    if (child.nodeType !== 1 || shouldSkip(child)) continue
+
+    const tag = child.tagName
+    if (tag === 'BR') {
+      out += ' '
+    } else if (tag === 'RUBY') {
+      out += rubyBase(child)
+    } else if (tag === 'IMG') {
+      if (child.alt) out += ` ${child.alt} `
+    } else if (tag === 'A') {
+      const text = blockSpeech(child, phrases)
+      if (text) out += ` ${text} ${phrases.link}. `
+    } else {
+      out += blockSpeech(child, phrases)
+    }
+  }
+  return clean(out)
+}
+
+// Последовательность кусков: цитата открывается и закрывается словами.
+function collectSegments(root, phrases) {
+  const segments = []
+
+  const walk = (parent) => {
+    for (const child of parent.children) {
+      if (child.tagName === 'BLOCKQUOTE') {
+        const before = segments.length
+        segments.push(phrases.quoteStart)
+        walk(child)
+        if (segments.length > before + 1) segments.push(phrases.quoteEnd)
+        else segments.pop()
+        continue
+      }
+
+      if (BLOCK_TAGS.has(child.tagName)) {
+        const text = blockSpeech(child, phrases)
+        if (text) segments.push(text)
+        continue
+      }
+
+      walk(child)
+    }
+  }
+
+  walk(root)
+  return segments
+}
+
+export async function stopTts() {
+  mutedUntil = Date.now() + 600
+  try {
+    window.AndroidTts?.stop()
+  } catch {}
+  reset()
 }
 
 // root — элемент статьи/главы; lang — язык текста; title — что читаем.
@@ -59,64 +130,33 @@ export async function speakText({ root, lang, title = '', rate = 1 }) {
   if (!root) return { ok: false, error: 'empty' }
 
   await stopTts()
-  const token = generation
-  tts.checking = true
 
+  if (!Capacitor.isNativePlatform()) return { ok: false, error: 'unavailable' }
+  const bridge = typeof window !== 'undefined' ? window.AndroidTts : null
+  if (!bridge) return { ok: false, error: 'unavailable' }
+
+  const status = bridge.status?.() || 'loading'
+  if (status === 'unavailable') return { ok: false, error: 'unavailable' }
+
+  const chunks = chunkSegments(collectSegments(root, phrasesFor(lang)))
+  if (!chunks.length) return { ok: false, error: 'empty' }
+
+  stopAudio()
+
+  let started = false
   try {
-    // Tag с регионом может быть не поддержан конкретным движком — пробуем
-    // и базовый язык (ru-RU -> ru, zh-CN -> zh).
-    const primary = tagFor(lang)
-    const candidates = [...new Set([primary, primary.split('-')[0]])]
-    let tag = null
-    for (const candidate of candidates) {
-      if (await isLanguageSupported(candidate)) {
-        tag = candidate
-        break
-      }
-    }
-    if (token !== generation) return { ok: false, error: 'cancelled' }
-    if (!tag) return { ok: false, error: 'unsupported' }
-
-    const chunks = chunkSegments(collectSegments(root, phrasesFor(lang)))
-    if (!chunks.length) return { ok: false, error: 'empty' }
-
-    // старую очередь снимаем целиком, все куски ставим только как Add:
-    // порядок вызовов моста не может «перебить» первый кусок.
-    if (isNative()) {
-      try {
-        await TextToSpeech.stop()
-      } catch {}
-    }
-    if (token !== generation) return { ok: false, error: 'cancelled' }
-
-    stopAudio()
-
-    tts.active = true
-    tts.playing = true
-    tts.title = title
-
-    const calls = chunks.map((text) => TextToSpeech.speak({
-      text,
-      lang: tag,
-      rate: Math.min(2, Math.max(0.5, Number(rate) || 1)),
-      queueStrategy: QueueStrategy.Add,
-    }))
-
-    Promise.allSettled(calls).then(() => {
-      if (token !== generation) return
-      tts.active = false
-      tts.playing = false
-      tts.title = ''
-    })
-
-    return { ok: true, chunks: chunks.length }
-  } catch (error) {
-    console.warn('TTS:', error)
-    tts.active = false
-    tts.playing = false
-    tts.title = ''
-    return { ok: false, error: 'failed' }
-  } finally {
-    tts.checking = false
+    started = !!bridge.speakAll(
+      JSON.stringify(chunks),
+      tagFor(lang),
+      Math.min(2, Math.max(0.5, Number(rate) || 1)),
+    )
+  } catch {
+    started = false
   }
+  if (!started) return { ok: false, error: 'unsupported' }
+
+  tts.active = true
+  tts.playing = true
+  tts.title = title
+  return { ok: true, chunks: chunks.length }
 }

@@ -307,7 +307,7 @@ async function speakPage() {
 
   const result = await speakText({ root, lang, title: page.value?.title || '' })
   if (result.ok || result.error === 'cancelled') return
-  showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
+  showToast(t(['unsupported', 'unavailable'].includes(result.error) ? 'tts_unavailable' : 'error'))
 }
 
 function changeLang(e) {
