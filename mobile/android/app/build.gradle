@@ -16,8 +16,8 @@ android {
         applicationId "com.bibleox.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20
-        versionName "0.3.2"
+        versionCode 21
+        versionName "0.3.3"
         // HTTP без шифрования разрешаем только dev-сборке (локальный сервер в wi-fi сети): -PdevCleartext=true
         manifestPlaceholders = [usesCleartextTraffic: project.findProperty('devCleartext') ?: 'false']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

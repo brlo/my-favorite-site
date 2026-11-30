@@ -17,6 +17,23 @@ export function listenVolumeKeys(handler) {
 }
 
 export function scrollByScreen(direction) {
-  const step = Math.max(240, window.innerHeight - 120)
-  window.scrollBy({ top: direction * step, behavior: 'smooth' })
+  const root = document.documentElement
+  const safeTop = parseFloat(getComputedStyle(root).getPropertyValue('--safe-top')) || 0
+  const fontSize = parseFloat(getComputedStyle(root).getPropertyValue('--text-size')) || 18
+  // Перекрываем одну строку: при крупном шрифте иначе последняя строка
+  // экрана оказывается уже за пределами нового вида.
+  const line = fontSize * 1.8
+
+  // Нижнюю границу читаемой области задаёт самая верхняя из нижних панелей:
+  // навигация, выбор стихов, синтез или плеер.
+  const bars = ['.bottom-nav', '.select-bar', '.tts-bar', '.audio-bar']
+    .map((selector) => document.querySelector(selector))
+    .filter(Boolean)
+  const bottom = bars.length
+    ? Math.min(...bars.map((el) => el.getBoundingClientRect().top))
+    : window.innerHeight
+
+  const visible = Math.max(200, bottom - safeTop)
+  const step = Math.max(200, visible - line)
+  window.scrollBy({ top: direction * step, behavior: 'auto' })
 }

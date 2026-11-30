@@ -56,11 +56,12 @@ export function formatQuote(text, source = null) {
   return `${quoted}\n\n— ${source.name}${source.url ? `: ${source.url}` : ''}`
 }
 
-// «Текст стиха» + ссылка на стих (перевод не указываем).
-export function formatVerse(text, ref, url = null) {
+// «Текст стиха» (Ин. 3:16) — адрес сразу после цитаты, без ссылки на сайт.
+// Для нескольких стихов адрес собирается из диапазонов: (Мф. 15:1,3-5).
+export function formatVerse(text, ref) {
   const quoted = quoteAround(text)
   if (!quoted) return ''
-  return `${quoted}\n\n— ${ref}${url ? `: ${url}` : ''}`
+  return `${quoted} (${ref})`
 }
 
 // Источник под цитатой: параграф целиком в скобках — (О Крещении) или (Фрагменты, 33)

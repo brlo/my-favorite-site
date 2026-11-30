@@ -300,10 +300,13 @@ async function speakPage() {
   if (tts.active) return stopTts()
 
   const root = document.querySelector('.page-pad .article, .page-pad .verses')
-  if (!root) return
+  if (!root) {
+    showToast(t('error'))
+    return
+  }
 
   const result = await speakText({ root, lang, title: page.value?.title || '' })
-  if (result.ok || ['empty', 'cancelled'].includes(result.error)) return
+  if (result.ok || result.error === 'cancelled') return
   showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
 }
 
@@ -395,19 +398,19 @@ onUnmounted(() => {
       <h1 v-if="path && !hasOverlay" class="page-title" :dir="contentDir">{{ page.title }}</h1>
       <div v-if="page.title_sub" class="title-sub" :dir="contentDir">{{ page.title_sub }}</div>
 
-      <div v-if="page.links" class="btn-group" :dir="contentDir">
+      <nav v-if="page.links" class="tabs" :dir="contentDir">
         <template v-for="([k, v], i) in page.links" :key="i">
-          <button v-if="v" class="btn" @click="openLink(v)">{{ k }}</button>
-          <span v-else class="btn pressed">{{ k }}</span>
+          <button v-if="v" type="button" class="tab" @click="openLink(v)">{{ k }}</button>
+          <span v-else class="tab active">{{ k }}</span>
         </template>
-      </div>
+      </nav>
 
       <div class="listen-row">
         <button v-if="audioUrl" class="btn listen-btn" @click="listen">
           {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
         </button>
-        <button class="btn listen-btn" @click="speakPage">
-          {{ tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
+        <button class="btn listen-btn" :disabled="tts.checking" @click="speakPage">
+          {{ tts.checking ? '…' : tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
         </button>
       </div>
 

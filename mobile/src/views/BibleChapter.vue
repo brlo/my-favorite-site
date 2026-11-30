@@ -8,10 +8,10 @@ import { settings } from '../lib/settings.js'
 import { books, booksByCode, bibleInfo, hasAudio, bibleAudioUrl } from '../lib/manifest.js'
 import { getChapter, installing } from '../lib/bible.js'
 import { hasSkeleton, verseComments } from '../lib/materials.js'
-import { localeForBib, bibFontClass, RTL_BIBS, API_BASE } from '../lib/config.js'
+import { localeForBib, bibFontClass, RTL_BIBS } from '../lib/config.js'
 import { rubyfy } from '../lib/text.js'
 import { jpBoxVerse, jpBoxBookName } from '../lib/jpbox.js'
-import { formatVerse, quoteAround, nodeText, cleanText } from '../lib/quote.js'
+import { formatVerse, nodeText, cleanText } from '../lib/quote.js'
 import { appendToNote } from '../lib/notes.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
@@ -223,7 +223,7 @@ function verseRanges(lines) {
   return groups
 }
 
-// Текст и адрес выбранных стихов: диапазоны через дефис, ссылка — на первый.
+// Текст и адрес выбранных стихов: диапазоны через дефис, адрес один на всю цитату.
 function pickedPayload() {
   const lines = [...new Set(picked.value)].sort((a, b) => a - b).filter((line) => verseTextOf(line))
   if (!lines.length) return null
@@ -235,14 +235,12 @@ function pickedPayload() {
       ? `${name} ${chapter}:${group[0]}`
       : `${name} ${chapter}:${group[0]}-${group[group.length - 1]}`
   ))
-  const text = groups.map((group) => group.map(verseTextOf).join(' ')).join('\n\n')
+  const text = groups.map((group) => group.map(verseTextOf).join(' ')).join(' ')
+  const address = refs.join(',')
 
-  if (lines.length === 1) {
-    return { text: formatVerse(text, refs[0], verseUrl(lines[0])), ref: refs[0] }
-  }
   return {
-    text: `${quoteAround(text)}\n\n— ${refs.join(', ')}: ${verseUrl(lines[0])}`,
-    ref: refs.join(', '),
+    text: formatVerse(text, address),
+    ref: address,
   }
 }
 
@@ -266,10 +264,6 @@ const verseActions = computed(() => [
   { key: 'copy', label: t('copy') },
 ])
 
-function verseUrl(line) {
-  return `${API_BASE}/${uiLang.value}/${localeForBib(tr)}/${book}/${chapter}#L${line}`
-}
-
 function openVerse(line) {
   const par = document.getElementById(`v${line}`)
   const textEl = par?.querySelector('.verse-text')
@@ -280,7 +274,6 @@ function openVerse(line) {
   verseSheet.value = {
     text,
     ref: `${name} ${chapter}:${line}`,
-    url: verseUrl(line),
     preview: text.trim().slice(0, 240),
   }
 }
@@ -288,7 +281,7 @@ function openVerse(line) {
 async function onVerseAction(key) {
   const data = verseSheet.value
   if (!data) return
-  const text = formatVerse(data.text, data.ref, data.url)
+  const text = formatVerse(data.text, data.ref)
 
   if (key === 'note') {
     const saved = await appendToNote(text, { lang: localeForBib(tr), path: null, title: data.ref })
@@ -364,10 +357,13 @@ async function speakChapter() {
   if (tts.active) return stopTts()
 
   const root = document.querySelector('.page-pad .verses')
-  if (!root) return
+  if (!root) {
+    showToast(t('error'))
+    return
+  }
 
   const result = await speakText({ root, lang: localeForBib(tr), title: title.value })
-  if (result.ok || ['empty', 'cancelled'].includes(result.error)) return
+  if (result.ok || result.error === 'cancelled') return
   showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
 }
 
@@ -458,8 +454,8 @@ function onTouchEnd(e) {
       <button v-if="audioUrl" class="btn listen-btn" @click="listen">
         {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
       </button>
-      <button class="btn listen-btn" @click="speakChapter">
-        {{ tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
+      <button class="btn listen-btn" :disabled="tts.checking" @click="speakChapter">
+        {{ tts.checking ? '…' : tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
       </button>
     </div>
 
