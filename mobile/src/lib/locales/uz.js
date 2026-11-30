@@ -123,5 +123,6 @@ export default {
   "done": "Tayyor",
   "read_aloud": "Ovoz chiqarib o‘qish",
   "stop": "To‘xtatish",
-  "tts_unavailable": "Bu til uchun ovoz yo‘q"
+  "tts_unavailable": "Bu til uchun ovoz yo‘q",
+  "select_more": "Ko‘proq oyat tanlash"
 }

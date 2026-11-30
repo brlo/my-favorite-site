@@ -123,5 +123,6 @@ export default {
   "done": "Xong",
   "read_aloud": "Đọc to",
   "stop": "Dừng",
-  "tts_unavailable": "Không có giọng đọc cho ngôn ngữ này"
+  "tts_unavailable": "Không có giọng đọc cho ngôn ngữ này",
+  "select_more": "Chọn thêm câu"
 }

@@ -123,5 +123,6 @@ export default {
   "done": "Tayari",
   "read_aloud": "Soma kwa sauti",
   "stop": "Simama",
-  "tts_unavailable": "Hakuna sauti kwa lugha hii"
+  "tts_unavailable": "Hakuna sauti kwa lugha hii",
+  "select_more": "Chagua mistari zaidi"
 }

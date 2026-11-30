@@ -123,5 +123,6 @@ export default {
   "done": "انجام شد",
   "read_aloud": "بلندخوانی",
   "stop": "توقف",
-  "tts_unavailable": "صدایی برای این زبان نیست"
+  "tts_unavailable": "صدایی برای این زبان نیست",
+  "select_more": "انتخاب آیات بیشتر"
 }

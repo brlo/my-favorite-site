@@ -123,5 +123,6 @@ export default {
   "done": "完了",
   "read_aloud": "読み上げ",
   "stop": "停止",
-  "tts_unavailable": "この言語の音声がありません"
+  "tts_unavailable": "この言語の音声がありません",
+  "select_more": "さらに節を選択"
 }

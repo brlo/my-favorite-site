@@ -123,5 +123,6 @@ export default {
   "done": "Պատրաստ է",
   "read_aloud": "Բարձրաձայն կարդալ",
   "stop": "Կանգնել",
-  "tts_unavailable": "Այս լեզվի ձայն չկա"
+  "tts_unavailable": "Այս լեզվի ձայն չկա",
+  "select_more": "Ընտրել ավելի շատ համարներ"
 }

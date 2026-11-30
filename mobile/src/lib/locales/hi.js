@@ -123,5 +123,6 @@ export default {
   "done": "हो गया",
   "read_aloud": "ज़ोर से पढ़ें",
   "stop": "रोकें",
-  "tts_unavailable": "इस भाषा के लिए आवाज़ नहीं है"
+  "tts_unavailable": "इस भाषा के लिए आवाज़ नहीं है",
+  "select_more": "और वचन चुनें"
 }

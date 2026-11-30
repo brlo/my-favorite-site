@@ -591,7 +591,6 @@ rt { font-size: 0.5em; }
 .reader-check input { margin-top: 3px; }
 
 /* ---------- выделение стихов ---------- */
-.verse-tools { display: flex; gap: 6px; margin: 0 0 8px; }
 .verse-check {
   display: inline-flex; align-items: center; justify-content: center;
   width: 1.15em; height: 1.15em; margin-inline-end: 4px;

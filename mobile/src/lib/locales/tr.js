@@ -123,5 +123,6 @@ export default {
   "done": "Tamam",
   "read_aloud": "Sesli oku",
   "stop": "Durdur",
-  "tts_unavailable": "Bu dil için ses yok"
+  "tts_unavailable": "Bu dil için ses yok",
+  "select_more": "Daha fazla ayet seç"
 }

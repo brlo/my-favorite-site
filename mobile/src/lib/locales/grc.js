@@ -123,5 +123,6 @@ export default {
   "done": "Τέλος",
   "read_aloud": "Ἀναγινώσκειν φωνῇ",
   "stop": "Παῦε",
-  "tts_unavailable": "Οὐκ ἔστι φωνὴ τῇδε τῇ γλώσσῃ"
+  "tts_unavailable": "Οὐκ ἔστι φωνὴ τῇδε τῇ γλώσσῃ",
+  "select_more": "Ἐπιλέγειν πλείονα ἐδάφια"
 }

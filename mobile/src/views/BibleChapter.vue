@@ -185,10 +185,10 @@ const readerOpen = ref(false)
 const selecting = ref(false)
 const picked = ref([])
 
-function startSelect() {
+function startSelect(firstLine = null) {
   if (selecting.value) return
   hideTip()
-  picked.value = []
+  picked.value = firstLine ? [firstLine] : []
   selecting.value = true
   setSelectionMode(true)
 }
@@ -257,6 +257,7 @@ async function notePicked() {
 const verseActions = computed(() => [
   { key: 'note', label: t('add_to_note'), primary: true },
   { key: 'copy', label: t('copy') },
+  { key: 'select', label: t('select_more') },
 ])
 
 function openVerse(line) {
@@ -267,6 +268,7 @@ function openVerse(line) {
 
   const name = jpBoxBookName(info.value, isOrthodox.value, true) || book
   verseSheet.value = {
+    line,
     text,
     ref: formatVerseAddress(name, chapter, [[line]]),
     preview: text.trim().slice(0, 240),
@@ -276,6 +278,12 @@ function openVerse(line) {
 async function onVerseAction(key) {
   const data = verseSheet.value
   if (!data) return
+
+  if (key === 'select') {
+    startSelect(data.line)
+    return
+  }
+
   const text = formatVerse(data.text, data.ref)
 
   if (key === 'note') {
@@ -449,16 +457,11 @@ function onTouchEnd(e) {
       <button v-if="audioUrl" class="btn listen-btn" @click="listen">
         {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
       </button>
-      <button class="btn listen-btn" :disabled="tts.checking" @click="speakChapter">
+      <button v-if="!audioUrl" class="btn listen-btn" :disabled="tts.checking" @click="speakChapter">
         {{ tts.checking ? '…' : tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
       </button>
     </div>
 
-    <div class="verse-tools">
-      <button type="button" class="btn small" :class="{ pressed: selecting }" @click="selecting ? stopSelect() : startSelect()">
-        {{ selecting ? t('cancel') : t('select_verses') }}
-      </button>
-    </div>
 
     <StatusNote :error="error" :loading="loading" :progress="installing[tr]" @retry="load" />
 

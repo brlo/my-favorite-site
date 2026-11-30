@@ -123,5 +123,6 @@ export default {
   "done": "סיום",
   "read_aloud": "הקראה בקול",
   "stop": "עצור",
-  "tts_unavailable": "אין קול לשפה הזו"
+  "tts_unavailable": "אין קול לשפה הזו",
+  "select_more": "בחירת פסוקים נוספים"
 }

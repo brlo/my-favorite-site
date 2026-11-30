@@ -123,5 +123,6 @@ export default {
   "done": "تم",
   "read_aloud": "قراءة بصوت عالٍ",
   "stop": "إيقاف",
-  "tts_unavailable": "لا يوجد صوت لهذه اللغة"
+  "tts_unavailable": "لا يوجد صوت لهذه اللغة",
+  "select_more": "تحديد آيات أخرى"
 }

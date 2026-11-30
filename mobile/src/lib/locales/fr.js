@@ -123,5 +123,6 @@ export default {
   "done": "Terminé",
   "read_aloud": "Lire à voix haute",
   "stop": "Arrêter",
-  "tts_unavailable": "Pas de voix pour cette langue"
+  "tts_unavailable": "Pas de voix pour cette langue",
+  "select_more": "Sélectionner d'autres versets"
 }

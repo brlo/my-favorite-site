@@ -123,5 +123,6 @@ export default {
   "done": "Готово",
   "read_aloud": "Читать вслух",
   "stop": "Стоп",
-  "tts_unavailable": "Нет голоса для этого языка"
+  "tts_unavailable": "Нет голоса для этого языка",
+  "select_more": "Выделить больше стихов"
 }

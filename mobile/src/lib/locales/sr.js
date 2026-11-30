@@ -123,5 +123,6 @@ export default {
   "done": "Готово",
   "read_aloud": "Читај наглас",
   "stop": "Стоп",
-  "tts_unavailable": "Нема гласа за овај језик"
+  "tts_unavailable": "Нема гласа за овај језик",
+  "select_more": "Изабери још стихова"
 }

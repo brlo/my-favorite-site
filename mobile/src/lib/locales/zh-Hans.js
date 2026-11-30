@@ -123,5 +123,6 @@ export default {
   "done": "完成",
   "read_aloud": "朗读",
   "stop": "停止",
-  "tts_unavailable": "此语言没有语音"
+  "tts_unavailable": "此语言没有语音",
+  "select_more": "选择更多经文"
 }

@@ -123,5 +123,6 @@ export default {
   "done": "Taýýar",
   "read_aloud": "Sesli okamak",
   "stop": "Dur",
-  "tts_unavailable": "Bu dil üçin ses ýok"
+  "tts_unavailable": "Bu dil üçin ses ýok",
+  "select_more": "Has köp aýat saýla"
 }

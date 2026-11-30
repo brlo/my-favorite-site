@@ -116,6 +116,13 @@ const isArticle = computed(() => page.value?.page_type === 1)
 const rtl = RTL_LANGS.includes(lang)
 const contentDir = computed(() => (rtl ? 'rtl' : 'ltr'))
 const audioUrl = computed(() => (page.value?.audio ? resUrl(page.value.audio) : null))
+// «Читать вслух» только там, где нет записанного аудио и нет меню статьи:
+// длинные статьи с оглавлением озвучивать не предлагаем.
+const canReadAloud = computed(() => (
+  !audioUrl.value
+  && !body.value?.body_menu?.length
+  && !!(body.value?.body || body.value?.verses)
+))
 const isThisPlaying = computed(() => player.url && player.url === audioUrl.value)
 const langsList = computed(() => Object.entries(manifest.value?.page_langs || {}).sort((a, b) => b[1] - a[1]))
 const hasOverlay = computed(() => !!cover.value && !!page.value?.cover_overlay_bg)
@@ -405,11 +412,11 @@ onUnmounted(() => {
         </template>
       </nav>
 
-      <div class="listen-row">
+      <div v-if="audioUrl || canReadAloud" class="listen-row">
         <button v-if="audioUrl" class="btn listen-btn" @click="listen">
           {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
         </button>
-        <button class="btn listen-btn" :disabled="tts.checking" @click="speakPage">
+        <button v-if="canReadAloud" class="btn listen-btn" :disabled="tts.checking" @click="speakPage">
           {{ tts.checking ? '…' : tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
         </button>
       </div>

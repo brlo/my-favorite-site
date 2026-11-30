@@ -123,5 +123,6 @@ export default {
   "done": "Perfectum",
   "read_aloud": "Recitare",
   "stop": "Siste",
-  "tts_unavailable": "Nulla vox huic linguae"
+  "tts_unavailable": "Nulla vox huic linguae",
+  "select_more": "Plura versicula eligere"
 }
