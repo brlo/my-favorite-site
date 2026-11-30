@@ -112,5 +112,16 @@ export default {
   "copied": "Скопировано",
   "add_to_note": "В заметку",
   "added_to_note": "Добавлено в заметку",
-  "notes_empty": "Пока нет заметок"
+  "notes_empty": "Пока нет заметок",
+  "reader_settings": "Настройки чтения",
+  "brightness": "Яркость",
+  "volume_paging": "Кнопки громкости листают",
+  "theme_sepia": "Сепия",
+  "theme_black": "Чёрная",
+  "select_verses": "Выделять",
+  "selected": "Выбрано",
+  "done": "Готово",
+  "read_aloud": "Читать вслух",
+  "stop": "Стоп",
+  "tts_unavailable": "Нет голоса для этого языка"
 }

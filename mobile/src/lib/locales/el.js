@@ -112,5 +112,16 @@ export default {
   "copied": "Αντιγράφηκε",
   "add_to_note": "Προσθήκη στη σημείωση",
   "added_to_note": "Προστέθηκε στη σημείωση",
-  "notes_empty": "Δεν υπάρχουν σημειώσεις ακόμη"
+  "notes_empty": "Δεν υπάρχουν σημειώσεις ακόμη",
+  "reader_settings": "Ρυθμίσεις ανάγνωσης",
+  "brightness": "Φωτεινότητα",
+  "volume_paging": "Τα πλήκτρα έντασης αλλάζουν σελίδα",
+  "theme_sepia": "Σέπια",
+  "theme_black": "Μαύρο",
+  "select_verses": "Επιλογή",
+  "selected": "Επιλεγμένα",
+  "done": "Έτοιμο",
+  "read_aloud": "Ανάγνωση φωναχτά",
+  "stop": "Στοπ",
+  "tts_unavailable": "Δεν υπάρχει φωνή για αυτή τη γλώσσα"
 }

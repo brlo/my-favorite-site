@@ -112,5 +112,16 @@ export default {
   "copied": "已複製",
   "add_to_note": "加入筆記",
   "added_to_note": "已加入筆記",
-  "notes_empty": "尚無筆記"
+  "notes_empty": "尚無筆記",
+  "reader_settings": "閱讀設定",
+  "brightness": "亮度",
+  "volume_paging": "音量鍵翻頁",
+  "theme_sepia": "棕褐色",
+  "theme_black": "黑色",
+  "select_verses": "選取",
+  "selected": "已選",
+  "done": "完成",
+  "read_aloud": "朗讀",
+  "stop": "停止",
+  "tts_unavailable": "此語言沒有語音"
 }

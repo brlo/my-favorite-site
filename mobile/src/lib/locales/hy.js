@@ -112,5 +112,16 @@ export default {
   "copied": "Պատճենվեց",
   "add_to_note": "Ավելացնել նշմանը",
   "added_to_note": "Ավելացվեց նշմանը",
-  "notes_empty": "Դեռ նշումներ չկան"
+  "notes_empty": "Դեռ նշումներ չկան",
+  "reader_settings": "Ընթերցանության կարգավորումներ",
+  "brightness": "Պայծառություն",
+  "volume_paging": "Ձայնի կոճակները թերթում են",
+  "theme_sepia": "Սեպիա",
+  "theme_black": "Սև",
+  "select_verses": "Ընտրել",
+  "selected": "Ընտրված",
+  "done": "Պատրաստ է",
+  "read_aloud": "Բարձրաձայն կարդալ",
+  "stop": "Կանգնել",
+  "tts_unavailable": "Այս լեզվի ձայն չկա"
 }

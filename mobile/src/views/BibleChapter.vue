@@ -2,6 +2,7 @@
 // Чтение главы
 import { ref, shallowRef, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { App as CapApp } from '@capacitor/app'
 import { t, uiLang } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
 import { books, booksByCode, bibleInfo, hasAudio, bibleAudioUrl } from '../lib/manifest.js'
@@ -10,16 +11,21 @@ import { hasSkeleton, verseComments } from '../lib/materials.js'
 import { localeForBib, bibFontClass, RTL_BIBS, API_BASE } from '../lib/config.js'
 import { rubyfy } from '../lib/text.js'
 import { jpBoxVerse, jpBoxBookName } from '../lib/jpbox.js'
-import { formatVerse, nodeText } from '../lib/quote.js'
+import { formatVerse, quoteAround, nodeText, cleanText } from '../lib/quote.js'
 import { appendToNote } from '../lib/notes.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
+import { isOverlayOpen, setSelectionMode } from '../lib/overlay.js'
+import { setVolumePaging, listenVolumeKeys, scrollByScreen } from '../lib/volume-keys.js'
+import { tts, speakText, stopTts } from '../lib/tts.js'
 import { player, playUrl, toggle } from '../lib/player.js'
 import { chapterRoute, pageRoute } from '../router.js'
 import { isHistoryRestore } from '../lib/scroll.js'
 import { sendBibleReading } from '../lib/visit.js'
 import StatusNote from '../components/StatusNote.vue'
 import ActionSheet from '../components/ActionSheet.vue'
+import ScrollBar from '../components/ScrollBar.vue'
+import ReaderSheet from '../components/ReaderSheet.vue'
 import CalqueToggle from '../components/CalqueToggle.vue'
 import FuriganaToggle from '../components/FuriganaToggle.vue'
 import TranslationDialog from '../components/TranslationDialog.vue'
@@ -97,6 +103,10 @@ async function load() {
   error.value = null
   try {
     rows.value = await getChapter(tr, book, chapter)
+    if (!settings.readerHintDone) {
+      settings.readerHintDone = true
+      readerOpen.value = true
+    }
     if (await hasSkeleton(commentsLang)) comments.value = await verseComments(commentsLang, book, chapter)
     settings.bible = tr
     settings.lastRead = { tr, book, chapter }
@@ -124,11 +134,18 @@ function hideTip() {
 function onTextClick(e) {
   const note = e.target.closest?.('.bib-note')
   if (note) return showNoteTip(note)
-  if (e.target.closest?.('a')) return
 
-  const num = e.target.closest?.('.verse-num')
-  const par = num?.closest('p.verse[id]')
+  const par = e.target.closest?.('p.verse[id]')
   const line = par ? Number(par.id.slice(1)) : null
+
+  // В режиме выделения тап по стиху ставит/снимает галочку, ссылки не уводят
+  if (selecting.value) {
+    if (e.target.closest?.('a')) e.preventDefault()
+    if (line) toggleLine(line)
+    return
+  }
+
+  if (e.target.closest?.('a')) return
   if (line) openVerse(line)
 }
 
@@ -164,6 +181,86 @@ function onDocClick(e) {
 // Стих в заметку: номер стиха открывает шторку «В заметку / Копировать».
 // Ссылка ведёт на стих на сайте; перевод в подписи не указываем.
 const verseSheet = ref(null)
+const readerOpen = ref(false)
+const selecting = ref(false)
+const picked = ref([])
+
+function startSelect() {
+  if (selecting.value) return
+  hideTip()
+  picked.value = []
+  selecting.value = true
+  setSelectionMode(true)
+}
+
+function stopSelect() {
+  if (!selecting.value) return
+  selecting.value = false
+  picked.value = []
+  setSelectionMode(false)
+}
+
+function toggleLine(line) {
+  const index = picked.value.indexOf(line)
+  if (index >= 0) picked.value = picked.value.filter((item) => item !== line)
+  else picked.value = [...picked.value, line]
+}
+
+function verseTextOf(line) {
+  const par = document.getElementById(`v${line}`)
+  const textEl = par?.querySelector('.verse-text')
+  return textEl ? cleanText(nodeText(textEl)) : ''
+}
+
+function verseRanges(lines) {
+  const sorted = [...lines].sort((a, b) => a - b)
+  const groups = []
+  for (const line of sorted) {
+    const last = groups[groups.length - 1]
+    if (last && line === last[last.length - 1] + 1) last.push(line)
+    else groups.push([line])
+  }
+  return groups
+}
+
+// Текст и адрес выбранных стихов: диапазоны через дефис, ссылка — на первый.
+function pickedPayload() {
+  const lines = [...new Set(picked.value)].sort((a, b) => a - b).filter((line) => verseTextOf(line))
+  if (!lines.length) return null
+
+  const name = jpBoxBookName(info.value, isOrthodox.value, true) || book
+  const groups = verseRanges(lines)
+  const refs = groups.map((group) => (
+    group.length === 1
+      ? `${name} ${chapter}:${group[0]}`
+      : `${name} ${chapter}:${group[0]}-${group[group.length - 1]}`
+  ))
+  const text = groups.map((group) => group.map(verseTextOf).join(' ')).join('\n\n')
+
+  if (lines.length === 1) {
+    return { text: formatVerse(text, refs[0], verseUrl(lines[0])), ref: refs[0] }
+  }
+  return {
+    text: `${quoteAround(text)}\n\n— ${refs.join(', ')}: ${verseUrl(lines[0])}`,
+    ref: refs.join(', '),
+  }
+}
+
+async function copyPicked() {
+  const payload = pickedPayload()
+  if (!payload) return
+  const ok = await copyText(payload.text)
+  showToast(ok ? t('copied') : t('error'))
+  if (ok) stopSelect()
+}
+
+async function notePicked() {
+  const payload = pickedPayload()
+  if (!payload) return
+  const saved = await appendToNote(payload.text, { lang: localeForBib(tr), path: null, title: payload.ref })
+  showToast(saved ? t('added_to_note') : t('error'))
+  if (saved) stopSelect()
+}
 const verseActions = computed(() => [
   { key: 'note', label: t('add_to_note'), primary: true },
   { key: 'copy', label: t('copy') },
@@ -251,6 +348,7 @@ function go(target, autoplay = false) {
 }
 
 function listen() {
+  stopTts()
   if (isThisPlaying.value) return toggle()
   playUrl(audioUrl.value, title.value, {
     // по окончании — следующая глава, если у неё есть аудио
@@ -261,10 +359,62 @@ function listen() {
   })
 }
 
+// Чтение главы вслух: стихи, ссылки с пометкой «ссылка».
+async function speakChapter() {
+  if (tts.active) return stopTts()
+
+  const root = document.querySelector('.page-pad .verses')
+  if (!root) return
+
+  const result = await speakText({ root, lang: localeForBib(tr), title: title.value })
+  if (result.ok || result.error === 'empty') return
+  showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
+}
+
 onMounted(() => {
   if (player.autoplay === `${tr}/${book}/${chapter}`) {
     player.autoplay = null
     if (audioUrl.value) listen()
+  }
+})
+
+// Качельки громкости: листают экран, пока не играет аудио и не открыта шторка
+let stopVolumeKeys = null
+let selectBack = null
+
+function syncVolumePaging() {
+  setVolumePaging(settings.volumePaging && !player.playing && !player.loading && !tts.active)
+}
+
+watch(() => [settings.volumePaging, player.playing, player.loading, tts.active], syncVolumePaging)
+
+onMounted(() => {
+  stopVolumeKeys = listenVolumeKeys((direction) => {
+    if (isOverlayOpen()) return
+    if (player.playing || player.loading) return
+    scrollByScreen(direction)
+  })
+  syncVolumePaging()
+})
+
+onUnmounted(() => {
+  setVolumePaging(false)
+  stopVolumeKeys?.()
+  selectBack?.then((handle) => handle.remove()).catch(() => {})
+  if (selecting.value) setSelectionMode(false)
+  stopTts()
+})
+
+// «Назад» в режиме выделения снимает режим, а не уводит из главы.
+watch(selecting, (on) => {
+  if (on) {
+    selectBack = CapApp.addListener('backButton', () => {
+      if (isOverlayOpen()) return
+      stopSelect()
+    })
+  } else {
+    selectBack?.then((handle) => handle.remove()).catch(() => {})
+    selectBack = null
   }
 })
 
@@ -296,6 +446,7 @@ function onTouchEnd(e) {
         </span>
         <span class="tr-picker-arrow" aria-hidden="true">▾</span>
       </button>
+      <button type="button" class="icon-btn reader-btn" :aria-label="t('reader_settings')" @click="readerOpen = true">Aa</button>
     </header>
 
     <div v-if="tr === 'jp-box' || showFuriganaToggle" class="chapter-tools">
@@ -303,9 +454,20 @@ function onTouchEnd(e) {
       <FuriganaToggle v-if="showFuriganaToggle" />
     </div>
 
-    <button v-if="audioUrl" class="btn listen-btn" @click="listen">
-      {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
-    </button>
+    <div class="listen-row">
+      <button v-if="audioUrl" class="btn listen-btn" @click="listen">
+        {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
+      </button>
+      <button class="btn listen-btn" @click="speakChapter">
+        {{ tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
+      </button>
+    </div>
+
+    <div class="verse-tools">
+      <button type="button" class="btn small" :class="{ pressed: selecting }" @click="selecting ? stopSelect() : startSelect()">
+        {{ selecting ? t('cancel') : t('select_verses') }}
+      </button>
+    </div>
 
     <StatusNote :error="error" :loading="loading" :progress="installing[tr]" @retry="load" />
 
@@ -319,7 +481,8 @@ function onTouchEnd(e) {
     >
       <template v-for="v in verses" :key="v.line">
         <p v-if="v.line === 0" class="zero-verse" v-html="v.html"></p>
-        <p v-else :id="`v${v.line}`" class="verse" :class="{ selected: v.line === verse }">
+        <p v-else :id="`v${v.line}`" class="verse" :class="{ selected: v.line === verse, picked: selecting && picked.includes(v.line) }">
+          <span v-if="selecting" class="verse-check" aria-hidden="true">{{ picked.includes(v.line) ? '✓' : '' }}</span>
           <span class="verse-num">{{ v.line }}</span>
           <span class="verse-text" v-html="v.html"></span>
           <router-link v-if="comments[v.line]" class="bib-comment" :to="pageRoute(commentsLang, comments[v.line])">{{ t('comment') }}</router-link>
@@ -354,5 +517,15 @@ function onTouchEnd(e) {
       @action="onVerseAction"
       @close="verseSheet = null"
     />
+
+    <div v-if="selecting" class="select-bar">
+      <span class="select-count">{{ t('selected') }}: {{ picked.length }}</span>
+      <button type="button" class="btn small" :disabled="!picked.length" @click="copyPicked">{{ t('copy') }}</button>
+      <button type="button" class="btn small" :disabled="!picked.length" @click="notePicked">{{ t('add_to_note') }}</button>
+      <button type="button" class="btn small" @click="stopSelect">{{ t('done') }}</button>
+    </div>
+
+    <ReaderSheet v-if="readerOpen" @close="readerOpen = false" />
+    <ScrollBar />
   </div>
 </template>

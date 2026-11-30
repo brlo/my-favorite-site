@@ -112,5 +112,16 @@ export default {
   "copied": "Exscriptum",
   "add_to_note": "Ad adnotationem addere",
   "added_to_note": "Ad adnotationem additum",
-  "notes_empty": "Nullae adhuc adnotationes"
+  "notes_empty": "Nullae adhuc adnotationes",
+  "reader_settings": "Optiones legendi",
+  "brightness": "Luminositas",
+  "volume_paging": "Claves soni paginas vertunt",
+  "theme_sepia": "Sepia",
+  "theme_black": "Nigra",
+  "select_verses": "Eligere",
+  "selected": "Selecta",
+  "done": "Perfectum",
+  "read_aloud": "Recitare",
+  "stop": "Siste",
+  "tts_unavailable": "Nulla vox huic linguae"
 }

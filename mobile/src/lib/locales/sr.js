@@ -112,5 +112,16 @@ export default {
   "copied": "Копирано",
   "add_to_note": "Додај у белешку",
   "added_to_note": "Додато у белешку",
-  "notes_empty": "Још нема бележака"
+  "notes_empty": "Још нема бележака",
+  "reader_settings": "Подешавања читања",
+  "brightness": "Осветљеност",
+  "volume_paging": "Тастери за јачину звука мењају страницу",
+  "theme_sepia": "Сепија",
+  "theme_black": "Црна",
+  "select_verses": "Изабери",
+  "selected": "Изабрано",
+  "done": "Готово",
+  "read_aloud": "Читај наглас",
+  "stop": "Стоп",
+  "tts_unavailable": "Нема гласа за овај језик"
 }

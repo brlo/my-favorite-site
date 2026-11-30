@@ -112,5 +112,16 @@ export default {
   "copied": "복사되었습니다",
   "add_to_note": "노트에 추가",
   "added_to_note": "노트에 추가되었습니다",
-  "notes_empty": "아직 노트가 없습니다"
+  "notes_empty": "아직 노트가 없습니다",
+  "reader_settings": "읽기 설정",
+  "brightness": "밝기",
+  "volume_paging": "볼륨 키로 페이지 넘기기",
+  "theme_sepia": "세피아",
+  "theme_black": "검정",
+  "select_verses": "선택",
+  "selected": "선택됨",
+  "done": "완료",
+  "read_aloud": "소리 내어 읽기",
+  "stop": "중지",
+  "tts_unavailable": "이 언어의 음성이 없습니다"
 }

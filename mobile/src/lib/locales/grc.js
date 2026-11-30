@@ -112,5 +112,16 @@ export default {
   "copied": "Ἀντεγράφη",
   "add_to_note": "Εἰς σημείωσιν θεῖναι",
   "added_to_note": "Εἰς σημείωσιν ἐτέθη",
-  "notes_empty": "Οὔπω σημειώσεις"
+  "notes_empty": "Οὔπω σημειώσεις",
+  "reader_settings": "Ῥυθμίσεις ἀναγνώσεως",
+  "brightness": "Φωτεινότης",
+  "volume_paging": "Τὰ πλῆκτρα ἤχου ἀναστρέφουσι τὰς σελίδας",
+  "theme_sepia": "Σηπία",
+  "theme_black": "Μέλαινα",
+  "select_verses": "Ἐπιλέγειν",
+  "selected": "Ἐπιλεγμένα",
+  "done": "Τέλος",
+  "read_aloud": "Ἀναγινώσκειν φωνῇ",
+  "stop": "Παῦε",
+  "tts_unavailable": "Οὐκ ἔστι φωνὴ τῇδε τῇ γλώσσῃ"
 }

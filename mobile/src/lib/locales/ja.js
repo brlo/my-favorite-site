@@ -112,5 +112,16 @@ export default {
   "copied": "コピーしました",
   "add_to_note": "ノートに追加",
   "added_to_note": "ノートに追加しました",
-  "notes_empty": "ノートはまだありません"
+  "notes_empty": "ノートはまだありません",
+  "reader_settings": "読書設定",
+  "brightness": "明るさ",
+  "volume_paging": "音量キーでページ送り",
+  "theme_sepia": "セピア",
+  "theme_black": "黒",
+  "select_verses": "選択",
+  "selected": "選択",
+  "done": "完了",
+  "read_aloud": "読み上げ",
+  "stop": "停止",
+  "tts_unavailable": "この言語の音声がありません"
 }

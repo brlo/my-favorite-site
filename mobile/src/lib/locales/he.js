@@ -112,5 +112,16 @@ export default {
   "copied": "הועתק",
   "add_to_note": "הוספה להערה",
   "added_to_note": "נוסף להערה",
-  "notes_empty": "אין הערות עדיין"
+  "notes_empty": "אין הערות עדיין",
+  "reader_settings": "הגדרות קריאה",
+  "brightness": "בהירות",
+  "volume_paging": "מקשי עוצמה מדפדפים",
+  "theme_sepia": "ספיה",
+  "theme_black": "שחור",
+  "select_verses": "בחירה",
+  "selected": "נבחרו",
+  "done": "סיום",
+  "read_aloud": "הקראה בקול",
+  "stop": "עצור",
+  "tts_unavailable": "אין קול לשפה הזו"
 }

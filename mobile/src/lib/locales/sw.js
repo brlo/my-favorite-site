@@ -112,5 +112,16 @@ export default {
   "copied": "Imenakiliwa",
   "add_to_note": "Ongeza kwenye noti",
   "added_to_note": "Imeongezwa kwenye noti",
-  "notes_empty": "Bado hakuna noti"
+  "notes_empty": "Bado hakuna noti",
+  "reader_settings": "Mipangilio ya kusoma",
+  "brightness": "Mwangaza",
+  "volume_paging": "Vitufe vya sauti vinageuza kurasa",
+  "theme_sepia": "Sepia",
+  "theme_black": "Nyeusi",
+  "select_verses": "Chagua",
+  "selected": "Zilizochaguliwa",
+  "done": "Tayari",
+  "read_aloud": "Soma kwa sauti",
+  "stop": "Simama",
+  "tts_unavailable": "Hakuna sauti kwa lugha hii"
 }

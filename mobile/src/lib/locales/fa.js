@@ -112,5 +112,16 @@ export default {
   "copied": "کپی شد",
   "add_to_note": "افزودن به یادداشت",
   "added_to_note": "به یادداشت افزوده شد",
-  "notes_empty": "هنوز یادداشتی نیست"
+  "notes_empty": "هنوز یادداشتی نیست",
+  "reader_settings": "تنظیمات خواندن",
+  "brightness": "روشنایی",
+  "volume_paging": "دکمه‌های صدا صفحه را ورق می‌زنند",
+  "theme_sepia": "سپیا",
+  "theme_black": "سیاه",
+  "select_verses": "انتخاب",
+  "selected": "انتخاب‌شده",
+  "done": "انجام شد",
+  "read_aloud": "بلندخوانی",
+  "stop": "توقف",
+  "tts_unavailable": "صدایی برای این زبان نیست"
 }

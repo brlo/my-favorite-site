@@ -112,5 +112,16 @@ export default {
   "copied": "Copied",
   "add_to_note": "Add to note",
   "added_to_note": "Added to note",
-  "notes_empty": "No notes yet"
+  "notes_empty": "No notes yet",
+  "reader_settings": "Reading settings",
+  "brightness": "Brightness",
+  "volume_paging": "Volume keys turn pages",
+  "theme_sepia": "Sepia",
+  "theme_black": "Black",
+  "select_verses": "Select",
+  "selected": "Selected",
+  "done": "Done",
+  "read_aloud": "Read aloud",
+  "stop": "Stop",
+  "tts_unavailable": "No voice for this language"
 }

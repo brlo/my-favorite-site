@@ -3,6 +3,8 @@
 import { ref } from 'vue'
 
 const count = ref(0)
+// Режим выделения стихов — не модалка, но «назад» должен сначала выйти из него
+const selectionMode = ref(false)
 
 export function isOverlayOpen() {
   return count.value > 0
@@ -14,4 +16,12 @@ export function enterOverlay() {
 
 export function leaveOverlay() {
   count.value = Math.max(0, count.value - 1)
+}
+
+export function setSelectionMode(on) {
+  selectionMode.value = !!on
+}
+
+export function isSelectionMode() {
+  return selectionMode.value
 }

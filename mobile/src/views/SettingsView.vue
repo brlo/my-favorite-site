@@ -111,7 +111,9 @@ async function syncNow() {
         <select v-model="settings.theme">
           <option value="auto">{{ t('theme_auto') }}</option>
           <option value="light">{{ t('theme_light') }}</option>
+          <option value="sepia">{{ t('theme_sepia') }}</option>
           <option value="dark">{{ t('theme_dark') }}</option>
+          <option value="black">{{ t('theme_black') }}</option>
         </select>
       </label>
     </section>

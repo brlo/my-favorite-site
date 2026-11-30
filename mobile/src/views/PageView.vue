@@ -23,10 +23,15 @@ import StatusNote from '../components/StatusNote.vue'
 import MenuTree from '../components/MenuTree.vue'
 import HtmlContent from '../components/HtmlContent.vue'
 import ActionSheet from '../components/ActionSheet.vue'
+import ScrollBar from '../components/ScrollBar.vue'
+import ReaderSheet from '../components/ReaderSheet.vue'
 import { quoteFromElement, formatQuote, nodeText, cleanText } from '../lib/quote.js'
 import { appendToNote } from '../lib/notes.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
+import { isOverlayOpen } from '../lib/overlay.js'
+import { setVolumePaging, listenVolumeKeys, scrollByScreen } from '../lib/volume-keys.js'
+import { tts, speakText, stopTts } from '../lib/tts.js'
 import ReactionBar from '../components/ReactionBar.vue'
 
 const route = useRoute()
@@ -67,6 +72,7 @@ const isList = computed(() => page.value?.page_type === PAGE_TYPE_LIST)
 
 // Цитата статьи: тап открывает шторку «В заметку / Копировать»
 const quoteSheet = ref(null)
+const readerOpen = ref(false)
 const sheetPreview = computed(() => (quoteSheet.value?.text || '').slice(0, 240))
 const sheetActions = computed(() => [
   { key: 'note', label: t('add_to_note'), primary: true },
@@ -206,6 +212,10 @@ async function loadBody() {
   try {
     body.value = await getBody(page.value)
     await measureToc()
+    if (!settings.readerHintDone) {
+      settings.readerHintDone = true
+      readerOpen.value = true
+    }
     if (route.hash && !isHistoryRestore()) {
       await nextTick()
       content.value?.scrollToAnchor(decodeURIComponent(route.hash.slice(1)))
@@ -280,8 +290,21 @@ function openLink(v) {
 }
 
 function listen() {
+  stopTts()
   if (isThisPlaying.value) return toggle()
   playUrl(audioUrl.value, page.value.title)
+}
+
+// Чтение вслух: синтезатор объявляет цитаты и ссылки.
+async function speakPage() {
+  if (tts.active) return stopTts()
+
+  const root = document.querySelector('.page-pad .article, .page-pad .verses')
+  if (!root) return
+
+  const result = await speakText({ root, lang, title: page.value?.title || '' })
+  if (result.ok || result.error === 'empty') return
+  showToast(t(result.error === 'unsupported' ? 'tts_unavailable' : 'error'))
 }
 
 function changeLang(e) {
@@ -289,6 +312,24 @@ function changeLang(e) {
 }
 
 watch(() => settings.fontSize, measureToc)
+
+// Качельки громкости: листают экран, пока не играет аудио и не открыта шторка
+let stopVolumeKeys = null
+
+function syncVolumePaging() {
+  setVolumePaging(settings.volumePaging && !player.playing && !player.loading && !tts.active)
+}
+
+watch(() => [settings.volumePaging, player.playing, player.loading, tts.active], syncVolumePaging)
+
+onMounted(() => {
+  stopVolumeKeys = listenVolumeKeys((direction) => {
+    if (isOverlayOpen()) return
+    if (player.playing || player.loading) return
+    scrollByScreen(direction)
+  })
+  syncVolumePaging()
+})
 
 onMounted(() => {
   load()
@@ -300,6 +341,9 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', onVisibility)
   window.removeEventListener('resize', measureToc)
   stopReading(true)
+  setVolumePaging(false)
+  stopVolumeKeys?.()
+  stopTts()
 })
 </script>
 
@@ -311,6 +355,7 @@ onUnmounted(() => {
         <option v-for="[l, cnt] in langsList" :key="l" :value="l">{{ l }} ({{ cnt }})</option>
       </select>
       <router-link v-if="!path" class="btn small" :to="{ name: 'news' }">{{ t('news') }}</router-link>
+      <button type="button" class="icon-btn reader-btn" :aria-label="t('reader_settings')" @click="readerOpen = true">Aa</button>
     </header>
 
     <StatusNote :error="error" :loading="loading" @retry="load" />
@@ -357,9 +402,14 @@ onUnmounted(() => {
         </template>
       </div>
 
-      <button v-if="audioUrl" class="btn listen-btn" @click="listen">
-        {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
-      </button>
+      <div class="listen-row">
+        <button v-if="audioUrl" class="btn listen-btn" @click="listen">
+          {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
+        </button>
+        <button class="btn listen-btn" @click="speakPage">
+          {{ tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
+        </button>
+      </div>
 
       <!-- страница-список: меню -->
       <template v-if="isList">
@@ -464,5 +514,8 @@ onUnmounted(() => {
       @action="onSheetAction"
       @close="quoteSheet = null"
     />
+
+    <ReaderSheet v-if="readerOpen" @close="readerOpen = false" />
+    <ScrollBar />
   </div>
 </template>

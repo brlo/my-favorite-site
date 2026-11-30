@@ -112,5 +112,16 @@ export default {
   "copied": "Göçürildi",
   "add_to_note": "Bellige goş",
   "added_to_note": "Bellige goşuldy",
-  "notes_empty": "Häzir bellik ýok"
+  "notes_empty": "Häzir bellik ýok",
+  "reader_settings": "Okamak sazlamalary",
+  "brightness": "Ýagtylyk",
+  "volume_paging": "Ses düwmeleri sahypany geçirýär",
+  "theme_sepia": "Sepiýa",
+  "theme_black": "Gara",
+  "select_verses": "Saýla",
+  "selected": "Saýlanan",
+  "done": "Taýýar",
+  "read_aloud": "Sesli okamak",
+  "stop": "Dur",
+  "tts_unavailable": "Bu dil üçin ses ýok"
 }

@@ -112,5 +112,16 @@ export default {
   "copied": "कॉपी किया गया",
   "add_to_note": "टिप्पणी में जोड़ें",
   "added_to_note": "टिप्पणी में जोड़ा गया",
-  "notes_empty": "अभी कोई टिप्पणी नहीं"
+  "notes_empty": "अभी कोई टिप्पणी नहीं",
+  "reader_settings": "पढ़ने की सेटिंग",
+  "brightness": "चमक",
+  "volume_paging": "वॉल्यूम बटन पन्ने बदलते हैं",
+  "theme_sepia": "सेपिया",
+  "theme_black": "काला",
+  "select_verses": "चुनें",
+  "selected": "चुने गए",
+  "done": "हो गया",
+  "read_aloud": "ज़ोर से पढ़ें",
+  "stop": "रोकें",
+  "tts_unavailable": "इस भाषा के लिए आवाज़ नहीं है"
 }

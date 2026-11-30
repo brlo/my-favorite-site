@@ -112,5 +112,16 @@ export default {
   "copied": "تم النسخ",
   "add_to_note": "إضافة إلى الملاحظة",
   "added_to_note": "أُضيفت إلى الملاحظة",
-  "notes_empty": "لا توجد ملاحظات بعد"
+  "notes_empty": "لا توجد ملاحظات بعد",
+  "reader_settings": "إعدادات القراءة",
+  "brightness": "السطوع",
+  "volume_paging": "أزرار الصوت تقلّب الصفحات",
+  "theme_sepia": "سيبيا",
+  "theme_black": "أسود",
+  "select_verses": "تحديد",
+  "selected": "المحدد",
+  "done": "تم",
+  "read_aloud": "قراءة بصوت عالٍ",
+  "stop": "إيقاف",
+  "tts_unavailable": "لا يوجد صوت لهذه اللغة"
 }

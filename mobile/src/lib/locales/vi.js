@@ -112,5 +112,16 @@ export default {
   "copied": "Đã sao chép",
   "add_to_note": "Thêm vào ghi chú",
   "added_to_note": "Đã thêm vào ghi chú",
-  "notes_empty": "Chưa có ghi chú nào"
+  "notes_empty": "Chưa có ghi chú nào",
+  "reader_settings": "Cài đặt đọc",
+  "brightness": "Độ sáng",
+  "volume_paging": "Phím âm lượng lật trang",
+  "theme_sepia": "Sepia",
+  "theme_black": "Đen",
+  "select_verses": "Chọn",
+  "selected": "Đã chọn",
+  "done": "Xong",
+  "read_aloud": "Đọc to",
+  "stop": "Dừng",
+  "tts_unavailable": "Không có giọng đọc cho ngôn ngữ này"
 }

@@ -112,5 +112,16 @@ export default {
   "copied": "Kopyalandı",
   "add_to_note": "Nota ekle",
   "added_to_note": "Nota eklendi",
-  "notes_empty": "Henüz not yok"
+  "notes_empty": "Henüz not yok",
+  "reader_settings": "Okuma ayarları",
+  "brightness": "Parlaklık",
+  "volume_paging": "Ses tuşları sayfa çevirir",
+  "theme_sepia": "Sepya",
+  "theme_black": "Siyah",
+  "select_verses": "Seç",
+  "selected": "Seçili",
+  "done": "Tamam",
+  "read_aloud": "Sesli oku",
+  "stop": "Durdur",
+  "tts_unavailable": "Bu dil için ses yok"
 }

@@ -112,5 +112,16 @@ export default {
   "copied": "Copié",
   "add_to_note": "Ajouter à la note",
   "added_to_note": "Ajouté à la note",
-  "notes_empty": "Aucune note pour l'instant"
+  "notes_empty": "Aucune note pour l'instant",
+  "reader_settings": "Réglages de lecture",
+  "brightness": "Luminosité",
+  "volume_paging": "Les touches de volume tournent les pages",
+  "theme_sepia": "Sépia",
+  "theme_black": "Noir",
+  "select_verses": "Sélectionner",
+  "selected": "Sélectionnés",
+  "done": "Terminé",
+  "read_aloud": "Lire à voix haute",
+  "stop": "Arrêter",
+  "tts_unavailable": "Pas de voix pour cette langue"
 }

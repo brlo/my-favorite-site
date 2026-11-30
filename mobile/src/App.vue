@@ -7,12 +7,13 @@ import { initNetwork, onReconnect, online } from './lib/net.js'
 import { loadManifest, fetchManifest } from './lib/manifest.js'
 import { loadSyncState, syncAll } from './lib/sync.js'
 import { update, checkUpdate, openUpdate, dismissUpdate } from './lib/update.js'
-import { applyTheme, settings } from './lib/settings.js'
+import { applyTheme, applyBrightness, settings } from './lib/settings.js'
 import { bibForLocale } from './lib/config.js'
 import { rememberCurrentScroll } from './router.js'
-import { isOverlayOpen } from './lib/overlay.js'
+import { isOverlayOpen, isSelectionMode } from './lib/overlay.js'
 import { t, isFirstRun, setUiLang } from './lib/i18n.js'
 import AudioBar from './components/AudioBar.vue'
+import TtsBar from './components/TtsBar.vue'
 import BottomNav from './components/BottomNav.vue'
 import LanguageDialog from './components/LanguageDialog.vue'
 import Toast from './components/Toast.vue'
@@ -42,6 +43,7 @@ onMounted(async () => {
     await loadManifest()
     await loadSyncState()
     ready.value = true
+    applyBrightness()
   } catch (e) {
     console.error(e)
     fatal.value = e.message || String(e)
@@ -61,7 +63,7 @@ onMounted(async () => {
   CapApp.addListener('pause', rememberCurrentScroll)
   CapApp.addListener('backButton', ({ canGoBack }) => {
     // Открытый выбор языка/перевода закрывает сам себя, с экрана не уходим.
-    if (isOverlayOpen()) return
+    if (isOverlayOpen() || isSelectionMode()) return
     if (canGoBack && route.name !== 'bible') router.back()
     else CapApp.exitApp()
   })
@@ -84,6 +86,7 @@ onMounted(async () => {
         <router-view v-else :key="$route.path" />
       </main>
       <AudioBar />
+      <TtsBar />
       <BottomNav />
       <Toast />
     </template>

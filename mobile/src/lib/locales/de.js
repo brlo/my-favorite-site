@@ -112,5 +112,16 @@ export default {
   "copied": "Kopiert",
   "add_to_note": "Zur Notiz hinzufügen",
   "added_to_note": "Zur Notiz hinzugefügt",
-  "notes_empty": "Noch keine Notizen"
+  "notes_empty": "Noch keine Notizen",
+  "reader_settings": "Leseeinstellungen",
+  "brightness": "Helligkeit",
+  "volume_paging": "Lautstärketasten blättern",
+  "theme_sepia": "Sepia",
+  "theme_black": "Schwarz",
+  "select_verses": "Auswählen",
+  "selected": "Ausgewählt",
+  "done": "Fertig",
+  "read_aloud": "Vorlesen",
+  "stop": "Stopp",
+  "tts_unavailable": "Keine Stimme für diese Sprache"
 }

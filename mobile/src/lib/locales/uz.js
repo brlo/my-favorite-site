@@ -112,5 +112,16 @@ export default {
   "copied": "Nusxalandi",
   "add_to_note": "Eslatmaga qo‘shish",
   "added_to_note": "Eslatmaga qo‘shildi",
-  "notes_empty": "Hozircha eslatmalar yo‘q"
+  "notes_empty": "Hozircha eslatmalar yo‘q",
+  "reader_settings": "O‘qish sozlamalari",
+  "brightness": "Yorqinlik",
+  "volume_paging": "Ovoz tugmalari sahifani almashtiradi",
+  "theme_sepia": "Sepiya",
+  "theme_black": "Qora",
+  "select_verses": "Tanlash",
+  "selected": "Tanlangan",
+  "done": "Tayyor",
+  "read_aloud": "Ovoz chiqarib o‘qish",
+  "stop": "To‘xtatish",
+  "tts_unavailable": "Bu til uchun ovoz yo‘q"
 }
