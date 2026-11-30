@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Скупи садржај",
   "choose_language": "Изаберите језик",
   "choose_language_hint": "Језик можете променити касније у подешавањима.",
-  "continue": "Настави"
+  "continue": "Настави",
+  "notes": "Белешке",
+  "new_note": "Нова белешка",
+  "untitled_note": "Белешка без наслова",
+  "note_title_placeholder": "Наслов",
+  "note_placeholder": "Пишите овде…",
+  "characters": "знакова",
+  "copy": "Копирај",
+  "copied": "Копирано",
+  "add_to_note": "Додај у белешку",
+  "added_to_note": "Додато у белешку",
+  "notes_empty": "Још нема бележака"
 }

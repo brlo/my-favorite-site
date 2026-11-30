@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Contraer el contenido",
   "choose_language": "Elija su idioma",
   "choose_language_hint": "Puede cambiar el idioma de la interfaz más tarde en los ajustes.",
-  "continue": "Continuar"
+  "continue": "Continuar",
+  "notes": "Notas",
+  "new_note": "Nueva nota",
+  "untitled_note": "Nota sin título",
+  "note_title_placeholder": "Título",
+  "note_placeholder": "Escribe aquí…",
+  "characters": "caracteres",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "add_to_note": "Añadir a la nota",
+  "added_to_note": "Añadido a la nota",
+  "notes_empty": "Todavía no hay notas"
 }

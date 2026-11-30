@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "طي المحتويات",
   "choose_language": "اختر لغتك",
   "choose_language_hint": "يمكنك تغيير لغة الواجهة لاحقًا من الإعدادات.",
-  "continue": "متابعة"
+  "continue": "متابعة",
+  "notes": "ملاحظات",
+  "new_note": "ملاحظة جديدة",
+  "untitled_note": "ملاحظة بلا عنوان",
+  "note_title_placeholder": "العنوان",
+  "note_placeholder": "اكتب هنا…",
+  "characters": "حرفًا",
+  "copy": "نسخ",
+  "copied": "تم النسخ",
+  "add_to_note": "إضافة إلى الملاحظة",
+  "added_to_note": "أُضيفت إلى الملاحظة",
+  "notes_empty": "لا توجد ملاحظات بعد"
 }

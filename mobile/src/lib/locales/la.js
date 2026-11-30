@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Indicem contrahere",
   "choose_language": "Elige linguam",
   "choose_language_hint": "Linguam programmatis postea in Optionibus mutare potes.",
-  "continue": "Perge"
+  "continue": "Perge",
+  "notes": "Adnotationes",
+  "new_note": "Nova adnotatio",
+  "untitled_note": "Adnotatio sine titulo",
+  "note_title_placeholder": "Titulus",
+  "note_placeholder": "Hic scribe…",
+  "characters": "signa",
+  "copy": "Exscribere",
+  "copied": "Exscriptum",
+  "add_to_note": "Ad adnotationem addere",
+  "added_to_note": "Ad adnotationem additum",
+  "notes_empty": "Nullae adhuc adnotationes"
 }

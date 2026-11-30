@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "목차 접기",
   "choose_language": "언어 선택",
   "choose_language_hint": "인터페이스 언어는 나중에 설정에서 변경할 수 있습니다.",
-  "continue": "계속"
+  "continue": "계속",
+  "notes": "노트",
+  "new_note": "새 노트",
+  "untitled_note": "제목 없는 노트",
+  "note_title_placeholder": "제목",
+  "note_placeholder": "여기에 쓰세요…",
+  "characters": "자",
+  "copy": "복사",
+  "copied": "복사되었습니다",
+  "add_to_note": "노트에 추가",
+  "added_to_note": "노트에 추가되었습니다",
+  "notes_empty": "아직 노트가 없습니다"
 }

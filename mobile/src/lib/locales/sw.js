@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Kunja yaliyomo",
   "choose_language": "Chagua lugha yako",
   "choose_language_hint": "Unaweza kubadilisha lugha ya kiolesura baadaye kwenye Mipangilio.",
-  "continue": "Endelea"
+  "continue": "Endelea",
+  "notes": "Noti",
+  "new_note": "Noti mpya",
+  "untitled_note": "Noti bila kichwa",
+  "note_title_placeholder": "Kichwa",
+  "note_placeholder": "Andika hapa…",
+  "characters": "herufi",
+  "copy": "Nakili",
+  "copied": "Imenakiliwa",
+  "add_to_note": "Ongeza kwenye noti",
+  "added_to_note": "Imeongezwa kwenye noti",
+  "notes_empty": "Bado hakuna noti"
 }

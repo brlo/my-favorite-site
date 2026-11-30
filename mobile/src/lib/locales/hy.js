@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Ծալել բովանդակությունը",
   "choose_language": "Ընտրեք ձեր լեզուն",
   "choose_language_hint": "Ինտերֆեյսի լեզուն կարող եք փոխել ավելի ուշ՝ կարգավորումներում։",
-  "continue": "Շարունակել"
+  "continue": "Շարունակել",
+  "notes": "Նշումներ",
+  "new_note": "Նոր նշում",
+  "untitled_note": "Անվանում չունեցող նշում",
+  "note_title_placeholder": "Վերնագիր",
+  "note_placeholder": "Գրեք այստեղ…",
+  "characters": "նշան",
+  "copy": "Պատճենել",
+  "copied": "Պատճենվեց",
+  "add_to_note": "Ավելացնել նշմանը",
+  "added_to_note": "Ավելացվեց նշմանը",
+  "notes_empty": "Դեռ նշումներ չկան"
 }

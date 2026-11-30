@@ -4,6 +4,11 @@ import { CapacitorSQLite, SQLiteConnection } from '@capacitor-community/sqlite'
 
 const DB_NAME = 'bibleox'
 const SCHEMA_VERSION = 1
+// Заметки — в отдельной базе: контентную базу с Библиями и статьями
+// исключаем из системного бэкапа (её легко скачать заново), а маленькую
+// базу заметок — нет. Иначе копия не влезет в лимит Android 25 МБ.
+const NOTES_DB_NAME = 'bibleox-notes'
+const NOTES_SCHEMA_VERSION = 1
 const isWeb = Capacitor.getPlatform() === 'web'
 const sqlite = new SQLiteConnection(CapacitorSQLite)
 
@@ -25,6 +30,7 @@ const COLUMN_MIGRATIONS = {
 }
 
 let conn = null
+let notesConn = null
 
 // Поисковые индексы — FTS4: он есть и в SQLCipher (Android), и в sql.js.
 const SCHEMA = `
@@ -128,7 +134,23 @@ CREATE TABLE IF NOT EXISTS files (
   created_at INTEGER
 );
 
+
 CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING fts4(norm, orig, notindexed=orig);
+`
+
+// Только пользовательские заметки: отдельная база, маленькая и стабильная.
+const NOTES_SCHEMA = `
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT,
+  body TEXT NOT NULL DEFAULT '',
+  origin_lang TEXT,
+  origin_path TEXT,
+  origin_title TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notes_updated ON notes (updated_at);
 `
 
 async function initWeb() {
@@ -152,6 +174,7 @@ export async function initDb() {
     : await sqlite.createConnection(DB_NAME, false, 'no-encryption', SCHEMA_VERSION, false)
   await conn.open()
   await conn.execute(SCHEMA, true)
+  await initNotesDb()
   const added = await ensureColumns()
   // пакет jp-box, скачанный до появления сносок, нужно обновить: версия перевода
   // на сервере не менялась, иначе сноски не придут никогда. Текст при этом
@@ -159,6 +182,37 @@ export async function initDb() {
   if (added.includes('verses.notes')) await conn.run("UPDATE bibles SET version = NULL WHERE tr = 'jp-box'", [], false)
   await persist()
   return conn
+}
+
+// Вторая база — только заметки. Основная база контента в бэкап не попадает.
+async function initNotesDb() {
+  if (notesConn) return notesConn
+  const consistent = (await sqlite.checkConnectionsConsistency()).result
+  const exists = (await sqlite.isConnection(NOTES_DB_NAME, false)).result
+  notesConn = consistent && exists
+    ? await sqlite.retrieveConnection(NOTES_DB_NAME, false)
+    : await sqlite.createConnection(NOTES_DB_NAME, false, 'no-encryption', NOTES_SCHEMA_VERSION, false)
+  await notesConn.open()
+  await notesConn.execute(NOTES_SCHEMA, true)
+  return notesConn
+}
+
+export async function notesQuery(sql, values = []) {
+  const res = await (await initNotesDb()).query(sql, values)
+  return res.values || []
+}
+
+export async function notesQueryOne(sql, values = []) {
+  return (await notesQuery(sql, values))[0] || null
+}
+
+export async function notesRun(sql, values = []) {
+  return (await initNotesDb()).run(sql, values, false)
+}
+
+// В браузере база заметок тоже живёт в памяти — сохраняем в IndexedDB
+export async function notesPersist() {
+  if (isWeb && notesConn) await sqlite.saveToStore(NOTES_DB_NAME)
 }
 
 // Идемпотентная миграция: добавляет недостающие колонки в уже созданные таблицы.

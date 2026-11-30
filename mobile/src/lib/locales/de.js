@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Inhaltsverzeichnis einklappen",
   "choose_language": "Sprache wählen",
   "choose_language_hint": "Die Sprache der Benutzeroberfläche können Sie später in den Einstellungen ändern.",
-  "continue": "Weiter"
+  "continue": "Weiter",
+  "notes": "Notizen",
+  "new_note": "Neue Notiz",
+  "untitled_note": "Notiz ohne Titel",
+  "note_title_placeholder": "Titel",
+  "note_placeholder": "Hier schreiben…",
+  "characters": "Zeichen",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "add_to_note": "Zur Notiz hinzufügen",
+  "added_to_note": "Zur Notiz hinzugefügt",
+  "notes_empty": "Noch keine Notizen"
 }

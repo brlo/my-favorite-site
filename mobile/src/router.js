@@ -13,6 +13,8 @@ import NewsView from './views/NewsView.vue'
 import TagView from './views/TagView.vue'
 import SearchView from './views/SearchView.vue'
 import SettingsView from './views/SettingsView.vue'
+import NotesView from './views/NotesView.vue'
+import NoteView from './views/NoteView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -25,6 +27,8 @@ const router = createRouter({
     { path: '/w/:lang/tags/:slug', name: 'tag', component: TagView },
     { path: '/w/:lang/:path?', name: 'page', component: PageView },
     { path: '/search', name: 'search', component: SearchView },
+    { path: '/notes', name: 'notes', component: NotesView },
+    { path: '/notes/:id', name: 'note', component: NoteView },
     { path: '/settings', name: 'settings', component: SettingsView },
   ],
   // «назад» — туда, где были; на ранее открытый материал — туда, где остановились

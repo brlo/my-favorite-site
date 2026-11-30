@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Свернуть оглавление",
   "choose_language": "Выберите язык",
   "choose_language_hint": "Язык интерфейса можно изменить в настройках.",
-  "continue": "Продолжить"
+  "continue": "Продолжить",
+  "notes": "Заметки",
+  "new_note": "Новая заметка",
+  "untitled_note": "Без названия",
+  "note_title_placeholder": "Название",
+  "note_placeholder": "Пишите здесь…",
+  "characters": "симв.",
+  "copy": "Копировать",
+  "copied": "Скопировано",
+  "add_to_note": "В заметку",
+  "added_to_note": "Добавлено в заметку",
+  "notes_empty": "Пока нет заметок"
 }

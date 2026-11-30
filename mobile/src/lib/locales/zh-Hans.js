@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "收起目录",
   "choose_language": "选择您的语言",
   "choose_language_hint": "之后可在设置中更改界面语言。",
-  "continue": "继续"
+  "continue": "继续",
+  "notes": "笔记",
+  "new_note": "新建笔记",
+  "untitled_note": "无标题笔记",
+  "note_title_placeholder": "标题",
+  "note_placeholder": "在此输入…",
+  "characters": "字符",
+  "copy": "复制",
+  "copied": "已复制",
+  "add_to_note": "添加到笔记",
+  "added_to_note": "已添加到笔记",
+  "notes_empty": "还没有笔记"
 }

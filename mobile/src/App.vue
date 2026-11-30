@@ -15,6 +15,7 @@ import { t, isFirstRun, setUiLang } from './lib/i18n.js'
 import AudioBar from './components/AudioBar.vue'
 import BottomNav from './components/BottomNav.vue'
 import LanguageDialog from './components/LanguageDialog.vue'
+import Toast from './components/Toast.vue'
 
 const ready = ref(false)
 const fatal = ref(null)
@@ -84,6 +85,7 @@ onMounted(async () => {
       </main>
       <AudioBar />
       <BottomNav />
+      <Toast />
     </template>
   </div>
 </template>

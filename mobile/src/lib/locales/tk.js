@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Mazmuny ýygna",
   "choose_language": "Diliňizi saýlaň",
   "choose_language_hint": "Dili soňra sazlamalarda üýtgedip bilersiňiz.",
-  "continue": "Dowam et"
+  "continue": "Dowam et",
+  "notes": "Bellikler",
+  "new_note": "Täze bellik",
+  "untitled_note": "Atlandyrylmadyk bellik",
+  "note_title_placeholder": "At",
+  "note_placeholder": "Şu ýere ýazyň…",
+  "characters": "belgi",
+  "copy": "Göçür",
+  "copied": "Göçürildi",
+  "add_to_note": "Bellige goş",
+  "added_to_note": "Bellige goşuldy",
+  "notes_empty": "Häzir bellik ýok"
 }

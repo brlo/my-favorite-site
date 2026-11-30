@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "विषयसूची सिकोड़ें",
   "choose_language": "अपनी भाषा चुनें",
   "choose_language_hint": "आप इंटरफ़ेस की भाषा बाद में सेटिंग्स में बदल सकते हैं।",
-  "continue": "जारी रखें"
+  "continue": "जारी रखें",
+  "notes": "टिप्पणियाँ",
+  "new_note": "नई टिप्पणी",
+  "untitled_note": "बिना शीर्षक टिप्पणी",
+  "note_title_placeholder": "शीर्षक",
+  "note_placeholder": "यहाँ लिखें…",
+  "characters": "अक्षर",
+  "copy": "कॉपी करें",
+  "copied": "कॉपी किया गया",
+  "add_to_note": "टिप्पणी में जोड़ें",
+  "added_to_note": "टिप्पणी में जोड़ा गया",
+  "notes_empty": "अभी कोई टिप्पणी नहीं"
 }

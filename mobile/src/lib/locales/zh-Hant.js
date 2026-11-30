@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "收起目錄",
   "choose_language": "選擇您的語言",
   "choose_language_hint": "之後可在設定中更改介面語言。",
-  "continue": "繼續"
+  "continue": "繼續",
+  "notes": "筆記",
+  "new_note": "新增筆記",
+  "untitled_note": "無標題筆記",
+  "note_title_placeholder": "標題",
+  "note_placeholder": "在此輸入…",
+  "characters": "字元",
+  "copy": "複製",
+  "copied": "已複製",
+  "add_to_note": "加入筆記",
+  "added_to_note": "已加入筆記",
+  "notes_empty": "尚無筆記"
 }

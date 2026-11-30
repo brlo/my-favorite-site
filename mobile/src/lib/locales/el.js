@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Σύμπτυξη περιεχομένου",
   "choose_language": "Επιλέξτε γλώσσα",
   "choose_language_hint": "Μπορείτε να αλλάξετε τη γλώσσα της διεπαφής αργότερα στις Ρυθμίσεις.",
-  "continue": "Συνέχεια"
+  "continue": "Συνέχεια",
+  "notes": "Σημειώσεις",
+  "new_note": "Νέα σημείωση",
+  "untitled_note": "Σημείωση χωρίς τίτλο",
+  "note_title_placeholder": "Τίτλος",
+  "note_placeholder": "Γράψτε εδώ…",
+  "characters": "χαρακτήρες",
+  "copy": "Αντιγραφή",
+  "copied": "Αντιγράφηκε",
+  "add_to_note": "Προσθήκη στη σημείωση",
+  "added_to_note": "Προστέθηκε στη σημείωση",
+  "notes_empty": "Δεν υπάρχουν σημειώσεις ακόμη"
 }

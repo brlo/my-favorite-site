@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Резервная копия Android (API 30 и ниже).
+  Заметки лежат в отдельной базе bibleox-notes — она попадает в копию.
+  Основную базу контента (bibleox: Библии, статьи, поисковый индекс) и
+  скачанные аудио/картинки исключаем: они легко скачиваются заново, а копия
+  должна уложиться в лимит Android 25 МБ.
+-->
+<full-backup-content>
+    <exclude domain="database" path="bibleox" />
+    <exclude domain="database" path="bibleox-journal" />
+    <exclude domain="database" path="bibleox-wal" />
+    <exclude domain="database" path="bibleox-shm" />
+    <exclude domain="file" path="audio" />
+    <exclude domain="file" path="images" />
+</full-backup-content>

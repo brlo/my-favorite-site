@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "İçindekileri daralt",
   "choose_language": "Dilinizi seçin",
   "choose_language_hint": "Dili daha sonra Ayarlar'dan değiştirebilirsiniz.",
-  "continue": "Devam et"
+  "continue": "Devam et",
+  "notes": "Notlar",
+  "new_note": "Yeni not",
+  "untitled_note": "Başlıksız not",
+  "note_title_placeholder": "Başlık",
+  "note_placeholder": "Buraya yazın…",
+  "characters": "karakter",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "add_to_note": "Nota ekle",
+  "added_to_note": "Nota eklendi",
+  "notes_empty": "Henüz not yok"
 }

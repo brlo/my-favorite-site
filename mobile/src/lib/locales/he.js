@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "כווץ תוכן עניינים",
   "choose_language": "בחרו את השפה שלכם",
   "choose_language_hint": "אפשר לשנות את שפת הממשק מאוחר יותר בהגדרות.",
-  "continue": "המשך"
+  "continue": "המשך",
+  "notes": "הערות",
+  "new_note": "הערה חדשה",
+  "untitled_note": "הערה ללא כותרת",
+  "note_title_placeholder": "כותרת",
+  "note_placeholder": "כתבו כאן…",
+  "characters": "תווים",
+  "copy": "העתקה",
+  "copied": "הועתק",
+  "add_to_note": "הוספה להערה",
+  "added_to_note": "נוסף להערה",
+  "notes_empty": "אין הערות עדיין"
 }

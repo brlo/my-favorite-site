@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Mundarijani yigʻish",
   "choose_language": "Tilingizni tanlang",
   "choose_language_hint": "Tilni keyinroq sozlamalarda oʻzgartirishingiz mumkin.",
-  "continue": "Davom etish"
+  "continue": "Davom etish",
+  "notes": "Eslatmalar",
+  "new_note": "Yangi eslatma",
+  "untitled_note": "Nomsiz eslatma",
+  "note_title_placeholder": "Sarlavha",
+  "note_placeholder": "Bu yerga yozing…",
+  "characters": "belgi",
+  "copy": "Nusxalash",
+  "copied": "Nusxalandi",
+  "add_to_note": "Eslatmaga qo‘shish",
+  "added_to_note": "Eslatmaga qo‘shildi",
+  "notes_empty": "Hozircha eslatmalar yo‘q"
 }

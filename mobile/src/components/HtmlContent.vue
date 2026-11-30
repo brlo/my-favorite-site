@@ -9,6 +9,7 @@ import { t } from '../lib/i18n.js'
 import { RTL_LANGS } from '../lib/config.js'
 
 const props = defineProps({ html: String, lang: String, tag: { type: String, default: 'article' } })
+const emit = defineEmits(['quote'])
 const el = ref(null)
 
 // картинки не грузим сразу: сначала смотрим, нет ли их в кэше
@@ -22,9 +23,15 @@ function scrollToAnchor(id) {
 
 function onClick(e) {
   const a = e.target.closest('a[href]')
-  if (!a || !el.value.contains(a)) return
-  e.preventDefault()
-  openHref(a.getAttribute('href'), { lang: props.lang, onAnchor: scrollToAnchor })
+  if (a && el.value.contains(a)) {
+    e.preventDefault()
+    openHref(a.getAttribute('href'), { lang: props.lang, onAnchor: scrollToAnchor })
+    return
+  }
+
+  // Тап по цитате: страница решает, показать ли «В заметку / Копировать»
+  const quote = e.target.closest('blockquote')
+  if (quote && el.value.contains(quote)) emit('quote', quote)
 }
 
 async function processImages() {

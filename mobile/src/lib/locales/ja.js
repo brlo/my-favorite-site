@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "目次を折りたたむ",
   "choose_language": "言語を選択",
   "choose_language_hint": "インターフェースの言語は、あとで設定から変更できます。",
-  "continue": "続ける"
+  "continue": "続ける",
+  "notes": "ノート",
+  "new_note": "新しいノート",
+  "untitled_note": "無題のノート",
+  "note_title_placeholder": "タイトル",
+  "note_placeholder": "ここに書く…",
+  "characters": "文字",
+  "copy": "コピー",
+  "copied": "コピーしました",
+  "add_to_note": "ノートに追加",
+  "added_to_note": "ノートに追加しました",
+  "notes_empty": "ノートはまだありません"
 }

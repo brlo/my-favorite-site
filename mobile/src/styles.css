@@ -137,6 +137,7 @@ img { max-width: 100%; height: auto; }
   gap: 2px; text-decoration: none; color: var(--muted); font-size: 11px;
 }
 .bottom-nav a.active { color: var(--accent); }
+.bottom-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bottom-nav svg, .icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- аудиоплеер ---------- */
@@ -196,7 +197,7 @@ img { max-width: 100%; height: auto; }
 .verses { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
 .verse { margin: 0 0 0.45em; scroll-margin-top: 80px; }
 .verse.selected { background: var(--mark); border-radius: 4px; }
-.verse-num { font-size: 0.65em; color: var(--muted); vertical-align: super; margin-inline-end: 4px; font-family: sans-serif; }
+.verse-num { font-size: 0.65em; color: var(--muted); vertical-align: super; margin-inline-end: 4px; font-family: sans-serif; cursor: pointer; padding: 2px 4px; }
 .zero-verse { font-style: italic; color: var(--muted); }
 .bib-comment { font-size: 0.7em; margin-inline-start: 6px; font-family: sans-serif; }
 /* jp-box: сноска-звёздочка к слову и подсказка к ней (позиционируется из BibleChapter) */
@@ -457,4 +458,69 @@ rt { font-size: 0.5em; }
 .picker-continue {
   width: 100%; padding: 13px; font-size: 17px;
   border-color: transparent; background: var(--accent); color: var(--bg);
+}
+
+/* ---------- заметки ---------- */
+.notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.note-item {
+  display: block; width: 100%; text-align: start; font: inherit; color: var(--text);
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; cursor: pointer;
+}
+.note-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.note-item-title { font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-item-date { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
+.note-item-snippet {
+  display: block; margin-top: 4px; font-size: 14px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.note-view { display: flex; flex-direction: column; }
+.note-head { flex-wrap: nowrap; }
+.note-head h1 { min-width: 0; }
+.note-title {
+  width: 100%; font: inherit; font-size: 18px; font-weight: 600; color: var(--text);
+  background: none; border: 0; border-bottom: 1px solid var(--border);
+  padding: 8px 0; margin-bottom: 10px; border-radius: 0;
+}
+.note-body {
+  width: 100%; min-height: 46vh; resize: none; font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.6; color: var(--text); background: var(--bg-2);
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.note-title:focus, .note-body:focus { outline: none; border-color: var(--accent); }
+.note-meta { align-self: flex-end; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.icon-btn.danger { color: #b33; }
+.icon-btn:disabled { opacity: 0.35; }
+
+/* ---------- шторка «В заметку / Копировать» ---------- */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, .35);
+}
+.sheet {
+  width: 100%; max-width: 560px; background: var(--bg); border-radius: 14px 14px 0 0;
+  padding: 8px 12px calc(12px + var(--safe-bottom)); box-shadow: 0 -4px 20px #0003;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 8px; }
+.sheet-preview {
+  margin: 0 4px 6px; max-height: 30vh; overflow: hidden; color: var(--muted);
+  font-size: 14px; line-height: 1.45; display: -webkit-box;
+  -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+}
+.sheet-action {
+  display: block; width: 100%; text-align: start; font: inherit; font-size: 16px; padding: 13px 14px;
+  border: 0; border-radius: 10px; background: var(--bg-2); color: var(--text); cursor: pointer;
+}
+.sheet-action.primary { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.sheet-cancel { background: none; color: var(--muted); text-align: center; }
+
+/* нижняя плашка-подсказка */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 50;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  max-width: min(90vw, 420px); padding: 10px 16px; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-size: 14px; text-align: center;
+  box-shadow: 0 4px 16px #0003; pointer-events: none;
 }

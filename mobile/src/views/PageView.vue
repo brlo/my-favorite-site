@@ -22,6 +22,11 @@ import { overlayStyle, overlayTextColor, overlayTitleClass } from '../lib/cover.
 import StatusNote from '../components/StatusNote.vue'
 import MenuTree from '../components/MenuTree.vue'
 import HtmlContent from '../components/HtmlContent.vue'
+import ActionSheet from '../components/ActionSheet.vue'
+import { quoteFromElement, formatQuote, nodeText, cleanText } from '../lib/quote.js'
+import { appendToNote } from '../lib/notes.js'
+import { copyText } from '../lib/clipboard.js'
+import { showToast } from '../lib/toast.js'
 import ReactionBar from '../components/ReactionBar.vue'
 
 const route = useRoute()
@@ -59,6 +64,48 @@ let abort = null
 let readingTimer = null
 
 const isList = computed(() => page.value?.page_type === PAGE_TYPE_LIST)
+
+// Цитата статьи: тап открывает шторку «В заметку / Копировать»
+const quoteSheet = ref(null)
+const sheetPreview = computed(() => (quoteSheet.value?.text || '').slice(0, 240))
+const sheetActions = computed(() => [
+  { key: 'note', label: t('add_to_note'), primary: true },
+  { key: 'copy', label: t('copy') },
+])
+
+function onQuote(blockquote) {
+  const data = quoteFromElement(blockquote)
+  if (data.text) quoteSheet.value = data
+}
+
+// Строка из списка библейских цитат на странице — тоже цитата: в заметку
+// без источника (источник здесь — сама статья, её помнит origin заметки).
+function onVerseLine(e) {
+  if (e.target.closest?.('a')) return
+  const line = e.target.closest?.('p.verse')
+  const textEl = line?.querySelector('.verse-text')
+  if (!textEl) return
+  const text = cleanText(nodeText(textEl))
+  if (text) quoteSheet.value = { text, source: null }
+}
+
+async function onSheetAction(key) {
+  const data = quoteSheet.value
+  if (!data) return
+  const text = formatQuote(data.text, data.source)
+
+  if (key === 'note') {
+    const saved = await appendToNote(text, {
+      lang,
+      path: page.value?.path || null,
+      title: page.value?.title || null,
+    })
+    showToast(saved ? t('added_to_note') : t('error'))
+  } else if (key === 'copy') {
+    const ok = await copyText(text)
+    showToast(ok ? t('copied') : t('error'))
+  }
+}
 const isArticle = computed(() => page.value?.page_type === 1)
 const rtl = RTL_LANGS.includes(lang)
 const contentDir = computed(() => (rtl ? 'rtl' : 'ltr'))
@@ -316,7 +363,7 @@ onUnmounted(() => {
 
       <!-- страница-список: меню -->
       <template v-if="isList">
-        <HtmlContent v-if="body?.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" />
+        <HtmlContent v-if="body?.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" @quote="onQuote" />
 
         <div v-if="section && section.pages > 1" class="section-dl">
           <template v-if="sectionProgress">
@@ -354,7 +401,7 @@ onUnmounted(() => {
 
       <template v-if="body">
         <!-- лид идёт до оглавления; для старых скачанных страниц он ещё внутри body -->
-        <HtmlContent v-if="body.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" />
+        <HtmlContent v-if="body.lead" :html="body.lead" :lang="lang" class="page-lead" :dir="contentDir" @quote="onQuote" />
 
         <nav
           v-if="body.body_menu?.length"
@@ -372,13 +419,13 @@ onUnmounted(() => {
           {{ tocOpen ? t('collapse_toc') : t('expand_toc') }}
         </button>
 
-        <article v-if="body.verses" class="verses" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }">
+        <article v-if="body.verses" class="verses" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }" @click="onVerseLine">
           <template v-for="(ch, ci) in body.verses" :key="ci">
             <h3 v-if="ch.title" v-html="ch.title"></h3>
             <p v-for="(l, li) in ch.lines" :key="li" class="verse"><span class="verse-text" v-html="l"></span></p>
           </template>
         </article>
-        <HtmlContent v-else ref="content" :html="body.body" :lang="lang" class="article" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }" />
+        <HtmlContent v-else ref="content" :html="body.body" :lang="lang" class="article" :dir="contentDir" :style="{ fontSize: 'var(--text-size)' }" @quote="onQuote" />
       </template>
 
       <section v-if="isArticle" class="page-reactions-block">
@@ -409,5 +456,13 @@ onUnmounted(() => {
         <router-link v-if="sibs.idx < sibs.list.length - 1" class="btn" :to="pageRoute(lang, sibs.list[sibs.idx + 1].path)">{{ sibs.list[sibs.idx + 1].title }} {{ rtl ? '←' : '→' }}</router-link>
       </div>
     </template>
+
+    <ActionSheet
+      v-if="quoteSheet"
+      :preview="sheetPreview"
+      :actions="sheetActions"
+      @action="onSheetAction"
+      @close="quoteSheet = null"
+    />
   </div>
 </template>

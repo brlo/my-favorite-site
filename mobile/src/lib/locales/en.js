@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Collapse contents",
   "choose_language": "Choose your language",
   "choose_language_hint": "You can change the interface language later in Settings.",
-  "continue": "Continue"
+  "continue": "Continue",
+  "notes": "Notes",
+  "new_note": "New note",
+  "untitled_note": "Untitled note",
+  "note_title_placeholder": "Title",
+  "note_placeholder": "Write here…",
+  "characters": "chars",
+  "copy": "Copy",
+  "copied": "Copied",
+  "add_to_note": "Add to note",
+  "added_to_note": "Added to note",
+  "notes_empty": "No notes yet"
 }

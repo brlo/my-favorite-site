@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Правила бэкапа для Android 12+ (API 31): база заметок bibleox-notes и
+  настройки сохраняются, база контента и скачанные аудио/картинки — нет,
+  иначе копия превысит лимит Android 25 МБ.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="bibleox" />
+        <exclude domain="database" path="bibleox-journal" />
+        <exclude domain="database" path="bibleox-wal" />
+        <exclude domain="database" path="bibleox-shm" />
+        <exclude domain="file" path="audio" />
+        <exclude domain="file" path="images" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="bibleox" />
+        <exclude domain="database" path="bibleox-journal" />
+        <exclude domain="database" path="bibleox-wal" />
+        <exclude domain="database" path="bibleox-shm" />
+        <exclude domain="file" path="audio" />
+        <exclude domain="file" path="images" />
+    </device-transfer>
+</data-extraction-rules>

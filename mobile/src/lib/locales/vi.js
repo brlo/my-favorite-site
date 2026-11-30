@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Thu gọn mục lục",
   "choose_language": "Chọn ngôn ngữ của bạn",
   "choose_language_hint": "Bạn có thể đổi ngôn ngữ giao diện sau trong Cài đặt.",
-  "continue": "Tiếp tục"
+  "continue": "Tiếp tục",
+  "notes": "Ghi chú",
+  "new_note": "Ghi chú mới",
+  "untitled_note": "Ghi chú không có tiêu đề",
+  "note_title_placeholder": "Tiêu đề",
+  "note_placeholder": "Viết ở đây…",
+  "characters": "ký tự",
+  "copy": "Sao chép",
+  "copied": "Đã sao chép",
+  "add_to_note": "Thêm vào ghi chú",
+  "added_to_note": "Đã thêm vào ghi chú",
+  "notes_empty": "Chưa có ghi chú nào"
 }

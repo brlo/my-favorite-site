@@ -2,19 +2,24 @@
 // Чтение главы
 import { ref, shallowRef, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { t } from '../lib/i18n.js'
+import { t, uiLang } from '../lib/i18n.js'
 import { settings } from '../lib/settings.js'
 import { books, booksByCode, bibleInfo, hasAudio, bibleAudioUrl } from '../lib/manifest.js'
 import { getChapter, installing } from '../lib/bible.js'
 import { hasSkeleton, verseComments } from '../lib/materials.js'
-import { localeForBib, bibFontClass, RTL_BIBS } from '../lib/config.js'
+import { localeForBib, bibFontClass, RTL_BIBS, API_BASE } from '../lib/config.js'
 import { rubyfy } from '../lib/text.js'
 import { jpBoxVerse, jpBoxBookName } from '../lib/jpbox.js'
+import { formatVerse, nodeText } from '../lib/quote.js'
+import { appendToNote } from '../lib/notes.js'
+import { copyText } from '../lib/clipboard.js'
+import { showToast } from '../lib/toast.js'
 import { player, playUrl, toggle } from '../lib/player.js'
 import { chapterRoute, pageRoute } from '../router.js'
 import { isHistoryRestore } from '../lib/scroll.js'
 import { sendBibleReading } from '../lib/visit.js'
 import StatusNote from '../components/StatusNote.vue'
+import ActionSheet from '../components/ActionSheet.vue'
 import CalqueToggle from '../components/CalqueToggle.vue'
 import FuriganaToggle from '../components/FuriganaToggle.vue'
 import TranslationDialog from '../components/TranslationDialog.vue'
@@ -118,7 +123,16 @@ function hideTip() {
 
 function onTextClick(e) {
   const note = e.target.closest?.('.bib-note')
-  if (!note) return
+  if (note) return showNoteTip(note)
+  if (e.target.closest?.('a')) return
+
+  const num = e.target.closest?.('.verse-num')
+  const par = num?.closest('p.verse[id]')
+  const line = par ? Number(par.id.slice(1)) : null
+  if (line) openVerse(line)
+}
+
+function showNoteTip(note) {
   const text = note.dataset.tip
   if (!text) return
   if (tip.value?.note === note) return hideTip()
@@ -145,6 +159,47 @@ function placeTip() {
 
 function onDocClick(e) {
   if (!e.target.closest?.('.bib-note')) hideTip()
+}
+
+// Стих в заметку: номер стиха открывает шторку «В заметку / Копировать».
+// Ссылка ведёт на стих на сайте; перевод в подписи не указываем.
+const verseSheet = ref(null)
+const verseActions = computed(() => [
+  { key: 'note', label: t('add_to_note'), primary: true },
+  { key: 'copy', label: t('copy') },
+])
+
+function verseUrl(line) {
+  return `${API_BASE}/${uiLang.value}/${localeForBib(tr)}/${book}/${chapter}#L${line}`
+}
+
+function openVerse(line) {
+  const par = document.getElementById(`v${line}`)
+  const textEl = par?.querySelector('.verse-text')
+  const text = textEl ? nodeText(textEl) : ''
+  if (!text.trim()) return
+
+  const name = jpBoxBookName(info.value, isOrthodox.value, true) || book
+  verseSheet.value = {
+    text,
+    ref: `${name} ${chapter}:${line}`,
+    url: verseUrl(line),
+    preview: text.trim().slice(0, 240),
+  }
+}
+
+async function onVerseAction(key) {
+  const data = verseSheet.value
+  if (!data) return
+  const text = formatVerse(data.text, data.ref, data.url)
+
+  if (key === 'note') {
+    const saved = await appendToNote(text, { lang: localeForBib(tr), path: null, title: data.ref })
+    showToast(saved ? t('added_to_note') : t('error'))
+  } else if (key === 'copy') {
+    const ok = await copyText(text)
+    showToast(ok ? t('copied') : t('error'))
+  }
 }
 
 // при переключении кальки стихи перерисовываются — старая подсказка уже не к месту
@@ -290,6 +345,14 @@ function onTouchEnd(e) {
       :model-value="tr"
       @choose="chooseTr"
       @close="picking = false"
+    />
+
+    <ActionSheet
+      v-if="verseSheet"
+      :preview="verseSheet.preview"
+      :actions="verseActions"
+      @action="onVerseAction"
+      @close="verseSheet = null"
     />
   </div>
 </template>

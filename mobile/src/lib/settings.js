@@ -19,6 +19,7 @@ export const settings = reactive({
   furiganaOff: false, // скрыть фуригану (как кнопка в text-bar на сайте)
   lastRead: null, // {tr, book, chapter}
   lastPage: null, // {lang, path}
+  activeNoteId: null, // заметка, в которую добавляются цитаты и стихи
   ...load(),
 })
 

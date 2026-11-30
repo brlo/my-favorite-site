@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "بستن فهرست مطالب",
   "choose_language": "زبان خود را انتخاب کنید",
   "choose_language_hint": "می‌توانید زبان رابط را بعداً در تنظیمات تغییر دهید.",
-  "continue": "ادامه"
+  "continue": "ادامه",
+  "notes": "یادداشت‌ها",
+  "new_note": "یادداشت جدید",
+  "untitled_note": "یادداشت بدون عنوان",
+  "note_title_placeholder": "عنوان",
+  "note_placeholder": "اینجا بنویسید…",
+  "characters": "نویسه",
+  "copy": "کپی",
+  "copied": "کپی شد",
+  "add_to_note": "افزودن به یادداشت",
+  "added_to_note": "به یادداشت افزوده شد",
+  "notes_empty": "هنوز یادداشتی نیست"
 }

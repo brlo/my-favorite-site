@@ -9,6 +9,7 @@ const section = computed(() => {
   const n = route.name
   if (n === 'bible' || n === 'chapter') return 'bible'
   if (n === 'page' || n === 'news' || n === 'tag') return 'page'
+  if (n === 'notes' || n === 'note') return 'notes'
   return n
 })
 
@@ -31,6 +32,10 @@ const pagesLink = computed(() => {
     <router-link :to="pagesLink" :class="{ active: section === 'page' }">
       <svg viewBox="0 0 24 24"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
       <span>{{ t('materials') }}</span>
+    </router-link>
+    <router-link to="/notes" :class="{ active: section === 'notes' }">
+      <svg viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path></svg>
+      <span>{{ t('notes') }}</span>
     </router-link>
     <router-link to="/search" :class="{ active: section === 'search' }">
       <svg viewBox="0 0 24 24"><path d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z"/></svg>

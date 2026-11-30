@@ -101,5 +101,16 @@ export default {
   "collapse_toc": "Σύμπτυξις τῶν περιεχομένων",
   "choose_language": "Ἐπίλεξαι γλῶσσαν",
   "choose_language_hint": "Δύνασαι τὴν γλῶσσαν τοῦ προγράμματος ὕστερον ἐν ταῖς Ῥυθμίσεσι μεταθεῖναι.",
-  "continue": "Πρόβαινε"
+  "continue": "Πρόβαινε",
+  "notes": "Σημειώσεις",
+  "new_note": "Σημείωσις καινή",
+  "untitled_note": "Σημείωσις ἀνεπίγραφος",
+  "note_title_placeholder": "Ἐπιγραφή",
+  "note_placeholder": "Ἐνταῦθα γράφε…",
+  "characters": "χαρακτῆρες",
+  "copy": "Ἀντιγράφειν",
+  "copied": "Ἀντεγράφη",
+  "add_to_note": "Εἰς σημείωσιν θεῖναι",
+  "added_to_note": "Εἰς σημείωσιν ἐτέθη",
+  "notes_empty": "Οὔπω σημειώσεις"
 }
