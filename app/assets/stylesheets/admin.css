@@ -594,6 +594,55 @@
   font-size: .72rem;
 }
 
+/* Страны за сегодня: горизонтальные полоски, как столбики в недельных графиках.
+   Цвет тот же, что у «Уникальные IP»: метрика — число разных IP. */
+.admin-ui .dash-country-chart {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-ui .dash-country-chart__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.admin-ui .dash-country-chart__label {
+  flex: 0 0 auto;
+  min-width: 40px;
+}
+
+.admin-ui .dash-country-chart__bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(120, 120, 120, .12);
+}
+
+.admin-ui .dash-country-chart__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #4a86c5;
+  opacity: .7;
+}
+
+.admin-ui .dash-country-chart__row:hover .dash-country-chart__fill {
+  opacity: 1;
+}
+
+.admin-ui .dash-country-chart__value {
+  flex: 0 0 auto;
+  min-width: 2.2em;
+  color: var(--text-primary);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 /* Компактный недельный график посещений: столбики по дням и число над каждым */
 .admin-ui .dash-visits-chart__svg {
   display: block;

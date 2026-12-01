@@ -1,0 +1,27 @@
+<%# locals: rows: [[код страны, уникальных IP], ...] по убыванию — страны посетителей за сегодня %>
+<% shown = rows.first(25) %>
+<% rest = rows.drop(25) %>
+<% max = shown.map { |_code, count| count.to_i }.max.to_i %>
+<div class="dash-stat" data-kind="countries">
+  <h3 class="dash-stat__title" title="Уникальные IP за сегодня; страна — по локальной геобазе">
+    Страны (сегодня)
+  </h3>
+  <ul class="dash-country-chart">
+    <% shown.each do |code, count| %>
+      <% value = count.to_i %>
+      <% width = max.positive? ? value.to_f / max * 100 : 0 %>
+      <% width = [width, 2.0].max if value.positive? %>
+      <li class="dash-country-chart__row" title="<%= "#{code} — #{value}" %>">
+        <span class="dash-country-chart__label"><%= admin_country_label(code) %></span>
+        <span class="dash-country-chart__bar">
+          <span class="dash-country-chart__fill" style="width: <%= width.round(1) %>%"></span>
+        </span>
+        <span class="dash-country-chart__value"><%= value %></span>
+      </li>
+    <% end %>
+  </ul>
+  <% if rest.any? %>
+    <p class="dash-stat__more"
+       title="<%= rest.map { |code, count| "#{code} — #{count}" }.join(' · ') %>">Показаны <%= shown.size %> из <%= rows.size %></p>
+  <% end %>
+</div>

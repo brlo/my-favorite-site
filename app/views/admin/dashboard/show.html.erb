@@ -158,7 +158,7 @@
           <%= render 'admin/dashboard/stat_compare', title: 'Топ IP (без ботов)', kind: 'ips', rows: ip_rows %>
         <% end %>
         <% if country_rows.any? %>
-          <%= render 'admin/dashboard/country_table', rows: country_rows %>
+          <%= render 'admin/dashboard/country_chart', rows: country_rows %>
         <% end %>
       </div>
     <% else %>
