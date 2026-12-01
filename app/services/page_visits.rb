@@ -360,6 +360,17 @@ class PageVisits
         .map { |ip, count| [ip, count.to_i] }
     end
 
+    # Страны посетителей за дату: [[код страны, уникальных IP], ...] по убыванию.
+    # zips<дата> хранит все не-ботские IP дня по одному разу, страну берём из геобазы.
+    def day_countries(date)
+      counts = Hash.new(0)
+      ::RedisConnectionPool.zrevrange("zips#{date}", 0, -1).each do |ip|
+        country = ::IpCountry.country_for(ip)
+        counts[country] += 1 if country.present?
+      end
+      counts.sort_by { |code, count| [-count, code] }
+    end
+
     def int_to_human_s(numb)
       numb = numb.to_f
       if numb >= 1_000_000

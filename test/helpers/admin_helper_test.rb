@@ -44,6 +44,13 @@ class AdminHelperTest < ActionView::TestCase
     end
   end
 
+  test 'admin_country_label показывает флаг и код страны' do
+    html = admin_country_label('JP')
+
+    assert_includes html, '🇯🇵'
+    assert_includes html, 'JP'
+  end
+
   test 'admin_reader_flags выводит до трёх флагов стран' do
     html = admin_reader_flags(%w[RU DE US FR])
 

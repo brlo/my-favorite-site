@@ -587,6 +587,13 @@
   text-transform: uppercase;
 }
 
+/* Подпись под небольшой таблицей сводки: «Показаны 10 из 24» */
+.admin-ui .dash-stat__more {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: .72rem;
+}
+
 /* Компактный недельный график посещений: столбики по дням и число над каждым */
 .admin-ui .dash-visits-chart__svg {
   display: block;

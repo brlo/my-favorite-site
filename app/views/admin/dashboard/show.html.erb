@@ -134,6 +134,7 @@
   <% bot_rows = admin_compare_rows(@yesterday_stats.bots, @today_stats.bots) %>
   <% lang_rows = admin_compare_rows(@yesterday_stats.langs, @today_stats.langs) %>
   <% ip_rows = admin_compare_rows(@yesterday_stats.top_ips, @today_stats.top_ips) %>
+  <% country_rows = @today_countries || [] %>
   <section class="dash-card" id="day-stats">
     <h2 class="dash-card__title">
       Вчера и сегодня
@@ -145,7 +146,7 @@
       не было, стоит 0.
     </p>
 
-    <% if bot_rows.any? || lang_rows.any? || ip_rows.any? %>
+    <% if bot_rows.any? || lang_rows.any? || ip_rows.any? || country_rows.any? %>
       <div class="dash-stat-grid">
         <% if bot_rows.any? %>
           <%= render 'admin/dashboard/stat_compare', title: 'Топ ботов (запросов)', kind: 'bots', rows: bot_rows %>
@@ -155,6 +156,9 @@
         <% end %>
         <% if ip_rows.any? %>
           <%= render 'admin/dashboard/stat_compare', title: 'Топ IP (без ботов)', kind: 'ips', rows: ip_rows %>
+        <% end %>
+        <% if country_rows.any? %>
+          <%= render 'admin/dashboard/country_table', rows: country_rows %>
         <% end %>
       </div>
     <% else %>

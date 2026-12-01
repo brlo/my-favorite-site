@@ -16,6 +16,8 @@ module Admin
       yesterday = Date.yesterday
       @today_stats = day_stats(today)
       @yesterday_stats = day_stats(yesterday)
+      # Страны посетителей за сегодня: по уникальным IP из дневного топа
+      @today_countries = ::PageVisits.day_countries(today)
 
       if can?('pages_read')
         @pages = ::Page.order(updated_at: :desc).limit(7).to_a

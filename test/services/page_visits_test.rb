@@ -130,6 +130,18 @@ class PageVisitsTest < ActiveSupport::TestCase
     assert_equal 1, PageVisits.readers_count(43)
   end
 
+  test 'страны посетителей за день считаются по уникальным IP' do
+    pool = ::RedisConnectionPool
+    %w[10.0.9.1 10.0.9.2 10.0.9.3 10.0.9.4].each { |ip| pool.zincrby("zips#{@day}", 1, ip) }
+    pool.expire("zips#{@day}", 3600)
+    countries = { '10.0.9.1' => 'RU', '10.0.9.2' => 'RU', '10.0.9.3' => 'CN', '10.0.9.4' => nil }
+
+    stubbing(::IpCountry, :country_for, ->(ip) { countries[ip] }) do
+      # приватный адрес без страны в таблицу не попадает
+      assert_equal [['RU', 2], ['CN', 1]], PageVisits.day_countries(@day)
+    end
+  end
+
   test 'старые отметки чтения не попадают в «Читают сейчас»' do
     old = Time.now.to_f - PageVisits::READING_WINDOW - 5
     ::RedisConnectionPool.zadd(PageVisits::READING_KEY, old, '42:old')

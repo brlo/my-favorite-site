@@ -191,6 +191,16 @@ module AdminHelper
     code.codepoints.map { |char| char + 127_397 }.pack('U*')
   end
 
+  # Страна в сводке: флаг и ISO-код
+  def admin_country_label(code)
+    tag.span(class: 'dash-ip') do
+      safe_join([
+        tag.span(admin_country_flag(code), class: 'dash-ip__flag', 'aria-hidden': 'true'),
+        tag.span(code, class: 'dash-ip__code'),
+      ], ' ')
+    end
+  end
+
   # Флаги стран читающих (не больше трёх) — перед цифрой «читают сейчас»
   def admin_reader_flags(codes)
     codes = Array(codes).first(::PageVisits::READING_FLAGS_LIMIT)

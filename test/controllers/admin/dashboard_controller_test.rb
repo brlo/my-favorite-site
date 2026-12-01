@@ -126,6 +126,25 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_compare_row 'pages', 'Сегодняшняя популярная', yesterday: 0, today: 2, scope: '#popular-pages'
   end
 
+  test 'сводка показывает страны посетителей за сегодня' do
+    page = create_page
+    seed_stats(page.id, day: @today, ip: '77.88.55.66', top_hits: 1)
+    seed_stats(page.id, day: @today, ip: '8.8.8.8', top_hits: 1)
+    countries = { '77.88.55.66' => 'RU', '8.8.8.8' => 'US' }
+
+    stubbing(::IpCountry, :country_for, ->(ip) { countries[ip] }) do
+      get '/admin'
+      assert_response :success
+    end
+
+    card = css_select('#day-stats .dash-stat[data-kind="countries"]').first
+    assert card, 'нет таблицы стран в сводке'
+    rows = card.css('tbody tr').map do |tr|
+      [tr.css('.dash-compare__label').text.strip, tr.css('.dash-compare__value').text.strip]
+    end
+    assert_equal [['🇷🇺 RU', '1'], ['🇺🇸 US', '1']], rows
+  end
+
   test 'если данных нет за оба дня, показывается заглушка' do
     get '/admin'
     assert_response :success
