@@ -19,6 +19,23 @@ class BotDetectorTest < ActiveSupport::TestCase
     end
   end
 
+  test 'краулеры, исполняющие JS, определяются и подписаны своим именем' do
+    {
+      'OAI-SearchBot' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot',
+      'Reflectionbot' => 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Reflectionbot/1.0; +https://reflection.ai/bot) Chrome/151.0.0.0 Safari/537.36',
+      'PerplexityBot' => 'Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+      'Baiduspider' => 'Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)',
+      'meta-externalagent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))',
+      'YisouSpider' => 'YisouSpider',
+      'HeadlessChrome' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/146.0.7680.165 Safari/537.36',
+      'ElevenlabsCrawler' => 'Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)',
+    }.each do |name, ua|
+      browser = Browser.new(ua)
+      assert BotDetector.bot?(browser), "должен быть ботом: #{name}"
+      assert_equal name, BotDetector.bot_name(browser)
+    end
+  end
+
   test 'боты, которых гем не знает, определяются кастомным списком' do
     [
       ['Turnitin (https://bit.ly/2UvnfoQ)', 'Turnitin'],
