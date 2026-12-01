@@ -20,6 +20,13 @@ Rails.application.routes.draw do
     post 'reading', to: 'readings#create'
   end
 
+  # Вход в мобильное приложение по аккаунту сайта
+  scope '/api/auth', module: 'api/auth', defaults: { format: :json } do
+    post 'login', to: 'sessions#create', as: :api_login
+    get 'me', to: 'sessions#show', as: :api_me
+    delete 'session', to: 'sessions#destroy', as: :api_logout
+  end
+
   # Чат из мобильного приложения (JSON, без локали в адресе).
   # Авторизация — токен устройства X-Chat-Token, не куки сайта.
   scope '/api/chat', module: 'api/chat', defaults: { format: :json } do

@@ -3,6 +3,7 @@
 import { reactive } from 'vue'
 import { apiRequest } from './net.js'
 import { uiLang } from './i18n.js'
+import { authHeaders as bearerHeaders } from './auth-token.js'
 import { buildDoc } from './chat-format.js'
 
 const TOKEN_KEY = 'chat_token'
@@ -28,7 +29,13 @@ const FALLBACK = {
       cant_translate: 'Translation is not available', translate_failed: 'Could not translate the message',
       unauthorized: 'Chat session expired', not_found: 'Not found'
     },
-    roles: { admin: 'admin', moderator: 'moderator', bot: 'bot' }
+    roles: { admin: 'admin', moderator: 'moderator', bot: 'bot' },
+    login: 'Log in', login_title: 'Log in to the site', logout: 'Log out',
+    account: 'Profile', email: 'Email address', password: 'Password',
+    signup: 'Sign up',
+    invalid_credentials: 'Invalid email or password',
+    activation_required: 'Please confirm your email first.',
+    account_blocked: 'Your account is blocked'
   },
   ru: {
     title: 'Чат', rooms: 'Чат', send: 'Отправить', reply: 'Ответить', cancel: 'Отмена',
@@ -49,7 +56,13 @@ const FALLBACK = {
       cant_translate: 'Перевод недоступен', translate_failed: 'Не удалось перевести сообщение',
       unauthorized: 'Сессия чата истекла', not_found: 'Не найдено'
     },
-    roles: { admin: 'админ', moderator: 'модератор', bot: 'бот' }
+    roles: { admin: 'админ', moderator: 'модератор', bot: 'бот' },
+    login: 'Войти', login_title: 'Вход на сайт', logout: 'Выйти из профиля',
+    account: 'Профиль пользователя', email: 'Email-адрес', password: 'Пароль',
+    signup: 'Зарегистрироваться',
+    invalid_credentials: 'Неверный email или пароль',
+    activation_required: 'Необходимо сначала активировать аккаунт, перейдя по ссылке из письма на почте.',
+    account_blocked: 'Ваш аккаунт заблокирован'
   }
 }
 
@@ -75,7 +88,17 @@ export function hasChatToken() {
 }
 
 function authHeaders() {
+  const bearer = bearerHeaders()
+  if (bearer.Authorization) return bearer
   return chatState.token ? { 'X-Chat-Token': chatState.token } : {}
+}
+
+// После входа/выхода профиль в чате нужно получить заново: гость и
+// пользователь — разные участники.
+export function resetChatIdentity() {
+  chatState.member = null
+  chatState.rooms = []
+  chatState.unread = { count: 0, replies: 0, rooms: [] }
 }
 
 // Язык интерфейса отправляем с каждым запросом: сервер по нему обновляет
@@ -93,8 +116,10 @@ export async function ensureSession() {
     params: withLocale(),
     headers: authHeaders()
   })
-  chatState.token = data.token || ''
-  saveToken(chatState.token)
+  if (data.token) {
+    chatState.token = data.token
+    saveToken(chatState.token)
+  }
   chatState.member = data.member || null
   chatState.rooms = data.rooms || []
   return chatState

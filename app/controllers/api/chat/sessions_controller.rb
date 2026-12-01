@@ -7,6 +7,21 @@ module Api
       skip_before_action :authenticate_chat_member!, only: :create
 
       def create
+        # Вошедший пользователь: отдельный гостевой токен не выдаём,
+        # приложение продолжает носить Authorization: Bearer.
+        if bearer_token.present?
+          return render_error(:unauthorized, status: :unauthorized) if current_api_user.nil?
+
+          member = ::Chat::Identity.new(
+            request: request, cookies: nil, user: current_api_user, locale: ::I18n.locale
+          ).member(create: true)
+          return render json: {
+            member: member_json(member),
+            rooms: rooms_json(member),
+            user: user_json(current_api_user)
+          }
+        end
+
         token = request.headers[TOKEN_HEADER].to_s
         member = token.present? ? ::Chat::Device.find(token) : nil
 

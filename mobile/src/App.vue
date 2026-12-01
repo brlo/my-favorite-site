@@ -12,6 +12,7 @@ import { bibForLocale } from './lib/config.js'
 import { rememberCurrentScroll } from './router.js'
 import { isOverlayOpen, isSelectionMode } from './lib/overlay.js'
 import { t, isFirstRun, setUiLang } from './lib/i18n.js'
+import { loadMe } from './lib/auth.js'
 import AudioBar from './components/AudioBar.vue'
 import TtsBar from './components/TtsBar.vue'
 import BottomNav from './components/BottomNav.vue'
@@ -52,13 +53,16 @@ onMounted(async () => {
 
   syncAll()
   checkUpdate()
+  loadMe()
   onReconnect(() => {
     syncAll({ force: true })
     checkUpdate()
+    loadMe()
   })
   CapApp.addListener('resume', () => {
     syncAll()
     checkUpdate()
+    loadMe()
   })
   CapApp.addListener('pause', rememberCurrentScroll)
   CapApp.addListener('backButton', ({ canGoBack }) => {

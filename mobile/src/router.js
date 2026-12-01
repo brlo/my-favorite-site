@@ -16,6 +16,7 @@ import SettingsView from './views/SettingsView.vue'
 import NotesView from './views/NotesView.vue'
 import NoteView from './views/NoteView.vue'
 import ChatView from './views/ChatView.vue'
+import LoginView from './views/LoginView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -31,6 +32,7 @@ const router = createRouter({
     { path: '/notes', name: 'notes', component: NotesView },
     { path: '/notes/:id', name: 'note', component: NoteView },
     { path: '/chat/:room?', name: 'chat', component: ChatView },
+    { path: '/login', name: 'login', component: LoginView },
     { path: '/settings', name: 'settings', component: SettingsView },
   ],
   // «назад» — туда, где были; на ранее открытый материал — туда, где остановились

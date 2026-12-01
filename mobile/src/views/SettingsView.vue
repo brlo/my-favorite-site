@@ -10,10 +10,15 @@ import { filesStats, clearFiles } from '../lib/files.js'
 import { syncAll, syncing, lastSync, syncError } from '../lib/sync.js'
 import { formatBytes } from '../lib/text.js'
 import { openExternal } from '../router.js'
+import { useRouter } from 'vue-router'
 import { route, viaGateway } from '../lib/route.js'
 import { update, checkUpdate, openUpdate } from '../lib/update.js'
+import { authState, loadMe, logout } from '../lib/auth.js'
+import { chatState, loadChatStrings } from '../lib/chat.js'
 import LanguageDialog from '../components/LanguageDialog.vue'
 
+const router = useRouter()
+const strings = computed(() => chatState.strings)
 const checking = ref(false)
 const checkingUpdate = ref(false)
 const pickingLang = ref(false)
@@ -50,6 +55,23 @@ async function refresh() {
   langs.value = await usedLangs()
 }
 onMounted(refresh)
+onMounted(() => {
+  loadChatStrings(uiLang.value)
+  loadMe()
+})
+
+async function openLogin() {
+  router.push({ path: '/login', query: { redirect: '/settings' } })
+}
+
+function openSignup() {
+  const base = route.base || 'http://localhost'
+  openExternal(`${base}/${uiLang.value}/signup`)
+}
+
+async function doLogout() {
+  await logout()
+}
 
 const lastSyncText = computed(() => (lastSync.value ? new Date(lastSync.value).toLocaleString() : t('never')))
 
@@ -92,6 +114,23 @@ async function syncNow() {
 <template>
   <div class="page-pad settings">
     <header class="top-bar"><h1>{{ t('settings') }}</h1></header>
+
+    <section class="account-section">
+      <h2>{{ strings.account }}</h2>
+      <template v-if="authState.user">
+        <p class="account-user">
+          {{ authState.user.name }}
+          <span v-if="authState.user.chat_admin" class="chat-role">{{ strings.roles?.admin }}</span>
+        </p>
+        <button type="button" class="btn" :disabled="authState.loading" @click="doLogout">{{ strings.logout }}</button>
+      </template>
+      <template v-else>
+        <div class="btn-group">
+          <button type="button" class="btn" :disabled="authState.loading" @click="openLogin">{{ strings.login }}</button>
+          <button type="button" class="btn small" @click="openSignup">{{ strings.signup }}</button>
+        </div>
+      </template>
+    </section>
 
     <section>
       <div class="setting-field">

@@ -10,11 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
   enable_extension "pgroonga"
+
+  create_table "api_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "device"
+    t.datetime "last_used_at"
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
 
   create_table "bib_words", force: :cascade do |t|
     t.integer "bw_id", null: false
@@ -440,6 +453,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.index ["tr_code", "zavet"], name: "index_verses_on_tr_code_and_zavet"
   end
 
+  add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "bible_references", "pages"
   add_foreign_key "chat_members", "users", on_delete: :nullify
   add_foreign_key "chat_messages", "chat_members", column: "approved_by_id", on_delete: :nullify

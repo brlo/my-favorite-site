@@ -18,15 +18,25 @@ JSON API для приложения, комнаты, идентичность �
 
 - **Сайт.** Зарегистрированный пользователь — по сессии, гость — по подписанной
   cookie `chat_gid`. Гость создаётся лениво при первом сообщении.
-- **Приложение.** Куки сайта в нативном HTTP не работают. Приложение хранит
-  `chat_token` в `localStorage`, сервер — только `digest` в
+- **Приложение, гость.** Куки сайта в нативном HTTP не работают. Приложение
+  хранит `chat_token` в `localStorage`, сервер — только `digest` в
   `chat_members.guest_token_digest`. Токен приходит один раз из
   `POST /api/chat/session` и передаётся в заголовке `X-Chat-Token`.
+- **Приложение, вход.** `POST /api/auth/login` принимает email и пароль
+  аккаунта сайта и выдаёт долгоживущий токен (180 дней). В базе — только
+  digest (`api_tokens`), приложение шлёт `Authorization: Bearer`. Выход
+  отзывает текущий токен. Неактивированный и заблокированный аккаунт не
+  пускаются.
+- Если у пользователя ещё нет профиля в чате, а гость уже писал, гостевой
+  профиль при входе становится профилем пользователя: история и сообщения
+  сохраняются. Если профиль уже есть, используется он.
+- **Права.** Админ чата (`users.is_admin` или привилегия `chat_admin`) и
+  модератор пишут сразу для всех, видят скрытые сообщения и могут их
+  одобрять/удалять. Обычный подтверждённый пользователь тоже пишет сразу для
+  всех и может ставить реакции.
 - **Модерация.** Гость и пользователь без подтверждённой почты пишут со
   статусом `pending`: сообщение видят автор и модераторы. Ответ модератора
   на скрытое сообщение по умолчанию тоже личный (`visibility = direct`).
-- Привязки аккаунта сайта к токену устройства пока нет — это следующий шаг,
-  если понадобится переносить гостевую историю в аккаунт.
 
 ## Комнаты
 
@@ -50,14 +60,19 @@ docker exec bibleox bash -lc 'cd /app && bin/rails "chat:rooms:list"'
 
 ## JSON API
 
-Без локали в адресе, ответы JSON. Все, кроме `session` и `i18n`, требуют
-`X-Chat-Token`. Язык интерфейса передаётся параметром `locale` (приложение
-делает это в каждом запросе).
+Без локали в адресе, ответы JSON. Чат-эндпоинты принимают
+`Authorization: Bearer` (вошедший пользователь) или `X-Chat-Token` (гость);
+`session`, `i18n` и `/api/auth/*` работают без гостевого токена. Язык
+интерфейса передаётся параметром `locale` (приложение делает это в каждом
+запросе).
 
 | Метод | Адрес | Назначение |
 |---|---|---|
+| POST | `/api/auth/login` | вход по email/паролю, выдать токен приложения |
+| GET | `/api/auth/me` | текущий пользователь по `Authorization: Bearer` |
+| DELETE | `/api/auth/session` | выход, отозвать текущий токен |
 | POST | `/api/chat/session` | выдать/подтвердить гостевой токен, вернуть комнаты |
-| GET | `/api/chat/i18n?locale=ru` | подписи экрана на 24 языках сайта |
+| GET | `/api/chat/i18n?locale=ru` | подписи экрана и входа на 24 языках сайта |
 | GET | `/api/chat/rooms` | список комнат с непрочитанным |
 | GET | `/api/chat/rooms/:slug/messages` | лента; `before`, `after`, `limit` |
 | POST | `/api/chat/rooms/:slug/messages` | отправить (`body` — документ TipTap) |
@@ -73,7 +88,12 @@ docker exec bibleox bash -lc 'cd /app && bin/rails "chat:rooms:list"'
 Ошибки: `{ "error": "<код>", "code": "<код>" }`; у лимита есть
 `retry_after`. Коды: `unauthorized`, `forbidden`, `banned`, `muted`, `closed`,
 `invalid_body`, `too_long`, `rate_limited`, `too_many_requests`,
-`cant_translate`, `translate_failed`, `not_found`.
+`cant_translate`, `translate_failed`, `not_found`, `invalid_credentials`,
+`activation_required`, `account_blocked`, `invalid_request`.
+
+Вход ограничен по IP и по email (Redis, 20/15 мин и 10/15 мин). Токены
+приложения лежат в `api_tokens` (digest, устройство, срок, отзыв), поэтому
+выход на одном устройстве не ломает остальные.
 
 Запись (создание, реакции, удаление) приложение отправляет без failover,
 чтобы потерянный ответ не продублировал сообщение. Чтение — с failover.
@@ -125,8 +145,9 @@ ActionCable живёт на `/cable`. Приложение не может оп�
 1. Запушить `main`.
 2. На сервере положить только файлы миграций (не трогая остальной код):
    `git fetch origin main` и `git show origin/main:db/migrate/<файл> > db/migrate/<файл>`
-   для `20261201120000_create_chat_reads.rb` и
-   `20261201130000_add_titles_to_chat_rooms.rb` (или `scp`).
+   для `20261201120000_create_chat_reads.rb`,
+   `20261201130000_add_titles_to_chat_rooms.rb` и
+   `20261201140000_create_api_tokens.rb` (или `scp`).
 3. `sudo docker exec bibleox bash -lc 'cd /app && bin/rails db:migrate'`;
    проверить `chat_reads` и `chat_rooms.titles`. Старый веб-чат продолжает работать.
 4. `bash bin/bib_deploy.sh` — замок, `git reset --hard origin/main`, рестарт.
@@ -146,6 +167,6 @@ ActionCable живёт на `/cable`. Приложение не может оп�
 ## Проверки
 
 ```sh
-docker exec bibleox bash -lc 'cd /app && bin/rails test test/controllers/api/chat test/models/chat test/controllers/chat'
+docker exec bibleox bash -lc 'cd /app && bin/rails test test/controllers/api/chat test/controllers/api/auth test/models/api_token_test.rb test/models/chat test/controllers/chat'
 cd mobile && npm test && npm run build
 ```

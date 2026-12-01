@@ -9,7 +9,7 @@ module Api
       before_action :set_locale
       before_action :authenticate_chat_member!
 
-      attr_reader :current_chat_member
+      attr_reader :current_chat_member, :current_api_user
 
       private
 
@@ -19,14 +19,34 @@ module Api
       end
 
       def authenticate_chat_member!
-        token = request.headers[TOKEN_HEADER].to_s
-        @current_chat_member = if token.present?
-                                 ::Chat::Identity.new(
-                                   request: request, cookies: nil, user: nil,
-                                   locale: ::I18n.locale, token: token
-                                 ).member
-                               end
+        if bearer_token.present?
+          return render_error(:unauthorized, status: :unauthorized) if current_api_user.nil?
+
+          @current_chat_member = ::Chat::Identity.new(
+            request: request, cookies: nil, user: current_api_user, locale: ::I18n.locale
+          ).member(create: true)
+        else
+          token = request.headers[TOKEN_HEADER].to_s
+          @current_chat_member = if token.present?
+                                   ::Chat::Identity.new(
+                                     request: request, cookies: nil, user: nil,
+                                     locale: ::I18n.locale, token: token
+                                   ).member
+                                 end
+        end
         render_error(:unauthorized, status: :unauthorized) if @current_chat_member.nil?
+      end
+
+      def bearer_token
+        request.headers['Authorization'].to_s[/\ABearer (.+)\z/, 1]
+      end
+
+      # Пользователь по токену приложения; для гостя — nil.
+      def current_api_user
+        return @current_api_user if defined?(@current_api_user)
+
+        record = ::ApiToken.authenticate(bearer_token)
+        @current_api_user = record&.user
       end
 
       def render_error(code, status:, **extra)
@@ -44,6 +64,16 @@ module Api
         message = room.messages.alive.find_by(id: params[:id])
         render_error(:not_found, status: :not_found) if message.nil?
         message
+      end
+
+      def user_json(user)
+        {
+          id: user.id,
+          username: user.username,
+          name: user.name.presence || user.username,
+          admin: user.chat_admin? == true,
+          activated: user.activated?
+        }
       end
 
       def member_json(member)

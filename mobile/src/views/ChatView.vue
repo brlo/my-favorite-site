@@ -16,6 +16,7 @@ import { ChatSocket } from '../lib/chat-socket.js'
 import { CHAT_EMOJIS } from '../lib/chat-format.js'
 import { openHref, openExternal } from '../router.js'
 import { showToast } from '../lib/toast.js'
+import { authState } from '../lib/auth.js'
 import ActionSheet from '../components/ActionSheet.vue'
 
 const route = useRoute()
@@ -490,6 +491,11 @@ function autoGrow(event) {
   el.style.height = `${Math.min(el.scrollHeight, 120)}px`
 }
 
+function goLogin() {
+  const target = slug.value ? `/chat/${slug.value}` : '/chat'
+  router.push({ path: '/login', query: { redirect: target } })
+}
+
 function preview(m) {
   return (m?.body_text || '').slice(0, 200)
 }
@@ -541,6 +547,11 @@ function initial(m) {
     <header class="chat-head">
       <button v-if="showRoomList && slug" type="button" class="icon-btn chat-back" @click="router.replace('/chat')">‹</button>
       <h1>{{ slug ? (room?.title || strings.title) : strings.rooms }}</h1>
+      <button v-if="!authState.user" type="button" class="chat-login" @click="goLogin">{{ strings.login }}</button>
+      <span v-else class="chat-user" :title="authState.user.name">
+        {{ authState.user.name }}
+        <span v-if="authState.user.chat_admin" class="chat-role">{{ strings.roles?.admin }}</span>
+      </span>
       <span v-if="slug" class="chat-net" :class="status" :title="status"></span>
     </header>
 
@@ -630,7 +641,10 @@ function initial(m) {
         <div v-if="room && room.can_post === false" class="chat-notice">
           {{ room.posting_closed ? (member?.staff ? strings.closed_staff : strings.closed) : (strings.errors?.forbidden || strings.errors?.['banned']) }}
         </div>
-        <div v-else-if="member && !member.verified" class="chat-guest-hint">{{ strings.guest_hint }}</div>
+        <div v-else-if="member && !member.verified" class="chat-guest-hint">
+          {{ strings.guest_hint }}
+          <button type="button" class="link-btn" @click="goLogin">{{ strings.login }}</button>
+        </div>
 
         <div v-if="room?.can_post !== false" class="chat-input-row">
           <textarea
