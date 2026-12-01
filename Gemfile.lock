@@ -186,6 +186,7 @@ GEM
       net-pop
       net-smtp
     marcel (1.2.1)
+    maxmind-db (1.5.0)
     mini_magick (5.4.0)
       logger
     mini_mime (1.1.5)
@@ -433,6 +434,7 @@ DEPENDENCIES
   json (~> 2.19)
   kaminari
   mail
+  maxmind-db
   nokogiri
   pg
   puma

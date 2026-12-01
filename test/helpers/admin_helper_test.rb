@@ -21,6 +21,42 @@ class AdminHelperTest < ActionView::TestCase
     assert_equal [['Вчерашняя', 3, 0], ['Сегодняшняя', 0, 2]], rows
   end
 
+  test 'admin_country_flag делает флаг-эмодзи из ISO-кода' do
+    assert_equal '🇷🇺', admin_country_flag('RU')
+    assert_equal '🇯🇵', admin_country_flag('jp')
+    assert_equal '', admin_country_flag('')
+    assert_equal '', admin_country_flag('RUS')
+  end
+
+  test 'admin_ip_label показывает флаг и код страны, когда база знает IP' do
+    stubbing(::IpCountry, :country_for, 'RU') do
+      html = admin_ip_label('77.88.55.66')
+
+      assert_includes html, '🇷🇺'
+      assert_includes html, 'RU'
+      assert_includes html, '77.88.55.66'
+    end
+  end
+
+  test 'admin_ip_label оставляет голый IP, если страны нет' do
+    stubbing(::IpCountry, :country_for, nil) do
+      assert_equal '77.88.55.66', admin_ip_label('77.88.55.66')
+    end
+  end
+
+  test 'admin_reader_flags выводит до трёх флагов стран' do
+    html = admin_reader_flags(%w[RU DE US FR])
+
+    assert_equal 3, html.scan('dash-flags__item').size
+    assert_includes html, '🇷🇺'
+    assert_not_includes html, '🇫🇷'
+  end
+
+  test 'admin_reader_flags без стран ничего не выводит' do
+    assert_equal '', admin_reader_flags([])
+    assert_equal '', admin_reader_flags(nil)
+  end
+
   test 'admin_dash_chart_step подбирает круглый шаг сетки' do
     assert_equal 1, admin_dash_chart_step(3)
     assert_equal 5, admin_dash_chart_step(9)

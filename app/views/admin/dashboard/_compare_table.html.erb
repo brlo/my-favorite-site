@@ -10,7 +10,13 @@
   <tbody>
     <% rows.each do |label, yesterday, today| %>
       <tr>
-        <td class="dash-compare__label"><%= label %></td>
+        <td class="dash-compare__label">
+          <% if kind.to_s == 'ips' %>
+            <%= admin_ip_label(label) %>
+          <% else %>
+            <%= label %>
+          <% end %>
+        </td>
         <td class="dash-compare__value"><%= yesterday %></td>
         <td class="dash-compare__value"><%= today %></td>
       </tr>

@@ -96,6 +96,22 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_compare_row 'ips', '10.9.9.9', yesterday: 1, today: 0
   end
 
+  test 'топ IP подписан флагом и кодом страны' do
+    seed_stats(create_page.id, ip: '77.88.55.66')
+
+    stubbing(::IpCountry, :country_for, 'RU') do
+      get '/admin'
+      assert_response :success
+
+      assert_select '#day-stats .dash-compare[data-kind="ips"] .dash-ip' do
+        assert_select '.dash-ip__flag', text: '🇷🇺'
+        assert_select '.dash-ip__code', text: 'RU'
+        assert_select '.dash-ip__address', text: '77.88.55.66'
+      end
+      assert_compare_row 'ips', '🇷🇺 RU 77.88.55.66', yesterday: 1, today: 0
+    end
+  end
+
   test 'популярные статьи вынесены в отдельный блок с колонками вчера и сегодня' do
     yday_page = create_page(title: 'Вчерашняя популярная')
     today_page = create_page(title: 'Сегодняшняя популярная')
@@ -215,6 +231,29 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal ['0', '2'], count_pair('English read now')
     # у книги Библии серое число — всего читателей перевода
     assert_equal ['1', '1'], count_pair('Библия · Бытие')
+  end
+
+  test 'у читающих сейчас перед цифрой видны флаги стран, не больше трёх' do
+    page = create_page(title: 'Читаемая статья', is_published: true)
+    countries = { '10.0.10.1' => 'RU', '10.0.10.2' => 'RU', '10.0.10.3' => 'DE', '10.0.10.4' => 'US' }
+    stubbing(::IpCountry, :country_for, ->(ip) { countries[ip] }) do
+      countries.each_key { |ip| PageVisits.touch_reading(page.id, ip: ip) }
+    end
+
+    get '/admin'
+    assert_response :success
+
+    row = css_select('#reading-now .dash-list__row').find { |item| item.text.include?('Читаемая статья') }
+    assert row, 'нет строки «Читаемая статья» в «Читают сейчас»'
+
+    flags = row.css('.dash-flags__item').map { |item| item.text.strip }
+    assert_equal ['🇷🇺', '🇩🇪', '🇺🇸'], flags
+    assert_equal 'Страны читающих: RU, DE, US', row.css('.dash-flags').first['title']
+    # флаги стоят между серой цифрой «всего» и зелёной «сейчас»
+    kinds = row.css('.dash-counts > *').map { |item| item['class'] }
+    assert_includes kinds[0], 'dash-count--total'
+    assert_equal 'dash-flags', kinds[1]
+    assert_equal 'dash-count', kinds[2]
   end
 
   test 'переводы Библии показаны на общем недельном графике с легендой' do

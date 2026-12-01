@@ -157,6 +157,24 @@ class PageVisitsTest < ActiveSupport::TestCase
     assert_empty reading.pages
   end
 
+  test 'страны читающих собираются по странице и книге, не больше трёх' do
+    countries = {
+      '10.0.7.1' => 'RU', '10.0.7.2' => 'RU', '10.0.7.3' => 'DE',
+      '10.0.7.4' => 'US', '10.0.7.5' => 'FR',
+    }
+    stubbing(::IpCountry, :country_for, ->(ip) { countries[ip] }) do
+      countries.each_key { |ip| PageVisits.touch_reading(42, ip: ip) }
+      PageVisits.touch_bible_reading('gen', ip: '10.0.7.2', content_lang: 'ru')
+    end
+
+    reading = PageVisits.reading_now
+
+    assert_equal 5, reading.total_readers
+    # RU — двое читателей, остальные по одному; показываем только три страны
+    assert_equal ['RU', 'DE', 'FR'], reading.countries[[:page, 42]]
+    assert_equal ['RU'], reading.countries[[:bible, 'ru', 'gen']]
+  end
+
   test 'heartbeat главы считает читателей перевода с защитой от повторов' do
     PageVisits.touch_bible_reading('gen', ip: '10.0.5.1', content_lang: 'eng-nkjv')
     # тот же читатель в другой книге того же перевода — не второй

@@ -168,6 +168,39 @@ module AdminHelper
       .map { |key| [key, y[key].to_i, t[key].to_i] }
   end
 
+  # Подпись IP в сводке: флаг и ISO-код страны, если локальная геобаза её знает
+  def admin_ip_label(ip)
+    country = ::IpCountry.country_for(ip)
+    return ip if country.blank?
+
+    tag.span(class: 'dash-ip') do
+      safe_join([
+        tag.span(admin_country_flag(country), class: 'dash-ip__flag', 'aria-hidden': 'true'),
+        tag.span(country, class: 'dash-ip__code', title: 'Страна по IP'),
+        tag.span(ip.to_s, class: 'dash-ip__address'),
+      ], ' ')
+    end
+  end
+
+  # Флаг-эмодзи из ISO-кода страны: 'RU' => '🇷🇺'. На Windows флаги не рисуются
+  # (видны две буквы кода), поэтому рядом в сводке всегда стоит и сам код.
+  def admin_country_flag(code)
+    code = code.to_s.upcase
+    return '' unless code.match?(/\A[A-Z]{2}\z/)
+
+    code.codepoints.map { |char| char + 127_397 }.pack('U*')
+  end
+
+  # Флаги стран читающих (не больше трёх) — перед цифрой «читают сейчас»
+  def admin_reader_flags(codes)
+    codes = Array(codes).first(::PageVisits::READING_FLAGS_LIMIT)
+    return '' if codes.empty?
+
+    tag.span(class: 'dash-flags', title: "Страны читающих: #{codes.join(', ')}") do
+      safe_join(codes.map { |code| tag.span(admin_country_flag(code), class: 'dash-flags__item') })
+    end
+  end
+
   # То же для топа статей: элементы [id, название, просмотры]
   def admin_compare_articles(yesterday, today, limit: 10)
     y = (yesterday || []).first(limit).to_h { |id, title, count| [id, [title, count.to_i]] }

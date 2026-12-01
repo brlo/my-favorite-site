@@ -74,8 +74,14 @@ module Admin
                 {}
               end
 
-      @reading_now = data.pages.filter_map { |id, count| [pages[id], count] if pages[id] }.first(10)
-      @reading_now_bibles = data.bibles
+      @reading_now = data.pages.filter_map do |id, count|
+        page = pages[id]
+        [page, count, data.countries[[:page, id]]] if page
+      end.first(10)
+      # страны читателей — для флагов перед цифрой «читают сейчас»
+      @reading_now_bibles = data.bibles.map do |content_lang, book_code, count|
+        [content_lang, book_code, count, data.countries[[:bible, content_lang, book_code]]]
+      end
       # Всего прочитали: накопленные счётчики страниц за всё время
       @reading_now_visits = ::PageVisits.visits(@reading_now.map { |page, _count| page.id }) if @reading_now.any?
     end

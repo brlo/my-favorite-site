@@ -34,6 +34,9 @@ gem 'greeklish_iso843'
 # для определения браузера, отсеивания ботов
 gem 'browser'
 
+# чистое ruby-чтение базы стран по IP (mmdb в storage/geo, скрипт script/geo/update_country_db.rb)
+gem 'maxmind-db', require: false
+
 # https://github.com/rails/actionpack-page_caching
 gem 'actionpack-page_caching'
 

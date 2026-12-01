@@ -530,6 +530,14 @@
   color: var(--text-secondary);
 }
 
+/* Флаги стран читающих: перед зелёной цифрой «читают сейчас» */
+.admin-ui .dash-flags {
+  display: inline-flex;
+  gap: 3px;
+  font-size: .95em;
+  line-height: 1;
+}
+
 /* Последние реакции: вид реакции подписан словом, итоги по видам — в подвале карточки */
 .admin-ui .dash-reaction {
   display: inline-flex;
@@ -664,6 +672,18 @@
 .admin-ui .dash-compare__label {
   color: var(--text-secondary);
   overflow-wrap: anywhere;
+}
+
+/* IP в сводке: флаг и код страны стоят вплотную к адресу, код приглушён */
+.admin-ui .dash-ip__flag {
+  font-size: .95em;
+  line-height: 1;
+}
+
+.admin-ui .dash-ip__code {
+  color: var(--text-secondary);
+  font-size: .72rem;
+  letter-spacing: .03em;
 }
 
 .admin-ui .dash-compare__value {

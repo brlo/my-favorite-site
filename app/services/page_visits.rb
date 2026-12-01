@@ -16,6 +16,9 @@ class PageVisits
   READING_WINDOW = 15 * 60
   READING_TTL = 60 * 60
 
+  # Сколько флагов стран показывать у строки «Читают сейчас» в сводке
+  READING_FLAGS_LIMIT = 3
+
   # Член zset для главы Библии: 'b:<код перевода>:<код книги>:<хэш читателя>'.
   # Глава не хранится — в блоке показываем только книгу, но язык перевода нужен
   # для пометки языка и ссылки на главу.
@@ -32,8 +35,9 @@ class PageVisits
 
   # total_readers — сколько разных читателей сейчас на сайте,
   # pages — [[page_id, читателей], ...] по убыванию,
-  # bibles — [[код перевода, код книги, читателей], ...] по убыванию
-  ReadingNow = Struct.new(:total_readers, :pages, :bibles, keyword_init: true)
+  # bibles — [[код перевода, код книги, читателей], ...] по убыванию,
+  # countries — {[:page, id] | [:bible, код перевода, код книги] => [коды стран, ...]}
+  ReadingNow = Struct.new(:total_readers, :pages, :bibles, :countries, keyword_init: true)
 
   class << self
     # Точка входа для JS-маячка (VisitsController): дневная статистика
@@ -153,7 +157,7 @@ class PageVisits
 
       now = Time.now.to_f
       ::RedisConnectionPool.zremrangebyscore(READING_KEY, 0, now - READING_WINDOW)
-      ::RedisConnectionPool.zadd(READING_KEY, now, "#{id}:#{reader_digest(ip)}")
+      ::RedisConnectionPool.zadd(READING_KEY, now, reading_member(id, ip))
       ::RedisConnectionPool.expire(READING_KEY, READING_TTL)
     end
 
@@ -163,7 +167,8 @@ class PageVisits
       id = page_id.to_i
       return if id <= 0
 
-      ::RedisConnectionPool.zrem(READING_KEY, "#{id}:#{reader_digest(ip)}")
+      # снимаем и старую отметку без страны: она могла остаться с прошлого деплоя
+      ::RedisConnectionPool.zrem(READING_KEY, [reading_member(id, ip), "#{id}:#{reader_digest(ip)}"])
     end
 
     # Отметка «читает главу Библии»: запоминаем книгу и язык перевода, без главы.
@@ -175,8 +180,9 @@ class PageVisits
       lang = bible_content_lang(content_lang)
       register_bible_visit(lang, user_ip: ip)
       now = Time.now.to_f
+      key = "#{BIBLE_MEMBER_PREFIX}#{lang}:#{book}"
       ::RedisConnectionPool.zremrangebyscore(READING_KEY, 0, now - READING_WINDOW)
-      ::RedisConnectionPool.zadd(READING_KEY, now, "#{BIBLE_MEMBER_PREFIX}#{lang}:#{book}:#{reader_digest(ip)}")
+      ::RedisConnectionPool.zadd(READING_KEY, now, reading_member(key, ip))
       ::RedisConnectionPool.expire(READING_KEY, READING_TTL)
     end
 
@@ -201,7 +207,9 @@ class PageVisits
       return unless ::BOOKS.key?(book)
 
       lang = bible_content_lang(content_lang)
-      ::RedisConnectionPool.zrem(READING_KEY, "#{BIBLE_MEMBER_PREFIX}#{lang}:#{book}:#{reader_digest(ip)}")
+      key = "#{BIBLE_MEMBER_PREFIX}#{lang}:#{book}"
+      # снимаем и старую отметку без страны: она могла остаться с прошлого деплоя
+      ::RedisConnectionPool.zrem(READING_KEY, [reading_member(key, ip), "#{key}:#{reader_digest(ip)}"])
     end
 
     # Код перевода для отметки чтения Библии. Неизвестный код (старая вкладка,
@@ -239,38 +247,51 @@ class PageVisits
       end
     end
 
-    # Кто читает сейчас: общее число читателей, топ страниц и книг Библии
+    # Кто читает сейчас: общее число читателей, топ страниц и книг Библии,
+    # а также страны читателей каждой строки (для флагов в сводке админки).
     def reading_now(limit: 5)
       now = Time.now.to_f
       from = now - READING_WINDOW
       ::RedisConnectionPool.zremrangebyscore(READING_KEY, 0, from)
 
       readers = {}
-      counts = Hash.new(0)
-      bible_counts = Hash.new(0)
+      page_readers = Hash.new { |hash, key| hash[key] = [] }
+      bible_readers = Hash.new { |hash, key| hash[key] = [] }
       ::RedisConnectionPool.zrangebyscore(READING_KEY, from, '+inf').each do |member|
         if member.start_with?(BIBLE_MEMBER_PREFIX)
-          content_lang, book_code, digest = member.delete_prefix(BIBLE_MEMBER_PREFIX).split(':', 3)
+          content_lang, book_code, digest, country = member.delete_prefix(BIBLE_MEMBER_PREFIX).split(':', 4)
           next if content_lang.blank? || book_code.blank? || digest.blank? ||
                   !::BIB_LANG_TO_LOCALE.key?(content_lang) || !::BOOKS.key?(book_code)
 
           readers[digest] = true
-          bible_counts[[content_lang, book_code]] += 1
+          bible_readers[[content_lang, book_code]] << [digest, country]
         else
-          page_id, digest = member.split(':', 2)
+          page_id, digest, country = member.split(':', 3)
           next if page_id.blank? || digest.blank?
 
           readers[digest] = true
-          counts[page_id.to_i] += 1
+          page_readers[page_id.to_i] << [digest, country]
         end
       end
+
+      # считаем по разным читателям: после деплоя у одного IP могут на время
+      # остаться две отметки — со страной и старая, без неё
+      counts = page_readers.transform_values { |entries| entries.map(&:first).uniq.size }
+      bible_counts = bible_readers.transform_values { |entries| entries.map(&:first).uniq.size }
 
       pages = counts.sort_by { |id, count| [-count, id] }.first(limit)
       bibles = bible_counts
         .sort_by { |(content_lang, book_code), count| [-count, book_code, content_lang] }
         .first(limit)
         .map { |(content_lang, book_code), count| [content_lang, book_code, count] }
-      ReadingNow.new(total_readers: readers.size, pages: pages, bibles: bibles)
+
+      countries = {}
+      pages.each { |id, _count| countries[[:page, id]] = top_countries(page_readers[id]) }
+      bibles.each do |content_lang, book_code, _count|
+        countries[[:bible, content_lang, book_code]] = top_countries(bible_readers[[content_lang, book_code]])
+      end
+
+      ReadingNow.new(total_readers: readers.size, pages: pages, bibles: bibles, countries: countries)
     end
 
     # Сколько человек читают конкретную статью прямо сейчас
@@ -280,8 +301,12 @@ class PageVisits
 
       now = Time.now.to_f
       prefix = "#{id}:"
+      # считаем по разным читателям: после деплоя у одного IP могут на время
+      # остаться две отметки — со страной и старая, без неё
       ::RedisConnectionPool.zrangebyscore(READING_KEY, now - READING_WINDOW, '+inf')
-        .count { |member| member.start_with?(prefix) }
+        .filter_map { |member| member.split(':', 3)[1] if member.start_with?(prefix) }
+        .uniq
+        .size
     end
 
     # Токен для JS-маячка: подтверждает, что отправитель получил страницу сайта.
@@ -355,6 +380,25 @@ class PageVisits
     # Читатель для «Читают сейчас»: хэш IP, чтобы не хранить адрес в Redis.
     def reader_digest(ip)
       OpenSSL::HMAC.hexdigest('SHA256', Rails.application.secret_key_base, "reading:#{ip}")[0, 32]
+    end
+
+    # Участник множества «Читают сейчас»: страница или книга, хэш читателя и,
+    # если геобаза знает адрес, страна — из неё в сводке строятся флаги.
+    # Без базы стран участник остаётся в прежнем виде, без третьего поля.
+    def reading_member(key, ip)
+      digest = reader_digest(ip)
+      country = ::IpCountry.country_for(ip)
+      country.present? ? "#{key}:#{digest}:#{country}" : "#{key}:#{digest}"
+    end
+
+    # Страны читателей одной строки: по числу читателей, не больше READING_FLAGS_LIMIT
+    def top_countries(entries)
+      entries.uniq { |digest, _country| digest }
+        .filter_map { |_digest, country| country.presence }
+        .tally
+        .sort_by { |code, count| [-count, code] }
+        .first(READING_FLAGS_LIMIT)
+        .map(&:first)
     end
 
     # суточный счётчик запросов с IP
