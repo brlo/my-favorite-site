@@ -123,8 +123,10 @@ watch(online, (value) => {
 })
 
 // Черновик комнаты сохраняется на каждое изменение и при уходе с экрана.
+// Заодно подгоняем высоту поля после того, как v-model обновил DOM.
 watch(text, (value) => {
   if (slug.value && !editing.value) saveChatDraft(slug.value, value)
+  nextTick(() => autoGrowComposer())
 })
 
 // Маршрут до сервера мог переключиться на шлюз — сокет нужно поднять заново.
@@ -552,9 +554,18 @@ function onBodyClick(event) {
 }
 
 function autoGrow(event) {
-  const el = event.target
+  autoGrowComposer(event?.target)
+}
+
+// Поле растёт до разумного предела (не выше 35% экрана и 200px), дальше
+// появляется внутренняя прокрутка.
+function autoGrowComposer(el = composerEl.value) {
+  if (!el) return
   el.style.height = 'auto'
-  el.style.height = `${Math.min(el.scrollHeight, 120)}px`
+  const max = Math.min(200, Math.round(window.innerHeight * 0.35))
+  const height = Math.max(40, Math.min(el.scrollHeight, max))
+  el.style.height = `${height}px`
+  el.style.overflowY = el.scrollHeight > max ? 'auto' : 'hidden'
 }
 
 function goLogin() {
