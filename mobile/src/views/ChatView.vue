@@ -10,7 +10,8 @@ import { online } from '../lib/net.js'
 import { route as netRoute } from '../lib/route.js'
 import {
   chatState, ensureSession, loadMessages, sendMessage, editMessage, reactToMessage, translateMessage,
-  deleteMessage, approveMessage, markChatRead, loadChatStrings, setRoom, roomBySlug
+  deleteMessage, approveMessage, markChatRead, loadChatStrings, setRoom, roomBySlug,
+  loadChatDraft, saveChatDraft, rememberChatRoom
 } from '../lib/chat.js'
 import { ChatSocket } from '../lib/chat-socket.js'
 import { CHAT_EMOJIS } from '../lib/chat-format.js'
@@ -48,6 +49,7 @@ const editing = ref(null)
 const justSent = new Set()
 
 let alive = true
+let roomSlug = ''
 let socket = null
 let pollTimer = null
 let waitTimer = null
@@ -99,6 +101,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  if (!editing.value) saveChatDraft(roomSlug, text.value)
   alive = false
   document.removeEventListener('visibilitychange', onVisibility)
   closeSocket()
@@ -117,6 +120,11 @@ watch(online, (value) => {
     closeSocket()
     stopPolling()
   }
+})
+
+// Черновик комнаты сохраняется на каждое изменение и при уходе с экрана.
+watch(text, (value) => {
+  if (slug.value && !editing.value) saveChatDraft(slug.value, value)
 })
 
 // Маршрут до сервера мог переключиться на шлюз — сокет нужно поднять заново.
@@ -154,6 +162,9 @@ async function enterRoom() {
   messages.value = []
   hasMore.value = false
   replyTo.value = null
+  roomSlug = slug.value
+  text.value = loadChatDraft(slug.value)
+  rememberChatRoom(slug.value)
   for (const key of Object.keys(translations)) delete translations[key]
   for (const key of Object.keys(showOriginal)) delete showOriginal[key]
   justSent.clear()
@@ -168,6 +179,7 @@ async function enterRoom() {
     applyWaitTimer()
     await nextTick()
     scrollToBottom()
+    if (composerEl.value) autoGrow({ target: composerEl.value })
     scheduleRead()
     connectSocket()
     startPollingIfNeeded()
@@ -351,6 +363,7 @@ async function send() {
     applyWaitTimer()
     await nextTick()
     scrollToBottom()
+    if (composerEl.value) autoGrow({ target: composerEl.value })
     scheduleRead()
   } catch (e) {
     if (e.code === 'rate_limited' && e.data?.retry_after) {
@@ -372,9 +385,10 @@ async function saveEdit() {
     if (!alive) return
     if (data?.message) Object.assign(m, data.message)
     editing.value = null
-    text.value = ''
+    text.value = loadChatDraft(slug.value)
     await nextTick()
     scrollToBottom()
+    if (composerEl.value) autoGrow({ target: composerEl.value })
   } catch (e) {
     if (e.code === 'rate_limited' && e.data?.retry_after) {
       waitLeft.value = Number(e.data.retry_after) || 0
@@ -426,6 +440,7 @@ function onMessageAction(key) {
   if (!m) return
 
   if (key === 'reply') {
+    if (editing.value) text.value = loadChatDraft(slug.value)
     editing.value = null
     replyTo.value = m
     nextTick(() => composerEl.value?.focus())
@@ -485,7 +500,7 @@ function startEdit(m) {
 
 function cancelEdit() {
   editing.value = null
-  text.value = ''
+  text.value = loadChatDraft(slug.value)
 }
 
 async function toggleTranslation(m) {

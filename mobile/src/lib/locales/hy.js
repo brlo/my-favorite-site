@@ -112,6 +112,7 @@ export default {
   "copy": "Պատճենել",
   "copied": "Պատճենվեց",
   "add_to_note": "Ավելացնել նշմանը",
+  "to_chat": "Զրուցարան",
   "added_to_note": "Ավելացվեց նշմանը",
   "notes_empty": "Դեռ նշումներ չկան",
   "reader_settings": "Ընթերցանության կարգավորումներ",

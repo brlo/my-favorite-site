@@ -112,6 +112,7 @@ export default {
   "copy": "Копировать",
   "copied": "Скопировано",
   "add_to_note": "В заметку",
+  "to_chat": "В чат",
   "added_to_note": "Добавлено в заметку",
   "notes_empty": "Пока нет заметок",
   "reader_settings": "Настройки чтения",

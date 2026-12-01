@@ -112,6 +112,7 @@ export default {
   "copy": "Göçür",
   "copied": "Göçürildi",
   "add_to_note": "Bellige goş",
+  "to_chat": "Söhbetdeşlige",
   "added_to_note": "Bellige goşuldy",
   "notes_empty": "Häzir bellik ýok",
   "reader_settings": "Okamak sazlamalary",

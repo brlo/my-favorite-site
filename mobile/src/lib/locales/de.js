@@ -112,6 +112,7 @@ export default {
   "copy": "Kopieren",
   "copied": "Kopiert",
   "add_to_note": "Zur Notiz hinzufügen",
+  "to_chat": "In den Chat",
   "added_to_note": "Zur Notiz hinzugefügt",
   "notes_empty": "Noch keine Notizen",
   "reader_settings": "Leseeinstellungen",

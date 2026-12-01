@@ -112,6 +112,7 @@ export default {
   "copy": "העתקה",
   "copied": "הועתק",
   "add_to_note": "הוספה להערה",
+  "to_chat": "לצ׳אט",
   "added_to_note": "נוסף להערה",
   "notes_empty": "אין הערות עדיין",
   "reader_settings": "הגדרות קריאה",

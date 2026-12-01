@@ -26,6 +26,7 @@ import ActionSheet from '../components/ActionSheet.vue'
 import ScrollBar from '../components/ScrollBar.vue'
 import ReaderSheet from '../components/ReaderSheet.vue'
 import { quoteFromElement, formatQuote, nodeText, cleanText } from '../lib/quote.js'
+import { prepareChatDraft } from '../lib/chat.js'
 import { appendToNote } from '../lib/notes.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
@@ -70,14 +71,10 @@ let readingTimer = null
 
 const isList = computed(() => page.value?.page_type === PAGE_TYPE_LIST)
 
-// Цитата статьи: тап открывает шторку «В заметку / Копировать»
+// Цитата статьи: тап открывает шторку «В заметку / В чат / Копировать»
 const quoteSheet = ref(null)
 const readerOpen = ref(false)
 const sheetPreview = computed(() => (quoteSheet.value?.text || '').slice(0, 240))
-const sheetActions = computed(() => [
-  { key: 'note', label: t('add_to_note'), primary: true },
-  { key: 'copy', label: t('copy') },
-])
 
 function onQuote(blockquote) {
   const data = quoteFromElement(blockquote)
@@ -95,8 +92,13 @@ function onVerseLine(e) {
   if (text) quoteSheet.value = { text, source: null }
 }
 
-async function onSheetAction(key) {
+function runQuote(key) {
   const data = quoteSheet.value
+  quoteSheet.value = null
+  if (data) onSheetAction(key, data)
+}
+
+async function onSheetAction(key, data) {
   if (!data) return
   const text = formatQuote(data.text, data.source)
 
@@ -107,6 +109,9 @@ async function onSheetAction(key) {
       title: page.value?.title || null,
     })
     showToast(saved ? t('added_to_note') : t('error'))
+  } else if (key === 'chat') {
+    const slug = prepareChatDraft(text)
+    router.push(`/chat/${encodeURIComponent(slug)}`)
   } else if (key === 'copy') {
     const ok = await copyText(text)
     showToast(ok ? t('copied') : t('error'))
@@ -562,10 +567,16 @@ onUnmounted(() => {
     <ActionSheet
       v-if="quoteSheet"
       :preview="sheetPreview"
-      :actions="sheetActions"
-      @action="onSheetAction"
       @close="quoteSheet = null"
-    />
+    >
+      <template #actions>
+        <div class="sheet-action-row">
+          <button type="button" class="sheet-action primary" @click="runQuote('note')">{{ t('add_to_note') }}</button>
+          <button type="button" class="sheet-action" @click="runQuote('chat')">{{ t('to_chat') }}</button>
+        </div>
+        <button type="button" class="sheet-action" @click="runQuote('copy')">{{ t('copy') }}</button>
+      </template>
+    </ActionSheet>
 
     <ReaderSheet v-if="readerOpen" @close="readerOpen = false" />
     <ScrollBar />

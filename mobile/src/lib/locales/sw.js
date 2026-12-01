@@ -112,6 +112,7 @@ export default {
   "copy": "Nakili",
   "copied": "Imenakiliwa",
   "add_to_note": "Ongeza kwenye noti",
+  "to_chat": "Kwenye gumzo",
   "added_to_note": "Imeongezwa kwenye noti",
   "notes_empty": "Bado hakuna noti",
   "reader_settings": "Mipangilio ya kusoma",

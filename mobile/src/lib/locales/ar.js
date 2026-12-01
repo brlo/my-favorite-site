@@ -112,6 +112,7 @@ export default {
   "copy": "نسخ",
   "copied": "تم النسخ",
   "add_to_note": "إضافة إلى الملاحظة",
+  "to_chat": "إلى الدردشة",
   "added_to_note": "أُضيفت إلى الملاحظة",
   "notes_empty": "لا توجد ملاحظات بعد",
   "reader_settings": "إعدادات القراءة",

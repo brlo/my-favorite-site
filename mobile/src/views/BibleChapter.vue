@@ -13,6 +13,7 @@ import { rubyfy } from '../lib/text.js'
 import { jpBoxVerse, jpBoxBookName } from '../lib/jpbox.js'
 import { formatVerse, formatVerseAddress, joinVerseGroups, nodeText, cleanText } from '../lib/quote.js'
 import { appendToNote } from '../lib/notes.js'
+import { prepareChatDraft } from '../lib/chat.js'
 import { copyText } from '../lib/clipboard.js'
 import { showToast } from '../lib/toast.js'
 import { isOverlayOpen, setSelectionMode } from '../lib/overlay.js'
@@ -178,7 +179,7 @@ function onDocClick(e) {
   if (!e.target.closest?.('.bib-note')) hideTip()
 }
 
-// Стих в заметку: номер стиха открывает шторку «В заметку / Копировать».
+// Стих в заметку: номер стиха открывает шторку «В заметку / В чат / Копировать».
 // Ссылка ведёт на стих на сайте; перевод в подписи не указываем.
 const verseSheet = ref(null)
 const readerOpen = ref(false)
@@ -254,11 +255,19 @@ async function notePicked() {
   showToast(saved ? t('added_to_note') : t('error'))
   if (saved) stopSelect()
 }
-const verseActions = computed(() => [
-  { key: 'note', label: t('add_to_note'), primary: true },
-  { key: 'copy', label: t('copy') },
-  { key: 'select', label: t('select_more') },
-])
+function runVerse(key) {
+  const data = verseSheet.value
+  verseSheet.value = null
+  if (data) onVerseAction(key, data)
+}
+
+function chatPicked() {
+  const payload = pickedPayload()
+  if (!payload) return
+  const slug = prepareChatDraft(payload.text)
+  stopSelect()
+  router.push(`/chat/${encodeURIComponent(slug)}`)
+}
 
 function openVerse(line) {
   const par = document.getElementById(`v${line}`)
@@ -275,8 +284,7 @@ function openVerse(line) {
   }
 }
 
-async function onVerseAction(key) {
-  const data = verseSheet.value
+async function onVerseAction(key, data) {
   if (!data) return
 
   if (key === 'select') {
@@ -289,6 +297,9 @@ async function onVerseAction(key) {
   if (key === 'note') {
     const saved = await appendToNote(text, { lang: localeForBib(tr), path: null, title: data.ref })
     showToast(saved ? t('added_to_note') : t('error'))
+  } else if (key === 'chat') {
+    const slug = prepareChatDraft(text)
+    router.push(`/chat/${encodeURIComponent(slug)}`)
   } else if (key === 'copy') {
     const ok = await copyText(text)
     showToast(ok ? t('copied') : t('error'))
@@ -507,15 +518,23 @@ function onTouchEnd(e) {
     <ActionSheet
       v-if="verseSheet"
       :preview="verseSheet.preview"
-      :actions="verseActions"
-      @action="onVerseAction"
       @close="verseSheet = null"
-    />
+    >
+      <template #actions>
+        <div class="sheet-action-row">
+          <button type="button" class="sheet-action primary" @click="runVerse('note')">{{ t('add_to_note') }}</button>
+          <button type="button" class="sheet-action" @click="runVerse('chat')">{{ t('to_chat') }}</button>
+        </div>
+        <button type="button" class="sheet-action" @click="runVerse('copy')">{{ t('copy') }}</button>
+        <button type="button" class="sheet-action" @click="runVerse('select')">{{ t('select_more') }}</button>
+      </template>
+    </ActionSheet>
 
     <div v-if="selecting" class="select-bar">
       <span class="select-count">{{ t('selected') }}: {{ picked.length }}</span>
       <button type="button" class="btn small" :disabled="!picked.length" @click="copyPicked">{{ t('copy') }}</button>
       <button type="button" class="btn small" :disabled="!picked.length" @click="notePicked">{{ t('add_to_note') }}</button>
+      <button type="button" class="btn small" :disabled="!picked.length" @click="chatPicked">{{ t('to_chat') }}</button>
       <button type="button" class="btn small" @click="stopSelect">{{ t('done') }}</button>
     </div>
 

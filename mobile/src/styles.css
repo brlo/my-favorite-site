@@ -565,6 +565,12 @@ rt { font-size: 0.5em; }
   width: 100%; text-align: start; font: inherit; font-size: 16px; padding: 12px 14px;
   border: 0; border-radius: 10px; background: var(--bg-2); color: var(--text); cursor: pointer;
 }
+.sheet-action-row {
+  display: flex; gap: 6px;
+}
+.sheet-action-row .sheet-action {
+  flex: 1 1 0; justify-content: center; min-width: 0;
+}
 .sheet-icon {
   flex: 0 0 auto; width: 20px; height: 20px;
   fill: none; stroke: currentColor; stroke-width: 1.8;
@@ -632,11 +638,11 @@ rt { font-size: 0.5em; }
 .select-bar {
   position: fixed; left: 0; right: 0; z-index: 31;
   bottom: calc(var(--nav-h) + var(--safe-bottom));
-  display: flex; align-items: center; gap: 6px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   padding: 8px 12px; background: var(--bg);
   border-top: 1px solid var(--border); box-shadow: 0 -2px 8px #0000000f;
 }
-.select-count { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.select-count { flex: 1 1 100%; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .select-bar .btn { padding: 6px 9px; font-size: 12.5px; white-space: nowrap; }
 
 /* ---------- синтез речи ---------- */

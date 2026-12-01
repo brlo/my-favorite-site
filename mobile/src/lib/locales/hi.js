@@ -112,6 +112,7 @@ export default {
   "copy": "कॉपी करें",
   "copied": "कॉपी किया गया",
   "add_to_note": "टिप्पणी में जोड़ें",
+  "to_chat": "चैट में",
   "added_to_note": "टिप्पणी में जोड़ा गया",
   "notes_empty": "अभी कोई टिप्पणी नहीं",
   "reader_settings": "पढ़ने की सेटिंग",

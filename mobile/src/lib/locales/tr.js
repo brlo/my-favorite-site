@@ -112,6 +112,7 @@ export default {
   "copy": "Kopyala",
   "copied": "Kopyalandı",
   "add_to_note": "Nota ekle",
+  "to_chat": "Sohbete",
   "added_to_note": "Nota eklendi",
   "notes_empty": "Henüz not yok",
   "reader_settings": "Okuma ayarları",

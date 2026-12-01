@@ -112,6 +112,7 @@ export default {
   "copy": "복사",
   "copied": "복사되었습니다",
   "add_to_note": "노트에 추가",
+  "to_chat": "채팅으로",
   "added_to_note": "노트에 추가되었습니다",
   "notes_empty": "아직 노트가 없습니다",
   "reader_settings": "읽기 설정",

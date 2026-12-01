@@ -113,19 +113,21 @@ function dismiss() {
         @pointerup="onUp"
         @pointercancel="onUp"
       >{{ preview }}</p>
-      <button
-        v-for="action in actions"
-        :key="action.key"
-        type="button"
-        class="sheet-action"
-        :class="{ primary: action.primary }"
-        @click="run(action)"
-      >
-        <svg v-if="action.icon" class="sheet-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path :d="action.icon"></path>
-        </svg>
-        <span>{{ action.label }}</span>
-      </button>
+      <slot name="actions">
+        <button
+          v-for="action in actions"
+          :key="action.key"
+          type="button"
+          class="sheet-action"
+          :class="{ primary: action.primary }"
+          @click="run(action)"
+        >
+          <svg v-if="action.icon" class="sheet-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path :d="action.icon"></path>
+          </svg>
+          <span>{{ action.label }}</span>
+        </button>
+      </slot>
       <button type="button" class="sheet-action sheet-cancel" @click="dismiss">{{ t('cancel') }}</button>
     </div>
   </div>

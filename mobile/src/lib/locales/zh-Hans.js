@@ -112,6 +112,7 @@ export default {
   "copy": "复制",
   "copied": "已复制",
   "add_to_note": "添加到笔记",
+  "to_chat": "发到聊天",
   "added_to_note": "已添加到笔记",
   "notes_empty": "还没有笔记",
   "reader_settings": "阅读设置",

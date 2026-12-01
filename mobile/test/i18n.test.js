@@ -19,7 +19,7 @@ test('24 языка и тот же порядок, что ALL_LOCALES на са�
 })
 
 test('в каждом языке есть все ключи, значения — непустые строки', () => {
-  assert.equal(KEYS.length, 127)
+  assert.equal(KEYS.length, 128)
   for (const loc of LOCALES) {
     const dict = DICT[loc]
     assert.ok(dict, `нет словаря ${loc}`)

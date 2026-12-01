@@ -112,6 +112,7 @@ export default {
   "copy": "کپی",
   "copied": "کپی شد",
   "add_to_note": "افزودن به یادداشت",
+  "to_chat": "به گفتگو",
   "added_to_note": "به یادداشت افزوده شد",
   "notes_empty": "هنوز یادداشتی نیست",
   "reader_settings": "تنظیمات خواندن",

@@ -112,6 +112,7 @@ export default {
   "copy": "コピー",
   "copied": "コピーしました",
   "add_to_note": "ノートに追加",
+  "to_chat": "チャットへ",
   "added_to_note": "ノートに追加しました",
   "notes_empty": "ノートはまだありません",
   "reader_settings": "読書設定",

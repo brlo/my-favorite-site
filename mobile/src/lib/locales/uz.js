@@ -112,6 +112,7 @@ export default {
   "copy": "Nusxalash",
   "copied": "Nusxalandi",
   "add_to_note": "Eslatmaga qo‘shish",
+  "to_chat": "Chatga",
   "added_to_note": "Eslatmaga qo‘shildi",
   "notes_empty": "Hozircha eslatmalar yo‘q",
   "reader_settings": "O‘qish sozlamalari",

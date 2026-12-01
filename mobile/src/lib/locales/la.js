@@ -112,6 +112,7 @@ export default {
   "copy": "Exscribere",
   "copied": "Exscriptum",
   "add_to_note": "Ad adnotationem addere",
+  "to_chat": "In colloquium",
   "added_to_note": "Ad adnotationem additum",
   "notes_empty": "Nullae adhuc adnotationes",
   "reader_settings": "Optiones legendi",

@@ -112,6 +112,7 @@ export default {
   "copy": "Sao chép",
   "copied": "Đã sao chép",
   "add_to_note": "Thêm vào ghi chú",
+  "to_chat": "Vào trò chuyện",
   "added_to_note": "Đã thêm vào ghi chú",
   "notes_empty": "Chưa có ghi chú nào",
   "reader_settings": "Cài đặt đọc",

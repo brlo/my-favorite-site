@@ -8,6 +8,8 @@ import { buildDoc } from './chat-format.js'
 
 const TOKEN_KEY = 'chat_token'
 const STRINGS_PREFIX = 'chat_strings_'
+const DRAFT_PREFIX = 'chat_draft_'
+const ROOM_KEY = 'chat_room'
 
 const FALLBACK = {
   en: {
@@ -235,6 +237,44 @@ export async function loadChatStrings(locale = uiLang.value) {
   } catch {
     // Остаёмся на кэше/резервном словаре.
   }
+}
+
+// Черновик сообщения на комнату: переживает переключение вкладок и перезапуск.
+export function loadChatDraft(slug) {
+  if (!slug) return ''
+  try { return localStorage.getItem(DRAFT_PREFIX + slug) || '' } catch { return '' }
+}
+
+export function saveChatDraft(slug, text) {
+  if (!slug) return
+  try {
+    if (text && text.trim()) localStorage.setItem(DRAFT_PREFIX + slug, text)
+    else localStorage.removeItem(DRAFT_PREFIX + slug)
+  } catch {}
+}
+
+export function rememberChatRoom(slug) {
+  if (!slug) return
+  try { localStorage.setItem(ROOM_KEY, slug) } catch {}
+}
+
+export function chatRoomForDraft() {
+  let slug = ''
+  try { slug = localStorage.getItem(ROOM_KEY) || '' } catch {}
+  const rooms = chatState.rooms || []
+  if (slug && (!rooms.length || rooms.some((room) => room.slug === slug))) return slug
+  return rooms[0]?.slug || 'general'
+}
+
+// Цитата из статьи/стиха: добавляем в черновик последней комнаты, не теряя
+// уже написанное, и возвращаем slug для перехода.
+export function prepareChatDraft(text) {
+  const slug = chatRoomForDraft()
+  const value = String(text || '').trim()
+  if (!value) return slug
+  const existing = loadChatDraft(slug).trimEnd()
+  saveChatDraft(slug, existing ? `${existing}\n\n${value}` : value)
+  return slug
 }
 
 export function roomBySlug(slug) {

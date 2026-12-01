@@ -112,6 +112,7 @@ export default {
   "copy": "Ἀντιγράφειν",
   "copied": "Ἀντεγράφη",
   "add_to_note": "Εἰς σημείωσιν θεῖναι",
+  "to_chat": "Εἰς συνομιλίαν",
   "added_to_note": "Εἰς σημείωσιν ἐτέθη",
   "notes_empty": "Οὔπω σημειώσεις",
   "reader_settings": "Ῥυθμίσεις ἀναγνώσεως",

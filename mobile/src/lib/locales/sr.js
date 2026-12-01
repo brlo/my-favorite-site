@@ -112,6 +112,7 @@ export default {
   "copy": "Копирај",
   "copied": "Копирано",
   "add_to_note": "Додај у белешку",
+  "to_chat": "У ћаскање",
   "added_to_note": "Додато у белешку",
   "notes_empty": "Још нема бележака",
   "reader_settings": "Подешавања читања",
