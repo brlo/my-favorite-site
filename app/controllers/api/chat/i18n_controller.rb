@@ -27,6 +27,7 @@ module Api
             pending: ::I18n.t('chat.js.pending'),
             direct: ::I18n.t('chat.js.direct'),
             edited: ::I18n.t('chat.js.edited'),
+            editing: ::I18n.t('chat.js.editing'),
             load_more: ::I18n.t('chat.js.load_more'),
             replying_to: ::I18n.t('chat.js.replying_to'),
             wait: ::I18n.t('chat.js.wait'),

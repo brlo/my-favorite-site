@@ -120,6 +120,8 @@ const audioUrl = computed(() => (page.value?.audio ? resUrl(page.value.audio) : 
 // длинные статьи с оглавлением озвучивать не предлагаем.
 const canReadAloud = computed(() => (
   !audioUrl.value
+  && !isList.value
+  && !tree.value?.length
   && !body.value?.body_menu?.length
   && !!(body.value?.body || body.value?.verses)
 ))

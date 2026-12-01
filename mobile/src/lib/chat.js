@@ -15,7 +15,7 @@ const FALLBACK = {
     delete: 'Delete', edit: 'Edit', approve: 'Show to everyone', react: 'Reaction',
     translate: 'Translate', show_original: 'Hide translation', translating: 'Translating…',
     pending: 'Visible to moderators only', direct: 'Private reply, visible only to you and moderators',
-    edited: 'edited', load_more: 'Show earlier messages', replying_to: 'Reply to',
+    edited: 'edited', editing: 'Editing message', load_more: 'Show earlier messages', replying_to: 'Reply to',
     wait: 'You can send the next message in', closed: 'The chat is temporarily closed for new messages.',
     closed_staff: 'The chat is closed: only admins and moderators can write now.',
     guest_hint: 'Your messages are visible to moderators, and they will reply to you. To let everyone see your messages, register on the site and confirm your email.',
@@ -42,7 +42,7 @@ const FALLBACK = {
     delete: 'Удалить', edit: 'Изменить', approve: 'Показать всем', react: 'Реакция',
     translate: 'Перевести', show_original: 'Скрыть перевод', translating: 'Перевожу…',
     pending: 'Видно только модераторам', direct: 'Личный ответ: видите только вы и модераторы',
-    edited: 'изменено', load_more: 'Показать более ранние', replying_to: 'Ответ для',
+    edited: 'изменено', editing: 'Редактирование сообщения', load_more: 'Показать более ранние', replying_to: 'Ответ для',
     wait: 'Следующее сообщение можно отправить через', closed: 'Чат временно закрыт для новых сообщений.',
     closed_staff: 'Чат закрыт: сейчас писать могут только админы и модераторы.',
     guest_hint: 'Ваши сообщения увидят модераторы и ответят вам. Чтобы ваши сообщения видели все участники, зарегистрируйтесь и подтвердите почту.',
@@ -148,6 +148,14 @@ export async function sendMessage(slug, text, replyToId = null) {
     params: withLocale(),
     headers: authHeaders(),
     failover: false
+  })
+}
+
+export async function editMessage(id, text) {
+  const body = buildDoc(text)
+  return apiRequest('PATCH', `/api/chat/messages/${id}`, {
+    data: { body, locale: uiLang.value },
+    params: withLocale(), headers: authHeaders(), failover: false
   })
 }
 

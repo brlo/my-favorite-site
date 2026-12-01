@@ -9,7 +9,7 @@ import { settings } from '../lib/settings.js'
 import { online } from '../lib/net.js'
 import { route as netRoute } from '../lib/route.js'
 import {
-  chatState, ensureSession, loadMessages, sendMessage, reactToMessage, translateMessage,
+  chatState, ensureSession, loadMessages, sendMessage, editMessage, reactToMessage, translateMessage,
   deleteMessage, approveMessage, markChatRead, loadChatStrings, setRoom, roomBySlug
 } from '../lib/chat.js'
 import { ChatSocket } from '../lib/chat-socket.js'
@@ -44,7 +44,7 @@ const listEl = ref(null)
 const composerEl = ref(null)
 const atBottom = ref(true)
 const sheet = ref(null)
-const reactionTarget = ref(null)
+const editing = ref(null)
 const justSent = new Set()
 
 let alive = true
@@ -55,9 +55,18 @@ let readTimer = null
 let refreshing = false
 
 const canSend = computed(() => (
-  online.value && !sending.value && waitLeft.value <= 0 &&
+  online.value && !sending.value &&
+  (Boolean(editing.value) || waitLeft.value <= 0) &&
   Boolean(text.value.trim()) && room.value?.can_post !== false
 ))
+
+const ICONS = {
+  reply: 'M9 17 4 12l5-5M4 12h9a6 6 0 0 1 6 6v1',
+  translate: 'M4 5h10M9 3v2c0 4-2 7-5 9M6 12c1 2 3 4 6 5M13 19l4-8 4 8M14.5 16h5',
+  edit: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4',
+  approve: 'M5 12l4 4L19 6',
+  delete: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'
+}
 
 const canReply = computed(() => room.value?.can_post !== false && member.value)
 
@@ -66,24 +75,23 @@ const messageActions = computed(() => {
   if (!m) return []
   const s = strings.value
   const list = []
-  if (canReply.value) list.push({ key: 'reply', label: s.reply })
-  if (m.can?.react) list.push({ key: 'react', label: s.react })
+  if (canReply.value) list.push({ key: 'reply', label: s.reply, icon: ICONS.reply })
   if (m.can?.translate) {
     const translated = Boolean(translations[m.id])
     const showingOriginal = Boolean(showOriginal[m.id])
     list.push({
       key: 'translate',
-      label: translated && !showingOriginal ? s.show_original : s.translate
+      label: translated && !showingOriginal ? s.show_original : s.translate,
+      icon: ICONS.translate
     })
   }
-  if (m.can?.approve) list.push({ key: 'approve', label: s.approve })
-  if (m.can?.delete) list.push({ key: 'delete', label: s.delete })
+  if (m.can?.edit) list.push({ key: 'edit', label: s.edit, icon: ICONS.edit })
+  if (m.can?.approve) list.push({ key: 'approve', label: s.approve, icon: ICONS.approve })
+  if (m.can?.delete) list.push({ key: 'delete', label: s.delete, icon: ICONS.delete })
   return list
 })
 
-const reactionActions = computed(() => CHAT_EMOJIS.map((emoji) => ({ key: emoji, label: emoji })))
 const sheetPreview = computed(() => preview(sheet.value))
-const reactionPreview = computed(() => preview(reactionTarget.value))
 
 onMounted(async () => {
   document.addEventListener('visibilitychange', onVisibility)
@@ -326,6 +334,7 @@ function onSocketEvent(event) {
 
 async function send() {
   if (!canSend.value) return
+  if (editing.value) return saveEdit()
   sending.value = true
   try {
     const data = await sendMessage(slug.value, text.value, replyTo.value?.id)
@@ -343,6 +352,29 @@ async function send() {
     await nextTick()
     scrollToBottom()
     scheduleRead()
+  } catch (e) {
+    if (e.code === 'rate_limited' && e.data?.retry_after) {
+      waitLeft.value = Number(e.data.retry_after) || 0
+      applyWaitTimer()
+    }
+    showToast(errorText(e))
+  } finally {
+    sending.value = false
+  }
+}
+
+async function saveEdit() {
+  const m = editing.value
+  if (!m || !text.value.trim()) return
+  sending.value = true
+  try {
+    const data = await editMessage(m.id, text.value)
+    if (!alive) return
+    if (data?.message) Object.assign(m, data.message)
+    editing.value = null
+    text.value = ''
+    await nextTick()
+    scrollToBottom()
   } catch (e) {
     if (e.code === 'rate_limited' && e.data?.retry_after) {
       waitLeft.value = Number(e.data.retry_after) || 0
@@ -394,12 +426,13 @@ function onMessageAction(key) {
   if (!m) return
 
   if (key === 'reply') {
+    editing.value = null
     replyTo.value = m
     nextTick(() => composerEl.value?.focus())
     return
   }
-  if (key === 'react') {
-    reactionTarget.value = m
+  if (key === 'edit') {
+    startEdit(m)
     return
   }
   if (key === 'translate') {
@@ -428,19 +461,31 @@ async function toggleReaction(m, emoji) {
   }
 }
 
-async function onReaction(emoji) {
-  const m = reactionTarget.value
-  reactionTarget.value = null
-  if (m) await toggleReaction(m, emoji)
-}
-
-function startReply(m) {
-  replyTo.value = m
-  nextTick(() => composerEl.value?.focus())
+async function onSheetReaction(emoji) {
+  const m = sheet.value
+  if (!m) return
+  sheet.value = null
+  await toggleReaction(m, emoji)
 }
 
 function onReactionFor(m, emoji) {
   toggleReaction(m, emoji)
+}
+
+function startEdit(m) {
+  if (!m?.can?.edit) return
+  replyTo.value = null
+  editing.value = m
+  text.value = m.body_text || ''
+  nextTick(() => {
+    composerEl.value?.focus()
+    if (composerEl.value) autoGrow({ target: composerEl.value })
+  })
+}
+
+function cancelEdit() {
+  editing.value = null
+  text.value = ''
 }
 
 async function toggleTranslation(m) {
@@ -474,6 +519,12 @@ async function remove(m) {
   } catch (e) {
     showToast(errorText(e))
   }
+}
+
+function onMessageClick(m, event) {
+  if (window.getSelection?.()?.toString()) return
+  if (event.target?.closest?.('a, button, .chat-reaction, .chat-act')) return
+  openMessageSheet(m)
 }
 
 function onBodyClick(event) {
@@ -591,6 +642,7 @@ function initial(m) {
           :key="m.id"
           class="chat-msg"
           :class="{ pending: m.pending, direct: m.direct }"
+          @click="onMessageClick(m, $event)"
         >
           <div class="chat-msg-head">
             <span class="chat-avatar" :style="{ background: avatarColor(m) }">{{ initial(m) }}</span>
@@ -621,19 +673,18 @@ function initial(m) {
               type="button"
               class="chat-reaction"
               :disabled="!m.can?.react"
-              @click="onReactionFor(m, emoji)"
+              @click.stop="onReactionFor(m, emoji)"
             >{{ emoji }} {{ count }}</button>
-          </div>
-
-          <div class="chat-msg-actions">
-            <button v-if="canReply" type="button" class="chat-act" :title="strings.reply" @click="startReply(m)">↩</button>
-            <button type="button" class="chat-act" :title="strings.react" @click="openMessageSheet(m)">⋯</button>
           </div>
         </article>
       </div>
 
       <form class="chat-composer" @submit.prevent="send">
-        <div v-if="replyTo" class="chat-reply-bar">
+        <div v-if="editing" class="chat-reply-bar">
+          <span>{{ strings.editing }}: <b>{{ editing.author?.nickname }}</b></span>
+          <button type="button" class="chat-cancel" @click="cancelEdit" :aria-label="strings.cancel">×</button>
+        </div>
+        <div v-else-if="replyTo" class="chat-reply-bar">
           <span>{{ strings.replying_to }} <b>{{ replyTo.author?.nickname }}</b></span>
           <button type="button" class="chat-cancel" @click="replyTo = null" :aria-label="strings.cancel">×</button>
         </div>
@@ -654,7 +705,7 @@ function initial(m) {
             rows="1"
             maxlength="4000"
             :placeholder="`${strings.send}…`"
-            :disabled="sending || waitLeft > 0"
+            :disabled="sending || (!editing && waitLeft > 0)"
             @input="autoGrow"
           ></textarea>
           <button type="submit" class="chat-send" :disabled="!canSend" :aria-label="strings.send">
@@ -664,7 +715,7 @@ function initial(m) {
           </button>
         </div>
 
-        <div v-if="waitLeft > 0" class="chat-wait">{{ strings.wait }} {{ waitText(waitLeft) }}</div>
+        <div v-if="waitLeft > 0 && !editing" class="chat-wait">{{ strings.wait }} {{ waitText(waitLeft) }}</div>
         <div v-if="!online" class="chat-wait">{{ t('offline') }}</div>
         <div v-if="sending" class="chat-wait">{{ t('loading') }}</div>
       </form>
@@ -676,13 +727,20 @@ function initial(m) {
       :actions="messageActions"
       @action="onMessageAction"
       @close="sheet = null"
-    />
-    <ActionSheet
-      v-if="reactionTarget"
-      :preview="reactionPreview"
-      :actions="reactionActions"
-      @action="onReaction"
-      @close="reactionTarget = null"
-    />
+    >
+      <template #top>
+        <div v-if="sheet.can?.react" class="sheet-reactions">
+          <button
+            v-for="emoji in CHAT_EMOJIS"
+            :key="emoji"
+            type="button"
+            class="sheet-reaction"
+            :class="{ active: (sheet.my_reactions || []).includes(emoji) }"
+            :aria-label="`${strings.react} ${emoji}`"
+            @click="onSheetReaction(emoji)"
+          >{{ emoji }}</button>
+        </div>
+      </template>
+    </ActionSheet>
   </div>
 </template>
