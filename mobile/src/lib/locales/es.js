@@ -123,6 +123,7 @@ export default {
   "selected": "Seleccionados",
   "done": "Listo",
   "read_aloud": "Leer en voz alta",
+  "from_start": "Desde el principio",
   "stop": "Detener",
   "tts_unavailable": "No hay voz para este idioma",
   "select_more": "Seleccionar más versículos"

@@ -123,6 +123,7 @@ export default {
   "selected": "Выбрано",
   "done": "Готово",
   "read_aloud": "Читать вслух",
+  "from_start": "С начала",
   "stop": "Стоп",
   "tts_unavailable": "Нет голоса для этого языка",
   "select_more": "Выделить больше стихов"

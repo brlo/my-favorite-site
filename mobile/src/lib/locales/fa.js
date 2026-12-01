@@ -123,6 +123,7 @@ export default {
   "selected": "انتخاب‌شده",
   "done": "انجام شد",
   "read_aloud": "بلندخوانی",
+  "from_start": "از ابتدا",
   "stop": "توقف",
   "tts_unavailable": "صدایی برای این زبان نیست",
   "select_more": "انتخاب آیات بیشتر"

@@ -123,6 +123,7 @@ export default {
   "selected": "已選",
   "done": "完成",
   "read_aloud": "朗讀",
+  "from_start": "從頭開始",
   "stop": "停止",
   "tts_unavailable": "此語言沒有語音",
   "select_more": "選取更多經文"

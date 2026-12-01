@@ -123,6 +123,7 @@ export default {
   "selected": "선택됨",
   "done": "완료",
   "read_aloud": "소리 내어 읽기",
+  "from_start": "처음부터",
   "stop": "중지",
   "tts_unavailable": "이 언어의 음성이 없습니다",
   "select_more": "더 많은 절 선택"

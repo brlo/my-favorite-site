@@ -123,6 +123,7 @@ export default {
   "selected": "Ἐπιλεγμένα",
   "done": "Τέλος",
   "read_aloud": "Ἀναγινώσκειν φωνῇ",
+  "from_start": "Ἀπ’ ἀρχῆς",
   "stop": "Παῦε",
   "tts_unavailable": "Οὐκ ἔστι φωνὴ τῇδε τῇ γλώσσῃ",
   "select_more": "Ἐπιλέγειν πλείονα ἐδάφια"

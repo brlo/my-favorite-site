@@ -123,6 +123,7 @@ export default {
   "selected": "Ընտրված",
   "done": "Պատրաստ է",
   "read_aloud": "Բարձրաձայն կարդալ",
+  "from_start": "Սկզբից",
   "stop": "Կանգնել",
   "tts_unavailable": "Այս լեզվի ձայն չկա",
   "select_more": "Ընտրել ավելի շատ համարներ"

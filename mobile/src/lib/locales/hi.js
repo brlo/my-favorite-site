@@ -123,6 +123,7 @@ export default {
   "selected": "चुने गए",
   "done": "हो गया",
   "read_aloud": "ज़ोर से पढ़ें",
+  "from_start": "शुरुआत से",
   "stop": "रोकें",
   "tts_unavailable": "इस भाषा के लिए आवाज़ नहीं है",
   "select_more": "और वचन चुनें"

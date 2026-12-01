@@ -123,6 +123,7 @@ export default {
   "selected": "المحدد",
   "done": "تم",
   "read_aloud": "قراءة بصوت عالٍ",
+  "from_start": "من البداية",
   "stop": "إيقاف",
   "tts_unavailable": "لا يوجد صوت لهذه اللغة",
   "select_more": "تحديد آيات أخرى"

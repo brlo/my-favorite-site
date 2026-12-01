@@ -123,6 +123,7 @@ export default {
   "selected": "Đã chọn",
   "done": "Xong",
   "read_aloud": "Đọc to",
+  "from_start": "Từ đầu",
   "stop": "Dừng",
   "tts_unavailable": "Không có giọng đọc cho ngôn ngữ này",
   "select_more": "Chọn thêm câu"

@@ -123,6 +123,7 @@ export default {
   "selected": "Seçili",
   "done": "Tamam",
   "read_aloud": "Sesli oku",
+  "from_start": "Baştan",
   "stop": "Durdur",
   "tts_unavailable": "Bu dil için ses yok",
   "select_more": "Daha fazla ayet seç"

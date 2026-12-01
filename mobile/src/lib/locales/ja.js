@@ -123,6 +123,7 @@ export default {
   "selected": "選択",
   "done": "完了",
   "read_aloud": "読み上げ",
+  "from_start": "最初から",
   "stop": "停止",
   "tts_unavailable": "この言語の音声がありません",
   "select_more": "さらに節を選択"

@@ -116,15 +116,22 @@ const isArticle = computed(() => page.value?.page_type === 1)
 const rtl = RTL_LANGS.includes(lang)
 const contentDir = computed(() => (rtl ? 'rtl' : 'ltr'))
 const audioUrl = computed(() => (page.value?.audio ? resUrl(page.value.audio) : null))
-// «Читать вслух» только там, где нет записанного аудио и нет меню статьи:
-// длинные статьи с оглавлением озвучивать не предлагаем.
+// «Читать вслух» только там, где нет записанного аудио и нет меню-списка
+// (например, меню авторов в библиотеке отцов). У статьи с оглавлением
+// кнопка есть: перед чтением спрашиваем, с какого h2-раздела начать.
 const canReadAloud = computed(() => (
   !audioUrl.value
   && !isList.value
   && !tree.value?.length
-  && !body.value?.body_menu?.length
   && !!(body.value?.body || body.value?.verses)
 ))
+// Для статьи с заголовками h2 перед чтением спрашиваем, с какого раздела начать.
+const ttsSections = computed(() => (body.value?.body_menu || []).filter(([tag]) => tag === 'h2'))
+const ttsPicker = ref(false)
+const ttsActions = computed(() => [
+  { key: 'start', label: t('from_start') },
+  ...ttsSections.value.map(([, anchor, text]) => ({ key: anchor, label: text }))
+])
 const isThisPlaying = computed(() => player.url && player.url === audioUrl.value)
 const langsList = computed(() => Object.entries(manifest.value?.page_langs || {}).sort((a, b) => b[1] - a[1]))
 const hasOverlay = computed(() => !!cover.value && !!page.value?.cover_overlay_bg)
@@ -305,16 +312,42 @@ function listen() {
 }
 
 // Чтение вслух: синтезатор объявляет цитаты и ссылки.
-async function speakPage() {
+function onTtsButton() {
   if (tts.active) return stopTts()
+  if (ttsSections.value.length) {
+    ttsPicker.value = true
+    return
+  }
+  speakPage()
+}
 
+async function onTtsSection(key) {
+  ttsPicker.value = false
+  await speakPage(key === 'start' ? null : key)
+}
+
+async function speakPage(anchor = null) {
   const root = document.querySelector('.page-pad .article, .page-pad .verses')
   if (!root) {
     showToast(t('error'))
     return
   }
 
-  const result = await speakText({ root, lang, title: page.value?.title || '' })
+  let target = root
+  if (anchor) {
+    const start = document.getElementById(anchor)
+    if (start && root.contains(start)) {
+      // Читаем с выбранного h2 до конца статьи, сохраняя вложенную разметку.
+      const range = document.createRange()
+      range.setStartBefore(start)
+      range.setEnd(root, root.childNodes.length)
+      const clone = document.createElement('div')
+      clone.appendChild(range.cloneContents())
+      target = clone
+    }
+  }
+
+  const result = await speakText({ root: target, lang, title: page.value?.title || '' })
   if (result.ok || result.error === 'cancelled') return
   showToast(t(['unsupported', 'unavailable'].includes(result.error) ? 'tts_unavailable' : 'error'))
 }
@@ -418,7 +451,7 @@ onUnmounted(() => {
         <button v-if="audioUrl" class="btn listen-btn" @click="listen">
           {{ isThisPlaying && player.playing ? '❚❚' : '▶' }} {{ t('listen') }}
         </button>
-        <button v-if="canReadAloud" class="btn listen-btn" :disabled="tts.checking" @click="speakPage">
+        <button v-if="canReadAloud" class="btn listen-btn" :disabled="tts.checking" @click="onTtsButton">
           {{ tts.checking ? '…' : tts.active ? '■' : '🔊' }} {{ tts.active ? t('stop') : t('read_aloud') }}
         </button>
       </div>
@@ -519,6 +552,13 @@ onUnmounted(() => {
       </div>
     </template>
 
+    <ActionSheet
+      v-if="ttsPicker"
+      :preview="page?.title || ''"
+      :actions="ttsActions"
+      @action="onTtsSection"
+      @close="ttsPicker = false"
+    />
     <ActionSheet
       v-if="quoteSheet"
       :preview="sheetPreview"

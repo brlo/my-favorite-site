@@ -123,6 +123,7 @@ export default {
   "selected": "Επιλεγμένα",
   "done": "Έτοιμο",
   "read_aloud": "Ανάγνωση φωναχτά",
+  "from_start": "Από την αρχή",
   "stop": "Στοπ",
   "tts_unavailable": "Δεν υπάρχει φωνή για αυτή τη γλώσσα",
   "select_more": "Επιλογή περισσότερων εδαφίων"

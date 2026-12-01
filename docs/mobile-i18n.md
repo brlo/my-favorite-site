@@ -10,7 +10,7 @@
 
 ## Статус
 
-Сделано: 24 языка, словари в `mobile/src/lib/locales/<locale>.js` (126 ключей),
+Сделано: 24 языка, словари в `mobile/src/lib/locales/<locale>.js` (127 ключей),
 диалог первого запуска (`LanguageDialog.vue`), `detect()` с разбором
 `zh-Hant-TW`/`pt-BR`, RTL для `ar`/`fa`/`he`, логические CSS-свойства,
 тесты `mobile/test/i18n.test.js`. `la` и `grc` включены (решение по открытому
@@ -35,7 +35,7 @@
 - Для диалога первого запуска добавлены `choose_language`,
   `choose_language_hint`, `continue`; позже добавлены `font_sample` для
   живого примера под ползунком размера шрифта и `chat` для вкладки чата —
-  итого 126 ключей.
+  итого 127 ключей.
 - Сверка с `config/locales/*.yml`: термины `bible`, `search`, `settings`,
   `ot`, `nt`, `chapter`, `psalm`, `references`, `contents`, `exact_phrase`,
   `comment`, `news`, `back`, `forward` взяты из сайтовых файлов. Исключения:

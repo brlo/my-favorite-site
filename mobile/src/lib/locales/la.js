@@ -123,6 +123,7 @@ export default {
   "selected": "Selecta",
   "done": "Perfectum",
   "read_aloud": "Recitare",
+  "from_start": "Ab initio",
   "stop": "Siste",
   "tts_unavailable": "Nulla vox huic linguae",
   "select_more": "Plura versicula eligere"

@@ -123,6 +123,7 @@ export default {
   "selected": "נבחרו",
   "done": "סיום",
   "read_aloud": "הקראה בקול",
+  "from_start": "מההתחלה",
   "stop": "עצור",
   "tts_unavailable": "אין קול לשפה הזו",
   "select_more": "בחירת פסוקים נוספים"

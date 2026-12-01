@@ -123,6 +123,7 @@ export default {
   "selected": "Zilizochaguliwa",
   "done": "Tayari",
   "read_aloud": "Soma kwa sauti",
+  "from_start": "Kuanzia mwanzo",
   "stop": "Simama",
   "tts_unavailable": "Hakuna sauti kwa lugha hii",
   "select_more": "Chagua mistari zaidi"

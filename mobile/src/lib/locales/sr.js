@@ -123,6 +123,7 @@ export default {
   "selected": "Изабрано",
   "done": "Готово",
   "read_aloud": "Читај наглас",
+  "from_start": "Од почетка",
   "stop": "Стоп",
   "tts_unavailable": "Нема гласа за овај језик",
   "select_more": "Изабери још стихова"

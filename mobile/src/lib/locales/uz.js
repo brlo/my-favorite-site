@@ -123,6 +123,7 @@ export default {
   "selected": "Tanlangan",
   "done": "Tayyor",
   "read_aloud": "Ovoz chiqarib o‘qish",
+  "from_start": "Boshidan",
   "stop": "To‘xtatish",
   "tts_unavailable": "Bu til uchun ovoz yo‘q",
   "select_more": "Ko‘proq oyat tanlash"
