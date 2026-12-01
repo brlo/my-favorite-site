@@ -129,6 +129,16 @@ watch(text, (value) => {
   nextTick(() => autoGrowComposer())
 })
 
+// Пока идёт загрузка, поля в DOM ещё нет: подгоняем высоту, когда экран
+// уже отрисован (важно для черновика, восстановленного из цитаты).
+watch(loading, (value) => {
+  if (value) return
+  nextTick(() => {
+    autoGrowComposer()
+    if (atBottom.value) scrollToBottom()
+  })
+})
+
 // Маршрут до сервера мог переключиться на шлюз — сокет нужно поднять заново.
 watch(() => netRoute.base, () => {
   if (!slug.value) return
