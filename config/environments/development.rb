@@ -73,8 +73,14 @@ Rails.application.configure do
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
 
-  # Uncomment if you wish to allow Action Cable access from any origin.
-  # config.action_cable.disable_request_forgery_protection = true
+  # Разработка приложения в браузере: Vite проксирует /cable на Rails,
+  # Origin остаётся http://localhost:5174. Сам чат пускается по тикету.
+  config.action_cable.allowed_request_origins = [
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
+    'https://localhost',
+    'capacitor://localhost'
+  ]
 
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = {

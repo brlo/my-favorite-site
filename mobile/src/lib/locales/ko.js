@@ -1,6 +1,7 @@
 // 한국어
 export default {
   "bible": "성경",
+  "chat": "채팅",
   "materials": "라이브러리",
   "search": "검색",
   "settings": "설정",

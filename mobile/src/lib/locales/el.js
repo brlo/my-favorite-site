@@ -1,6 +1,7 @@
 // Ελληνικά
 export default {
   "bible": "Αγία Γραφή",
+  "chat": "Συνομιλία",
   "materials": "Βιβλιοθήκη",
   "search": "Αναζήτηση",
   "settings": "Ρυθμίσεις",

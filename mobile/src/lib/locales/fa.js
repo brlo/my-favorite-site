@@ -1,6 +1,7 @@
 // فارسی
 export default {
   "bible": "کتاب مقدس",
+  "chat": "گفتگو",
   "materials": "کتابخانه",
   "search": "جستجو",
   "settings": "تنظیمات",

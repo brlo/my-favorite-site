@@ -1,6 +1,7 @@
 // Kiswahili
 export default {
   "bible": "Biblia",
+  "chat": "Gumzo",
   "materials": "Maktaba",
   "search": "Tafuta",
   "settings": "Mipangilio",

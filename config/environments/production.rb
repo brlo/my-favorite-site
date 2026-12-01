@@ -55,7 +55,19 @@ Rails.application.configure do
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
   # config.action_cable.url = "wss://example.com/cable"
-  # config.action_cable.allowed_request_origins = [ "http://example.com", /http:\/\/example.*/ ]
+  #
+  # Мобильное приложение Capacitor живёт на https://localhost; через шлюз
+  # и по IP приходят собственные Origin. Сам чат из приложения пускается
+  # только по тикету (ApplicationCable::Connection), но handshake ActionCable
+  # должен пропустить эти Origin.
+  config.action_cable.allowed_request_origins = [
+    'https://localhost',
+    'capacitor://localhost',
+    'https://bibleox.com',
+    'https://in.bibleox.com',
+    'https://5.253.30.241',
+    'https://cdn.bibleox.com'
+  ]
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # config.force_ssl = true

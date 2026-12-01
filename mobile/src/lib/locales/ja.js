@@ -1,6 +1,7 @@
 // 日本語
 export default {
   "bible": "聖書",
+  "chat": "チャット",
   "materials": "ライブラリ",
   "search": "検索",
   "settings": "設定",

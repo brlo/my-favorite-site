@@ -1,6 +1,7 @@
 // Հայերեն
 export default {
   "bible": "Աստվածաշունչ",
+  "chat": "Զրուցարան",
   "materials": "Գրադարան",
   "search": "Որոնում",
   "settings": "Կարգավորումներ",

@@ -1,6 +1,7 @@
 // RU
 export default {
   "bible": "Библия",
+  "chat": "Чат",
   "materials": "Материалы",
   "search": "Поиск",
   "settings": "Настройки",

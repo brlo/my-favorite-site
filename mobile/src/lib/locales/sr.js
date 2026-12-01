@@ -1,6 +1,7 @@
 // Српски
 export default {
   "bible": "Библија",
+  "chat": "Ћаскање",
   "materials": "Библиотека",
   "search": "Претрага",
   "settings": "Подешавања",

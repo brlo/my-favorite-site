@@ -1,6 +1,7 @@
 // Tiếng Việt
 export default {
   "bible": "Kinh Thánh",
+  "chat": "Trò chuyện",
   "materials": "Thư viện",
   "search": "Tìm kiếm",
   "settings": "Cài đặt",

@@ -93,6 +93,8 @@ async function probeBigFile(base, timeout) {
 // Отвечает ли адрес и идут ли по нему данные. Нативный запрос — без CORS.
 export async function probeBase(base, timeout = PROBE_TIMEOUT) {
   if (!online.value) return false
+  // Пустая база — dev-сборка через прокси Vite: маршрут всегда текущий.
+  if (!base) return true
   try {
     const bySize = await probeBigFile(base, timeout)
     if (bySize !== null) return bySize
@@ -132,7 +134,7 @@ async function pickOtherRoute() {
 // Пока сидим на шлюзе, изредка проверяем основной адрес: если доступ
 // вернулся, лучше ходить напрямую — быстрее и без посредника.
 function maybeBackToDirect() {
-  if (route.id === 'direct') return
+  if (!API_BASE || route.id === 'direct') return
   if (Date.now() - lastDirectCheck < RECHECK_MS) return
   lastDirectCheck = Date.now()
   probeBase(API_BASE).then((ok) => {
@@ -143,6 +145,7 @@ function maybeBackToDirect() {
 // До первого запроса проверяем сохранённый маршрут и при необходимости
 // переключаемся. Дальше в рамках сессии проверка не повторяется.
 async function ensureRoute() {
+  if (!API_BASE) { confirmed = true; return }
   if (confirmed) {
     maybeBackToDirect()
     return
@@ -241,6 +244,64 @@ export async function postJSON(path, data) {
     if (!r.ok) throw httpError(r.status)
     return r.json().catch(() => null)
   })
+}
+
+// Ошибка API с телом ответа: чату нужны code и retry_after,
+// а не только HTTP-статус.
+export class ApiError extends Error {
+  constructor(status, data, message) {
+    super(message || data?.error || `HTTP ${status}`)
+    this.status = status
+    this.data = data
+    this.code = data?.code
+  }
+}
+
+function parseMaybeJSON(value) {
+  if (value == null || value === '') return null
+  try { return JSON.parse(value) } catch { return value }
+}
+
+// Универсальный JSON-запрос: нужен чату (PATCH/DELETE, свои заголовки,
+// чтение тела ошибки). failover: false — для записи, чтобы не продублировать
+// сообщение при переключении маршрута после потерянного ответа.
+export async function apiRequest(method, path, { params, data, headers = {}, failover = true, timeout = 60000 } = {}) {
+  if (!online.value) throw new OfflineError()
+  const run = async () => {
+    let status
+    let body
+    if (isNative) {
+      const r = await CapacitorHttp.request({
+        method: method.toUpperCase(),
+        url: `${route.base}${path}`,
+        params: params ? Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) : undefined,
+        headers: {
+          ...(data !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(USER_AGENT ? { 'User-Agent': USER_AGENT } : {}),
+          ...headers,
+        },
+        data: data === undefined ? undefined : data,
+        connectTimeout: 15000,
+        readTimeout: timeout,
+      })
+      status = r.status
+      body = typeof r.data === 'string' ? parseMaybeJSON(r.data) : r.data
+    } else {
+      const r = await fetch(buildUrl(path, params), {
+        method: method.toUpperCase(),
+        headers: {
+          ...(data !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...headers,
+        },
+        body: data === undefined ? undefined : JSON.stringify(data),
+      })
+      status = r.status
+      body = await r.json().catch(() => null)
+    }
+    if (status < 200 || status >= 300) throw new ApiError(status, body)
+    return body
+  }
+  return failover ? withFailover(run) : run()
 }
 
 function base64ToBytes(b64) {

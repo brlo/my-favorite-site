@@ -150,7 +150,7 @@ module Chat
         return render_json_error(:too_many_requests, status: :too_many_requests)
       end
 
-      html = translate_once(@message, to)
+      html = Chat::MessageTranslation.call(@message, to: to)
       render json: { id: @message.id, lang: to, html: html }
     rescue Chat::Translator::Error => e
       Rails.logger.warn("[chat] translate failed: #{e.message}")
@@ -170,40 +170,6 @@ module Chat
 
       target = reply_to.member.staff? ? reply_to.recipient_member : reply_to.member
       target unless target.nil? || target.staff?
-    end
-
-    # Одновременные запросы одного перевода не должны дважды идти в Яндекс
-    def translate_once(message, to)
-      lock_key = "chat:tr:lock:#{message.id}:#{to}"
-      locked = ::RedisConnectionPool.set(lock_key, 1, nx: true, ex: 20)
-      unless locked
-        10.times do
-          sleep 0.5
-          cached = message.reload.cached_translation(to)
-          return cached if cached
-        end
-      end
-
-      version = message.edits_count
-      raw = Chat::Translator.translate_html(
-        message.body_html, from: message.lang, to: to, plain_text: message.body_text
-      )
-      html = sanitize_translation(raw)
-      message.store_translation!(to, html, version: version)
-      html
-    ensure
-      ::RedisConnectionPool.del(lock_key) if locked
-    end
-
-    # Ответ внешнего сервиса тоже чистим: разрешаем только те теги, что строит Chat::RichText
-    def sanitize_translation(html)
-      Sanitize.fragment(
-        html,
-        elements: %w[p blockquote br strong u s a],
-        attributes: { 'a' => %w[href] },
-        protocols: { 'a' => { 'href' => %w[http https] } },
-        add_attributes: { 'a' => { 'rel' => 'nofollow ugc noopener noreferrer', 'target' => '_blank' } }
-      )
     end
   end
 end

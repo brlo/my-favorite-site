@@ -1,6 +1,7 @@
 // Oʻzbekcha
 export default {
   "bible": "Muqaddas Kitob (Bibliya)",
+  "chat": "Chat",
   "materials": "Kutubxona",
   "search": "Qidiruv",
   "settings": "Sozlamalar",

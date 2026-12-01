@@ -1,6 +1,7 @@
 // 繁體中文
 export default {
   "bible": "聖經",
+  "chat": "聊天",
   "materials": "資料庫",
   "search": "搜尋",
   "settings": "設定",

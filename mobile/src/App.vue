@@ -80,7 +80,7 @@ onMounted(async () => {
         <button class="update-go" @click="openUpdate">{{ t('download') }}</button>
         <button class="update-close" @click="dismissUpdate" :aria-label="t('later')">×</button>
       </div>
-      <main class="main">
+      <main class="main" :class="{ 'main-chat': route.name === 'chat' }">
         <div v-if="fatal" class="note error">{{ t('error') }}: {{ fatal }}</div>
         <div v-else-if="!ready" class="note">{{ t('loading') }}</div>
         <router-view v-else :key="$route.path" />

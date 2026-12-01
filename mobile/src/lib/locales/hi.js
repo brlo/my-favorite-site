@@ -1,6 +1,7 @@
 // हिन्दी
 export default {
   "bible": "बाइबिल",
+  "chat": "चैट",
   "materials": "पुस्तकालय",
   "search": "खोज",
   "settings": "सेटिंग्स",

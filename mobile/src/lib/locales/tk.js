@@ -1,6 +1,7 @@
 // Türkmen dili
 export default {
   "bible": "Injil",
+  "chat": "Söhbet",
   "materials": "Kitaphana",
   "search": "Gözleg",
   "settings": "Sazlamalar",

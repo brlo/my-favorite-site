@@ -1,6 +1,7 @@
 // EN
 export default {
   "bible": "Bible",
+  "chat": "Chat",
   "materials": "Library",
   "search": "Search",
   "settings": "Settings",

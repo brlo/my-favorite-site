@@ -1,6 +1,7 @@
 // 简体中文
 export default {
   "bible": "圣经",
+  "chat": "聊天",
   "materials": "资料库",
   "search": "搜索",
   "settings": "设置",

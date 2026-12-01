@@ -1,6 +1,7 @@
 // Türkçe
 export default {
   "bible": "Kutsal Kitap",
+  "chat": "Sohbet",
   "materials": "Kütüphane",
   "search": "Arama",
   "settings": "Ayarlar",

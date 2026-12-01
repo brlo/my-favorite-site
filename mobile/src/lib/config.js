@@ -8,7 +8,8 @@ export const API_BASE = import.meta.env?.VITE_API_BASE ?? 'https://bibleox.com'
 // res.bibleox.com — под префиксом /__res.
 // В dev-сборке с явным VITE_API_BASE (телефон в той же wi-fi) шлюзы не нужны:
 // недоступный локальный сервер не должен уводить приложение на прод-шлюз.
-const IS_CUSTOM_BASE = !!import.meta.env?.VITE_API_BASE
+// Явно заданный VITE_API_BASE (в том числе пустой для dev-прокси) отключает шлюзы.
+const IS_CUSTOM_BASE = import.meta.env?.VITE_API_BASE !== undefined
 
 export const GATEWAYS = IS_CUSTOM_BASE ? [] : [
   // Шлюз в Индии: свой IP и свой сертификат, не зависит от Cloudflare.

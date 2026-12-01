@@ -18,6 +18,7 @@
 | перевести цитаты отцов | `docs/quotes-quality.md` + конвенции языка (например, `docs/english-quotes-project.md`) |
 | современные диспуты с протестантами | `docs/disputes-translations.md` |
 | выпустить APK | скилл `mobile-release`, детали — `docs/mobile-release.md` |
+| чат: API, комнаты, WebSocket, приложение | `docs/chat.md` |
 | статистика посещений | `docs/page-visits.md` |
 | деплой | `AGENTS.md` (раздел «Прод и деплой»), замок — в самом `bin/bib_deploy.sh` |
 
@@ -56,6 +57,7 @@
 | `quotes-section.md` | канон | перенос раздела «Библейские цитаты» на новый язык: `q_build`, подводные камни Библий |
 | `quotes-quality.md` | канон | приёмка партии цитат: паритет с русским эталоном, `q_parity`, ревью |
 | `disputes-translations.md` | канон | современные диспуты с протестантами, глоссарий EN |
+| `chat.md` | канон | чат: комнаты, гостевой токен, JSON API, WebSocket, экран в приложении |
 | `mobile-i18n.md` | канон | языки интерфейса приложения, выбор при первом запуске, RTL |
 | `mobile-release.md` | канон | выпуск Android-приложения: версии, сборка, выкладка |
 | `page-visits.md` | канон | статистика посещений: `BotDetector`, счётчики в Redis, сводка `/admin` |

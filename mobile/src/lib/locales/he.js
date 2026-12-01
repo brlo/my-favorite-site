@@ -1,6 +1,7 @@
 // עברית
 export default {
   "bible": "כִּתבֵי הַקוֹדֶשׁ",
+  "chat": "צ׳אט",
   "materials": "ספרייה",
   "search": "חיפוש",
   "settings": "הגדרות",

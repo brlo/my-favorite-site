@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -129,12 +129,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
     t.index ["message_id", "member_id", "emoji"], name: "index_chat_reactions_on_message_id_and_member_id_and_emoji", unique: true
   end
 
+  create_table "chat_reads", force: :cascade do |t|
+    t.bigint "member_id", null: false
+    t.bigint "room_id", null: false
+    t.bigint "last_read_message_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id", "room_id"], name: "index_chat_reads_on_member_id_and_room_id", unique: true
+    t.index ["room_id"], name: "index_chat_reads_on_room_id"
+  end
+
   create_table "chat_rooms", force: :cascade do |t|
     t.string "slug", null: false
     t.string "title"
     t.jsonb "settings", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "titles", default: {}, null: false
     t.index ["slug"], name: "index_chat_rooms_on_slug", unique: true
   end
 
@@ -439,6 +450,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
   add_foreign_key "chat_messages", "chat_rooms", column: "room_id"
   add_foreign_key "chat_reactions", "chat_members", column: "member_id", on_delete: :cascade
   add_foreign_key "chat_reactions", "chat_messages", column: "message_id", on_delete: :cascade
+  add_foreign_key "chat_reads", "chat_members", column: "member_id"
+  add_foreign_key "chat_reads", "chat_rooms", column: "room_id"
   add_foreign_key "page_paragraphs", "pages"
   add_foreign_key "page_reactions", "pages"
   add_foreign_key "pages", "pages", column: "parent_id"

@@ -15,6 +15,7 @@ export default defineConfig({
     port: 5174,
     proxy: {
       '/api/': { target: backend, changeOrigin: true },
+      '/cable': { target: backend, changeOrigin: true, ws: true },
       '^/s/': { target: backend, changeOrigin: true },
     },
   },

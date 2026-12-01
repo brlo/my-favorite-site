@@ -83,16 +83,24 @@ module Chat
 
     def personal_stream = "chat:member:#{id}"
 
-    # Непрочитанные сообщения в общем чате: всё, что появилось после last_read_message_id
-    # (и после создания участника), видно этому участнику, опубликовано и написано не им.
+    # Непрочитанные сообщения в комнате: всё, что появилось после отметки
+    # «прочитано» (и после создания участника), видно этому участнику,
+    # опубликовано и написано не им.
     # replies — сколько из них являются ответом лично ему или ответом на его сообщение.
-    def unread_summary
-      room = ::Chat::Room.find_by(slug: ::Chat::DEFAULT_ROOM_SLUG)
+    def unread_summary(room: nil)
+      room ||= ::Chat::Room.find_by(slug: ::Chat::DEFAULT_ROOM_SLUG)
       return { count: 0, replies: 0 } unless room
+
+      last_read = ::Chat::Read.last_read_id(self, room)
+      # Пока для участника нет строки в chat_reads, в общей комнате работает
+      # старый счётчик (он же переносится миграцией).
+      if last_read.zero? && room.slug == ::Chat::DEFAULT_ROOM_SLUG
+        last_read = last_read_message_id.to_i
+      end
 
       scope = room.messages.visible_to(self)
                   .where(kind: 'text', status: 'published')
-                  .where('chat_messages.id > ?', last_read_message_id.to_i)
+                  .where('chat_messages.id > ?', last_read)
                   .where('chat_messages.created_at >= ?', created_at)
                   .where.not(member_id: id)
 
@@ -109,12 +117,18 @@ module Chat
     end
 
     # Отметить прочитанным всё до указанного сообщения включительно. Назад не откатываем.
-    def mark_chat_read!(upto_id)
-      value = upto_id.to_i
-      return false if value <= last_read_message_id.to_i
+    # Состояние хранится по комнатам; для общей комнаты дублируем в старую колонку,
+    # пока на неё смотрит веб-интерфейс.
+    def mark_chat_read!(upto_id, room: nil)
+      room ||= ::Chat::Room.find_by(slug: ::Chat::DEFAULT_ROOM_SLUG)
+      return false unless room
 
-      update_column(:last_read_message_id, value)
-      true
+      value = upto_id.to_i
+      changed = ::Chat::Read.mark!(self, room, value)
+      if room.slug == ::Chat::DEFAULT_ROOM_SLUG && value > last_read_message_id.to_i
+        update_column(:last_read_message_id, value)
+      end
+      changed
     end
 
     def flag

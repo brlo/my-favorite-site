@@ -1,6 +1,7 @@
 // العربية
 export default {
   "bible": "الكتاب المقدس",
+  "chat": "الدردشة",
   "materials": "المكتبة",
   "search": "بحث",
   "settings": "إعدادات",

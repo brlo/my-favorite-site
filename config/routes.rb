@@ -20,6 +20,24 @@ Rails.application.routes.draw do
     post 'reading', to: 'readings#create'
   end
 
+  # Чат из мобильного приложения (JSON, без локали в адресе).
+  # Авторизация — токен устройства X-Chat-Token, не куки сайта.
+  scope '/api/chat', module: 'api/chat', defaults: { format: :json } do
+    post 'session', to: 'sessions#create'
+    get 'i18n', to: 'i18n#show'
+    get 'rooms', to: 'rooms#index'
+    post 'rooms/:slug/read', to: 'rooms#read'
+    get 'rooms/:slug/messages', to: 'messages#index'
+    post 'rooms/:slug/messages', to: 'messages#create'
+    get 'unread', to: 'unread#show'
+    post 'cable_ticket', to: 'cable_tickets#create'
+    patch 'messages/:id', to: 'messages#update'
+    delete 'messages/:id', to: 'messages#destroy'
+    post 'messages/:id/react', to: 'messages#react'
+    post 'messages/:id/approve', to: 'messages#approve'
+    post 'messages/:id/translate', to: 'messages#translate'
+  end
+
   # Админка (без локали в адресе, интерфейс только на русском)
   namespace :admin do
     root 'dashboard#show'

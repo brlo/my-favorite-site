@@ -1,6 +1,7 @@
 // Latina
 export default {
   "bible": "Biblia",
+  "chat": "Colloquium",
   "materials": "Bibliotheca",
   "search": "Quaerere",
   "settings": "Optiones",

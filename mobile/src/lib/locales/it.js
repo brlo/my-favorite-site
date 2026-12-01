@@ -1,6 +1,7 @@
 // Italiano
 export default {
   "bible": "Bibbia",
+  "chat": "Chat",
   "materials": "Biblioteca",
   "search": "Ricerca",
   "settings": "Impostazioni",
