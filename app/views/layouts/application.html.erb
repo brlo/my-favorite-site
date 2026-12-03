@@ -283,6 +283,7 @@
         <div class="footer-meta">
           <span>2022-<%= Date.today.strftime('%Y') %> <%= I18n.t('years_from') %> ·</span>
           <span><%= ::I18n.t('about_site_short') %></span>
+          <a class="footer-meta__link" href="<%= my_link_to('/terms/') %>"><%= I18n.t('terms_link') %></a>
         </div>
       </div>
     </footer>

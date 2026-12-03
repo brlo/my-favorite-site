@@ -133,6 +133,14 @@ class PagesController < ApplicationController
     @canonical_url = build_canonical_url('/about/')
   end
 
+  # Условия использования: страница нужна и людям, и краулерам — на неё ссылаются
+  # robots.txt, llms.txt и заголовок Link: rel="license" на главах Библии.
+  def terms
+    @page_title = I18n.t('terms_page_title')
+    @meta_description = I18n.t('terms_page_description')
+    @canonical_url = build_canonical_url('/terms/')
+  end
+
   def app
     @page_title = I18n.t('app_page_title')
     @meta_description = I18n.t('app_page_description')

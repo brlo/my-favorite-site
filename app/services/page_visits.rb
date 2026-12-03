@@ -33,6 +33,21 @@ class PageVisits
   # повторный заход с того же IP в течение 12 часов счётчик не двигает.
   BIBLE_VISIT_MARKER_TTL = 12 * 60 * 60
 
+  # Сессия страницы главы: пока с этой пары «IP + перевод + книга» не пришло
+  # BIBLE_SESSION_BEATS heartbeat'ов, читателем не считаем. Робот открывает главу,
+  # присылает один сигнал и уходит; человек (или приложение) подтверждает чтение
+  # каждые 45 секунд, поэтому второй сигнал приходит уже через минуту.
+  BIBLE_SESSION_TTL = 10 * 60
+  BIBLE_SESSION_BEATS = 2
+
+  # Автоматика (флоты с браузерным UA, см. ReaderQuality) считается отдельно,
+  # чтобы не мешаться с людьми: f-vis — просмотры, fb-vis — «читатели»,
+  # fbtop — читатели по переводам, flangs — языки интерфейса.
+  FARM_VISITS_PREFIX = 'f-vis'.freeze
+  FARM_READERS_PREFIX = 'fb-vis'.freeze
+  FARM_BIBLE_DAY_PREFIX = 'fbtop'.freeze
+  FARM_LANGS_PREFIX = 'flangs'.freeze
+
   # total_readers — сколько разных читателей сейчас на сайте,
   # pages — [[page_id, читателей], ...] по убыванию,
   # bibles — [[код перевода, код книги, читателей], ...] по убыванию,
@@ -44,8 +59,15 @@ class PageVisits
     # и счётчик просмотров статьи. Сюда попадают только запросы от браузеров,
     # исполнивших JS, — скрейперы, тянущие голый HTML, статистику не двигают.
     def beacon_visit(page_id:, browser:, ip:, lang:)
-      day_visit(browser: browser, ip: ip, lang: lang)
-      return if page_id.to_i <= 0 || BotDetector.bot?(browser)
+      bot = BotDetector.bot?(browser)
+      # паспорт UA копим по всем живым клиентам: так флот с одним UA на десятки
+      # IP виден ещё до того, как пришёл его первый heartbeat
+      ::ReaderQuality.register_ua(browser&.ua, ip: ip) unless bot
+
+      day_visit(browser: browser, ip: ip, lang: lang, bot: bot)
+      return if page_id.to_i <= 0 || bot
+      # флот не должен попадать ни в «Читают сейчас», ни в счётчики статей
+      return if ::ReaderQuality.farm_ua?(browser&.ua)
 
       register_visit(page_id, user_ip: ip)
       touch_reading(page_id, ip: ip)
@@ -53,13 +75,18 @@ class PageVisits
 
     # увеличить счётчики дневной посещаемости (вызывается из JS-маячка)
     # browser — объект Browser (гем browser), ip — адрес клиента, lang — локаль интерфейса
-    def day_visit browser: nil, ip: nil, lang: nil
+    # bot — заранее вычисленный вердикт BotDetector, чтобы не проверять UA дважды
+    def day_visit browser: nil, ip: nil, lang: nil, bot: nil
       day = Date.today.to_s
       ip_count = incr_ip(day, ip)
+      bot = BotDetector.bot?(browser) if bot.nil?
 
-      if BotDetector.bot?(browser)
+      if bot
         prefix = 'b-'
         hincr("bots#{day}", BotDetector.bot_name(browser) || 'другие')
+      elsif ::ReaderQuality.farm_ua?(browser&.ua)
+        # флот в общие счётчики людей не пускаем, но показываем отдельной строкой
+        return register_farm_visit(day, lang)
       else
         # все не-боты попадают в топ IP (в том числе подозрительные)
         if ip.present?
@@ -104,7 +131,8 @@ class PageVisits
         'Люди' => '',
         'Уникальные IP' => nil,
         'Подозрительные' => 's-',
-        'Поисковые боты' => 'b-'
+        'Поисковые боты' => 'b-',
+        'Автоматика' => 'f-'
       }.to_h do |name, prefix|
         values = if prefix.nil?
                    days.map { |day| ::RedisConnectionPool.pfcount("uip#{day}") }
@@ -173,17 +201,29 @@ class PageVisits
 
     # Отметка «читает главу Библии»: запоминаем книгу и язык перевода, без главы.
     # Здесь же считаем читателя перевода: тот же heartbeat, новых запросов не нужно.
-    def touch_bible_reading(book_code, ip:, content_lang: nil)
+    # ua и referer — для ReaderQuality: по ним видно флот, который исполняет JS.
+    def touch_bible_reading(book_code, ip:, content_lang: nil, ua: nil, referer: nil)
       book = book_code.to_s
       return unless ::BOOKS.key?(book)
 
       lang = bible_content_lang(content_lang)
-      register_bible_visit(lang, user_ip: ip)
+      # первый сигнал страницы только открывает сессию: робот, открывший главу
+      # и сразу ушедший, в читателях не появится
+      return unless reading_session?(lang, book, ip)
+
+      # автоматику не пускаем ни в «Читают сейчас», ни в счётчики переводов:
+      # её видно отдельной строкой в сводке
+      if ::ReaderQuality.farm?(ip: ip, ua: ua, referer: referer)
+        register_farm_bible_visit(lang)
+        return
+      end
+
       now = Time.now.to_f
       key = "#{BIBLE_MEMBER_PREFIX}#{lang}:#{book}"
       ::RedisConnectionPool.zremrangebyscore(READING_KEY, 0, now - READING_WINDOW)
       ::RedisConnectionPool.zadd(READING_KEY, now, reading_member(key, ip))
       ::RedisConnectionPool.expire(READING_KEY, READING_TTL)
+      register_bible_visit(lang, user_ip: ip)
     end
 
     # Читатель открыл главу перевода: увеличиваем счётчики один раз за 12 часов
@@ -199,6 +239,20 @@ class PageVisits
       ::RedisConnectionPool.setex(marker_key, BIBLE_VISIT_MARKER_TTL, nil)
       ::RedisConnectionPool.incr("#{BIBLE_VISITS_PREFIX}#{lang}")
       hincr("#{BIBLE_VISITS_DAY_PREFIX}#{Date.today}", lang)
+    end
+
+    # «Читатель»-автоматика: в счётчики людей не идёт, но виден отдельной строкой,
+    # чтобы рост волны был заметен в сводке
+    def register_farm_bible_visit(content_lang)
+      lang = content_lang.to_s
+      return unless ::BIB_LANG_TO_LOCALE.key?(lang)
+
+      day = Date.today.to_s
+      hincr("#{FARM_BIBLE_DAY_PREFIX}#{day}", lang)
+      key = "#{FARM_READERS_PREFIX}#{day}"
+      count = ::RedisConnectionPool.incr(key)
+      ::RedisConnectionPool.expire(key, TTL) if count == 1
+      count
     end
 
     # Читатель ушёл с главы Библии
@@ -245,6 +299,16 @@ class PageVisits
       ::BIB_LANG_TO_LOCALE.keys.to_h do |code|
         [code, per_day.map { |counts| counts[code].to_i }]
       end
+    end
+
+    # «Читатели»-автоматика за дату: {код перевода => сигналов}
+    def day_farm_bibles(date)
+      stat_hash("#{FARM_BIBLE_DAY_PREFIX}#{date}")
+    end
+
+    # Сколько «читательских» сигналов прислала автоматика за дату
+    def day_farm_count(date)
+      ::RedisConnectionPool.get("#{FARM_READERS_PREFIX}#{date}").to_i
     end
 
     # Кто читает сейчас: общее число читателей, топ страниц и книг Библии,
@@ -410,6 +474,27 @@ class PageVisits
         .sort_by { |code, count| [-count, code] }
         .first(READING_FLAGS_LIMIT)
         .map(&:first)
+    end
+
+    # Сессия страницы главы: считаем heartbeat'ы с пары «IP + перевод + книга»
+    # и пускаем дальше только со второго. Счётчик живёт BIBLE_SESSION_TTL после
+    # последнего сигнала, поэтому повторное открытие главы через полчаса снова
+    # начинает с одного.
+    def reading_session?(lang, book, ip)
+      session_key = "bs:#{lang}=#{ip}=#{book}"
+      beats = ::RedisConnectionPool.incr(session_key)
+      ::RedisConnectionPool.expire(session_key, BIBLE_SESSION_TTL)
+      beats >= BIBLE_SESSION_BEATS
+    end
+
+    # просмотр от автоматики: отдельный счётчик и языки, людей не трогаем
+    def register_farm_visit(day, lang)
+      hincr("#{FARM_LANGS_PREFIX}#{day}", lang.to_s.presence || '?') if lang.present?
+
+      key = "#{FARM_VISITS_PREFIX}#{day}"
+      count = ::RedisConnectionPool.incr(key)
+      ::RedisConnectionPool.expire(key, TTL) if count == 1
+      int_to_human_s(count)
     end
 
     # суточный счётчик запросов с IP

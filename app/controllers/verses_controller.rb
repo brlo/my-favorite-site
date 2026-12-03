@@ -227,6 +227,9 @@ class VersesController < ApplicationController
     @canonical_url = build_canonical_url("/#{@book_code}/#{@chapter}/")
     @breadcrumbs = chapter.breadcrumbs
     @meta_book_tags = chapter.meta_book_tags
+    # Условия использования текста: заголовок читают краулеры и ИИ-агенты,
+    # страница — /terms/ (см. public/llms.txt и public/robots.txt)
+    response.headers['Link'] = %(<https://bibleox.com/#{::I18n.locale}/terms/>; rel="license")
 
     respond_to do |format|
       format.html { render 'index' }

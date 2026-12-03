@@ -61,6 +61,10 @@ module Admin
     def prepare_bible_visits
       @bible_visits = ::PageVisits.bible_visits
       @bible_week_visits = ::PageVisits.week_bible_visits
+      # автоматика (флоты с браузерным UA) — отдельно от людей, чтобы рост волны
+      # был виден, но не портил счётчики читателей
+      @bible_farm_today = ::PageVisits.day_farm_bibles(Date.today)
+      @bible_farm_total = ::PageVisits.day_farm_count(Date.today)
     end
 
     # Страницы всех языков и книги Библии, которые читают прямо сейчас (общий Redis-ключ «reading»)

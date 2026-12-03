@@ -28,7 +28,8 @@ class ReadingsController < ApplicationController
     if params[:leave].present?
       ::PageVisits.clear_bible_reading(book, ip: request.ip, content_lang: params[:lang])
     elsif !::BotDetector.bot?(browser)
-      ::PageVisits.touch_bible_reading(book, ip: request.ip, content_lang: params[:lang])
+      ::PageVisits.touch_bible_reading(book, ip: request.ip, content_lang: params[:lang],
+                                       ua: request.user_agent, referer: request.referer)
     end
     head :ok
   end

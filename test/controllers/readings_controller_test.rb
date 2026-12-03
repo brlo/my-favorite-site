@@ -42,7 +42,12 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_empty PageVisits.reading_now.pages
   end
 
-  test 'heartbeat главы Библии отмечает книгу без главы' do
+  test 'heartbeat главы Библии отмечает книгу без главы со второго сигнала' do
+    post '/reading', params: {book: 'gen', t: PageVisits.bible_visit_token('gen')},
+                     headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    assert_response :ok
+    assert_empty PageVisits.reading_now.bibles, 'один сигнал только открывает сессию'
+
     post '/reading', params: {book: 'gen', t: PageVisits.bible_visit_token('gen')},
                      headers: {'HTTP_USER_AGENT' => CHROME_UA}
 
@@ -53,16 +58,20 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'heartbeat главы Библии сохраняет язык перевода' do
-    post '/reading', params: {book: 'gen', lang: 'eng-nkjv', t: PageVisits.bible_visit_token('gen')},
-                     headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    2.times do
+      post '/reading', params: {book: 'gen', lang: 'eng-nkjv', t: PageVisits.bible_visit_token('gen')},
+                       headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    end
 
     assert_response :ok
     assert_equal [['eng-nkjv', 'gen', 1]], PageVisits.reading_now.bibles
   end
 
   test 'heartbeat главы Библии считает читателя перевода, а бот — нет' do
-    post '/reading', params: {book: 'gen', lang: 'eng-nkjv', t: PageVisits.bible_visit_token('gen')},
-                     headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    2.times do
+      post '/reading', params: {book: 'gen', lang: 'eng-nkjv', t: PageVisits.bible_visit_token('gen')},
+                       headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    end
     assert_equal '1', PageVisits.bible_translation_count('eng-nkjv')
 
     post '/reading', params: {book: 'gen', lang: 'ru', t: PageVisits.bible_visit_token('gen')},
@@ -79,8 +88,10 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'leave снимает отметку чтения книги' do
-    post '/reading', params: {book: 'gen', t: PageVisits.bible_visit_token('gen')},
-                     headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    2.times do
+      post '/reading', params: {book: 'gen', t: PageVisits.bible_visit_token('gen')},
+                       headers: {'HTTP_USER_AGENT' => CHROME_UA}
+    end
     assert_equal [['ru', 'gen', 1]], PageVisits.reading_now.bibles
 
     post '/reading', params: {book: 'gen', t: PageVisits.bible_visit_token('gen'), leave: '1'},
@@ -93,7 +104,9 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
 
   def clean_reading
     keys = ::RedisConnectionPool.pool.with do |redis|
-      redis.keys('vis:b:*') + redis.keys('bvis:*') + redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{Date.today}")
+      redis.keys('vis:b:*') + redis.keys('bvis:*') + redis.keys('bs:*') + redis.keys('brs:*') +
+        redis.keys('uaf*') + redis.keys('fb-vis*') + redis.keys('fbtop*') +
+        redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{Date.today}")
     end
     keys << ::PageVisits::READING_KEY
     ::RedisConnectionPool.del(keys)

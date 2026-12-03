@@ -1097,3 +1097,14 @@ html:lang(zh-Hant) body {
 .night-mode .footer-link:focus-visible { color: #c8cdd6; background: #3a4150; }
 .night-mode .footer-link + .footer-link { border-left-color: #4b5361; }
 .night-mode .footer-meta { color: #7f8794; }
+
+/* Ссылка на условия использования в нижней строке футера */
+.footer-meta__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c3bda9;
+}
+.footer-meta__link:hover,
+.footer-meta__link:focus-visible { color: #3d4a2f; }
+.night-mode .footer-meta__link:hover,
+.night-mode .footer-meta__link:focus-visible { color: #c8cdd6; }

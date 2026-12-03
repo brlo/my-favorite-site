@@ -301,6 +301,7 @@ module AdminHelper
     'Уникальные IP' => '#4a86c5',
     'Подозрительные' => '#c8823c',
     'Поисковые боты' => '#8a8f98',
+    'Автоматика' => '#b25858',
   }.freeze
 
   def admin_visit_chart_color(name)

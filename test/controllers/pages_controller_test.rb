@@ -21,6 +21,22 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select 'footer a[href="/ru/app/"]', count: 1
   end
 
+  # --- условия использования ---
+
+  test "terms page lists attribution and bulk-copy rules" do
+    get '/ru/terms'
+    assert_response :success
+    assert_select 'h1', text: I18n.t('terms_page_title', locale: :ru)
+    assert_includes response.body, 'https://bibleox.com/ru/terms/'
+    assert_select 'footer .footer-meta a[href="/ru/terms/"]', count: 1
+  end
+
+  test "terms page falls back to English for other interface languages" do
+    get '/de/terms'
+    assert_response :success
+    assert_select 'h1', text: 'Terms of use'
+  end
+
   # --- страница нотного редактора «Псалом» ---
 
   test "psalom page offers the editor and the Android APK" do

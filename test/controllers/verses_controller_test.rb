@@ -22,6 +22,13 @@ class VersesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, %(data-reading-token="#{::PageVisits.bible_visit_token('gen')}")
   end
 
+  test "chapter page points crawlers to the terms of use" do
+    get '/ru/ru/gen/1/'
+    assert_response :success
+    # Rails добавляет в тот же заголовок preload ассетов — проверяем свою часть
+    assert_includes response.headers['Link'], '<https://bibleox.com/ru/terms/>; rel="license"'
+  end
+
   test "chapter page of an empty chapter still renders" do
     get '/ru/ru/ish/2/'
     assert_response :success

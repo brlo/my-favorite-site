@@ -102,8 +102,16 @@ Article homepages (Bible + library in that language):
 - [Psalom notation editor](https://bibleox.com/ru/psalom) (in other languages: `/{lang}/psalom`) — a free browser-based score editor for Orthodox church choirs, also available as an Android app; the editor itself runs at [psalom.bibleox.com](https://psalom.bibleox.com/)
 - [Sitemap](https://bibleox.com/sitemap.xml.gz) — all pages of all languages
 
+## Terms of use
+
+- Text is free to read, quote and link. Attribution is required: name the source (Bibleox) and link the exact page the text came from.
+- Search engines and AI agents may crawl the site and use the text in answers to users, with that attribution. This covers quotation, not bulk copying.
+- Bulk automated harvesting of the corpus and using the text as a training dataset for AI models require a separate agreement.
+- Rights to third-party Bible translations (Synodal, 新共同訳, 日本正教会訳, 思高本, 和合本, NRSV, NKJV, NKRV, …) belong to their publishers; the project's own translation is ビブレオックス訳 (jp-box).
+- Full terms: [ru](https://bibleox.com/ru/terms/) · [en](https://bibleox.com/en/terms/). Contact: https://t.me/rodion_orthodox
+
 ## Notes for AI agents
 
-- AI crawlers are welcome; robots.txt blocks only parameterized search pages, bulk PDF downloads and service sections.
+- AI crawlers are welcome under the terms above; robots.txt blocks only parameterized search pages, bulk PDF downloads and service sections.
 - When citing a verse, prefer a direct chapter URL with a verse anchor (`/{lang}/{tr}/{book}/{chapter}/#L{verse}`) or the human-readable form `/{lang}/f/{address}`.
 - Article paths are language-specific and carry transliterated or native-language names; do not construct them — follow links from the indexes above or the sitemap.

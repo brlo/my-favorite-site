@@ -22,8 +22,8 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     get '/admin'
     assert_response :success
 
-    # четыре недельные карточки, три сравнительные (боты, языки, IP)
-    assert_select '.dash-stat', count: 7
+    # пять недельных карточек (включая «Автоматику»), три сравнительные (боты, языки, IP)
+    assert_select '.dash-stat', count: 8
     assert_match(/Подозрительные/, response.body)
     assert_match(/Уникальные IP/, response.body)
 
@@ -48,11 +48,11 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     get '/admin'
     assert_response :success
 
-    assert_select '#week-visits .dash-visits-chart', count: 4
-    assert_select '#week-visits .dash-visits-chart__bar', count: 28
-    assert_select '#week-visits .dash-visits-chart__day', count: 28
+    assert_select '#week-visits .dash-visits-chart', count: 5
+    assert_select '#week-visits .dash-visits-chart__bar', count: 35
+    assert_select '#week-visits .dash-visits-chart__day', count: 35
     # в каждой карточке последний, сегодняшний столбик выделен
-    assert_select '#week-visits .dash-visits-chart__day.is-today', count: 4
+    assert_select '#week-visits .dash-visits-chart__day.is-today', count: 5
 
     cards = css_select('#week-visits .dash-visits-chart')
     people = cards.first
@@ -238,7 +238,7 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     PageVisits.touch_reading(en.id, ip: '10.0.8.3')
     PageVisits.touch_reading(draft.id, ip: '10.0.8.4')
     PageVisits.touch_reading(list.id, ip: '10.0.8.5')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.8.6')
+    2.times { PageVisits.touch_bible_reading('gen', ip: '10.0.8.6') }
 
     get '/admin'
     assert_response :success
@@ -282,9 +282,9 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'переводы Библии показаны на общем недельном графике с легендой' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.8.20', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.8.21', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.8.22', content_lang: 'ru')
+    2.times { PageVisits.touch_bible_reading('gen', ip: '10.0.8.20', content_lang: 'eng-nkjv') }
+    2.times { PageVisits.touch_bible_reading('gen', ip: '10.0.8.21', content_lang: 'eng-nkjv') }
+    2.times { PageVisits.touch_bible_reading('gen', ip: '10.0.8.22', content_lang: 'ru') }
     # вчерашние читатели: дневной топ переводов пишется напрямую
     ::RedisConnectionPool.hincrby("btop#{@yday}", 'ru', 5)
 

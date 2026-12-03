@@ -234,8 +234,11 @@ class Api::OfflineControllerTest < ActionDispatch::IntegrationTest
   test 'heartbeat главы Библии ставит и снимает отметку книги' do
     token = ::PageVisits.bible_visit_token('gen')
 
-    post '/api/offline/reading', params: {book: 'gen', lang: 'eng-nkjv', t: token}, as: :json,
-                                 headers: {'REMOTE_ADDR' => IP_TWO, 'HTTP_USER_AGENT' => CHROME_UA}
+    # читателем становится со второго сигнала (см. PageVisits::BIBLE_SESSION_BEATS)
+    2.times do
+      post '/api/offline/reading', params: {book: 'gen', lang: 'eng-nkjv', t: token}, as: :json,
+                                   headers: {'REMOTE_ADDR' => IP_TWO, 'HTTP_USER_AGENT' => CHROME_UA}
+    end
     assert_response :success
     assert_equal [['eng-nkjv', 'gen', 1]], ::PageVisits.reading_now.bibles
 

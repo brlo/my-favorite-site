@@ -26,7 +26,8 @@ module Api
       if params[:leave].present?
         ::PageVisits.clear_bible_reading(book, ip: request.ip, content_lang: params[:lang])
       elsif !::BotDetector.bot?(Browser.new(request.user_agent))
-        ::PageVisits.touch_bible_reading(book, ip: request.ip, content_lang: params[:lang])
+        ::PageVisits.touch_bible_reading(book, ip: request.ip, content_lang: params[:lang],
+                                         ua: request.user_agent, referer: request.referer)
       end
       head :ok
     end

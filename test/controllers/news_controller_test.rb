@@ -158,7 +158,7 @@ class NewsControllerTest < ActionDispatch::IntegrationTest
     en_page = create_page(is_published: true, title: 'English page', path: 'reading_en', lang: 'en')
     PageVisits.touch_reading(ru_page.id, ip: '10.0.9.4')
     PageVisits.touch_reading(en_page.id, ip: '10.0.9.5')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.9.6', content_lang: 'eng-nkjv')
+    2.times { PageVisits.touch_bible_reading('gen', ip: '10.0.9.6', content_lang: 'eng-nkjv') }
 
     get '/ru/news'
     assert_response :success

@@ -12,3 +12,8 @@ Disallow: /admin
 Disallow: /api/offline
 
 Sitemap: https://bibleox.com/sitemap.xml.gz
+
+# Условия использования: https://bibleox.com/ru/terms/
+# Читать и цитировать можно с указанием источника и ссылкой на страницу.
+# Массовая автоматическая выгрузка корпуса и использование текста для обучения
+# моделей — только по договорённости: https://t.me/rodion_orthodox

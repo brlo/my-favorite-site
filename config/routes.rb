@@ -252,6 +252,9 @@ Rails.application.routes.draw do
 
     get '/about', to: 'pages#about'
 
+    # Условия использования текста: атрибуция, правила для краулеров и ИИ-агентов
+    get '/terms', to: 'pages#terms', as: :terms
+
     # Страница Android-приложения: APK и RuStore
     get '/app', to: 'pages#app', as: :android_app
 

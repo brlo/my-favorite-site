@@ -2,6 +2,8 @@ require 'test_helper'
 
 class PageVisitsTest < ActiveSupport::TestCase
   CHROME = Browser.new('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36')
+  # UA флота из логов: один и тот же стринг с сотен IP (см. ReaderQuality)
+  FLEET_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36'
   GPTBOT = Browser.new('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +https://openai.com/gptbot)')
 
   setup do
@@ -158,9 +160,9 @@ class PageVisitsTest < ActiveSupport::TestCase
   end
 
   test 'чтение книг Библии считается без главы' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.1')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.2')
-    PageVisits.touch_bible_reading('in', ip: '10.0.4.1')
+    beat('gen', '10.0.4.1')
+    beat('gen', '10.0.4.2')
+    beat('in', '10.0.4.1')
 
     reading = PageVisits.reading_now
 
@@ -176,7 +178,7 @@ class PageVisitsTest < ActiveSupport::TestCase
     }
     stubbing(::IpCountry, :country_for, ->(ip) { countries[ip] }) do
       countries.each_key { |ip| PageVisits.touch_reading(42, ip: ip) }
-      PageVisits.touch_bible_reading('gen', ip: '10.0.7.2', content_lang: 'ru')
+      beat('gen', '10.0.7.2', 'ru')
     end
 
     reading = PageVisits.reading_now
@@ -188,12 +190,12 @@ class PageVisitsTest < ActiveSupport::TestCase
   end
 
   test 'heartbeat главы считает читателей перевода с защитой от повторов' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.5.1', content_lang: 'eng-nkjv')
+    beat('gen', '10.0.5.1', 'eng-nkjv')
     # тот же читатель в другой книге того же перевода — не второй
-    PageVisits.touch_bible_reading('in', ip: '10.0.5.1', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.5.2', content_lang: 'eng-nkjv')
+    beat('in', '10.0.5.1', 'eng-nkjv')
+    beat('gen', '10.0.5.2', 'eng-nkjv')
     # другой перевод того же читателя считается отдельно
-    PageVisits.touch_bible_reading('gen', ip: '10.0.5.1', content_lang: 'ru')
+    beat('gen', '10.0.5.1', 'ru')
 
     assert_equal '2', PageVisits.bible_translation_count('eng-nkjv')
     assert_equal '1', PageVisits.bible_translation_count('ru')
@@ -209,21 +211,21 @@ class PageVisitsTest < ActiveSupport::TestCase
   end
 
   test 'язык перевода сохраняется в отметке чтения книги' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.10', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.11', content_lang: 'ru')
+    beat('gen', '10.0.4.10', 'eng-nkjv')
+    beat('gen', '10.0.4.11', 'ru')
 
     assert_equal [['eng-nkjv', 'gen', 1], ['ru', 'gen', 1]], PageVisits.reading_now.bibles
   end
 
   test 'неизвестный язык перевода заменяется основным для интерфейса' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.12', content_lang: 'nope')
+    beat('gen', '10.0.4.12', 'nope')
 
     assert_equal [['ru', 'gen', 1]], PageVisits.reading_now.bibles
   end
 
   test 'один читатель статьи и Библии считается в общем счётчике один раз' do
     PageVisits.touch_reading(42, ip: '10.0.4.3')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.3')
+    beat('gen', '10.0.4.3')
 
     reading = PageVisits.reading_now
 
@@ -240,7 +242,7 @@ class PageVisitsTest < ActiveSupport::TestCase
   end
 
   test 'leave снимает отметку чтения книги' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.4.5')
+    beat('gen', '10.0.4.5')
     assert_equal [['ru', 'gen', 1]], PageVisits.reading_now.bibles
 
     PageVisits.clear_bible_reading('gen', ip: '10.0.4.5')
@@ -256,9 +258,9 @@ class PageVisitsTest < ActiveSupport::TestCase
   end
 
   test 'week_bible_visits раскладывает читателей переводов по дням недели' do
-    PageVisits.touch_bible_reading('gen', ip: '10.0.6.1', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.6.2', content_lang: 'eng-nkjv')
-    PageVisits.touch_bible_reading('gen', ip: '10.0.6.3', content_lang: 'ru')
+    beat('gen', '10.0.6.1', 'eng-nkjv')
+    beat('gen', '10.0.6.2', 'eng-nkjv')
+    beat('gen', '10.0.6.3', 'ru')
     ::RedisConnectionPool.hincrby("btop#{Date.yesterday}", 'ru', 4)
 
     week = PageVisits.week_bible_visits
@@ -269,7 +271,64 @@ class PageVisitsTest < ActiveSupport::TestCase
     assert_equal 7, week['jp-ni'].size
   end
 
+  test 'один heartbeat не делает читателем: робот открывает главу и уходит' do
+    PageVisits.touch_bible_reading('gen', ip: '10.0.8.1', content_lang: 'eng-nkjv')
+
+    assert_equal '0', PageVisits.bible_translation_count('eng-nkjv')
+    assert_empty PageVisits.day_top_bibles(@day)
+    assert_empty PageVisits.reading_now.bibles
+  end
+
+  test 'второй heartbeat той же страницы делает читателем' do
+    PageVisits.touch_bible_reading('gen', ip: '10.0.8.2', content_lang: 'eng-nkjv')
+    PageVisits.touch_bible_reading('gen', ip: '10.0.8.2', content_lang: 'eng-nkjv')
+
+    assert_equal '1', PageVisits.bible_translation_count('eng-nkjv')
+    assert_equal [['eng-nkjv', 'gen', 1]], PageVisits.reading_now.bibles
+    assert_empty PageVisits.day_farm_bibles(@day)
+  end
+
+  test 'флот с одним UA на десятки IP не считается людьми' do
+    mark_fleet_ua(FLEET_UA, '10.1.0')
+    assert ReaderQuality.farm_ua?(FLEET_UA)
+
+    PageVisits.beacon_visit(page_id: 0, browser: Browser.new(FLEET_UA), ip: '10.1.1.1', lang: :zh)
+
+    assert_equal '0', week_visits['Люди']
+    assert_equal '0', week_visits['Уникальные IP']
+    # просмотр ушёл в отдельный счётчик автоматики
+    assert_equal '1', week_visits['Автоматика']
+    assert_empty PageVisits.day_top_ips(@day)
+  end
+
+  test 'читатель-автоматика не двигает счётчик переводов и виден отдельно' do
+    mark_fleet_ua(FLEET_UA, '10.1.2')
+
+    beat('gen', '10.1.3.1', 'jp-box', ua: FLEET_UA)
+
+    assert_equal '0', PageVisits.bible_translation_count('jp-box')
+    assert_empty PageVisits.day_top_bibles(@day)
+    assert_empty PageVisits.reading_now.bibles
+    assert_equal({ 'jp-box' => 1 }, PageVisits.day_farm_bibles(@day))
+    assert_equal 1, PageVisits.day_farm_count(@day)
+  end
+
   private
+
+  # Два heartbeat'а страницы главы: с этого начинается читатель (см.
+  # PageVisits::BIBLE_SESSION_BEATS), один сигнал только открывает сессию.
+  def beat(book, ip, content_lang = nil, ua: nil)
+    2.times do
+      PageVisits.touch_bible_reading(book, ip: ip, content_lang: content_lang, ua: ua)
+    end
+  end
+
+  # помечает UA как флот: UA пришёл с UA_FARM_IPS разных адресов
+  def mark_fleet_ua(ua, prefix)
+    (1..ReaderQuality::UA_FARM_IPS).each do |i|
+      ReaderQuality.register_ua(ua, ip: "#{prefix}.#{i}")
+    end
+  end
 
   # значения строк сегодняшнего дня, ключи строками:
   # { 'Люди' => '5', 'Уникальные IP' => '5', ... }
@@ -286,6 +345,7 @@ class PageVisitsTest < ActiveSupport::TestCase
     keys << "vis:42" << "vis:42=10.0.2.1" << "vis:42=10.0.2.2" << "vis:42=10.0.2.3"
     keys << ::PageVisits::READING_KEY
     keys.concat(bible_stat_keys)
+    keys.concat(automation_keys)
     (0..2).each { |i| keys << "ipvis#{@day}:10.0.1.#{i}" }
     (1..3).each { |i| keys << "ipvis#{@day}:10.0.2.#{i}" }
     ::RedisConnectionPool.del(keys)
@@ -294,9 +354,17 @@ class PageVisitsTest < ActiveSupport::TestCase
   # счётчики переводов и метки «уже учтён»: их заводят все тесты с heartbeat'ом главы
   def bible_stat_keys
     ::RedisConnectionPool.pool.with do |redis|
-      redis.keys('vis:b:*') + redis.keys('bvis:*') +
+      redis.keys('vis:b:*') + redis.keys('bvis:*') + redis.keys('bs:*') +
         redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{@day}") +
         redis.keys("#{::PageVisits::BIBLE_VISITS_DAY_PREFIX}#{Date.yesterday}")
+    end
+  end
+
+  # ключи автоматики и «паспорта UA» из ReaderQuality
+  def automation_keys
+    ::RedisConnectionPool.pool.with do |redis|
+      redis.keys("brs:*") + redis.keys("uaf*") + redis.keys("f-vis*") +
+        redis.keys("fb-vis*") + redis.keys("fbtop*") + redis.keys("flangs*")
     end
   end
 end

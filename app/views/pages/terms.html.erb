@@ -1,0 +1,97 @@
+<% content_for(:head) do %>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="<%= @canonical_url %>"/>
+  <meta property="og:locale" content="<%= ::I18n.locale %>"/>
+<% end %>
+
+<% if I18n.locale.to_s == 'ru' %>
+  <h1>Условия использования текста</h1>
+
+  <p>Bibleox — некоммерческий православный проект. Текст Библии и статьи
+    библиотеки открыты для чтения, цитирования и ссылок. Ниже — что можно делать
+    без разрешения, а что требует договорённости.</p>
+
+  <h2>Можно без разрешения</h2>
+  <ul>
+    <li><strong>Читать и цитировать.</strong> Фрагменты текста, статей и переводов —
+      в проповедях, статьях, книгах, уроках, публикациях в соцсетях. Условие одно:
+      ссылка на страницу-источник.</li>
+    <li><strong>Давать ссылки.</strong> На главу, стих (<code>/ru/ru/in/3/#L16</code>)
+      или статью — свободно и без ограничений.</li>
+    <li><strong>Индексировать.</strong> Поисковым роботам и ИИ-агентам — обходить
+      страницы и использовать текст в ответах пользователям, если указан источник
+      (см. ниже). Это касается цитирования, а не массовой выгрузки.</li>
+  </ul>
+
+  <h2>Только с письменного разрешения</h2>
+  <ul>
+    <li><strong>Массовая выгрузка корпуса.</strong> Автоматическое скачивание глав,
+      томов и библиотеки целиком — сверх обычного обхода поисковым роботом.</li>
+    <li><strong>Обучение моделей.</strong> Использование текста сайта как датасета
+      для обучения или дообучения ИИ-моделей — по отдельному договору.</li>
+    <li><strong>Переиздание.</strong> Публикация переводов, библиотеки или их
+      значительных частей под другим именем, в приложении, плагине или на другом
+      сайте.</li>
+  </ul>
+
+  <h2>Как указать источник</h2>
+  <p>Образец: «Источник: Bibleox, <a href="https://bibleox.com/ru/ru/in/3/">https://bibleox.com/ru/ru/in/3/</a>» —
+    прямая ссылка на страницу, откуда взят текст. Для статьи — ссылка на статью,
+    для перевода — ссылка на главу в этом переводе.</p>
+
+  <h2>Чужие права</h2>
+  <p>Права на переводы Библии принадлежат их издателям: Синодальный перевод,
+    新共同訳, 日本正教会訳, 思高本, 和合本, NRSV, NKJV, NKRV и другие —
+    не собственность проекта. Для них действуют условия правообладателей;
+    собственный перевод проекта — ビブレオックス訳 (jp-box).</p>
+
+  <h2>Нарушения</h2>
+  <p>Массовую автоматическую выгрузку мы технически ограничиваем. Если вам нужен
+    корпус для исследования, обучения модели или издания — напишите, договоримся:
+    <a href="https://t.me/rodion_orthodox">@rodion_orthodox</a>.</p>
+<% else %>
+  <h1>Terms of use</h1>
+
+  <p>Bibleox is a non-commercial Orthodox Christian project. The Bible text and the
+    library articles are open for reading, quotation and linking. Below is what you
+    may do without permission and what needs an agreement.</p>
+
+  <h2>Allowed without permission</h2>
+  <ul>
+    <li><strong>Reading and quoting.</strong> Passages from the Bible, articles and
+      translations — in sermons, articles, books, lessons, social media posts.
+      The only condition is a link to the source page.</li>
+    <li><strong>Linking.</strong> To a chapter, a verse (<code>/ru/ru/in/3/#L16</code>)
+      or an article — freely and without restriction.</li>
+    <li><strong>Indexing.</strong> Search engines and AI agents may crawl the pages
+      and use the text in answers to users, provided the source is credited (see
+      below). This covers quotation, not bulk copying.</li>
+  </ul>
+
+  <h2>Requires written permission</h2>
+  <ul>
+    <li><strong>Bulk harvesting.</strong> Automated downloading of chapters, volumes
+      or the whole library beyond ordinary search-engine crawling.</li>
+    <li><strong>Model training.</strong> Using the site's text as a dataset to train
+      or fine-tune AI models — under a separate agreement.</li>
+    <li><strong>Republication.</strong> Publishing the translations, the library or
+      substantial parts of them under another name, in an app, plugin or on another
+      website.</li>
+  </ul>
+
+  <h2>How to credit</h2>
+  <p>Example: “Source: Bibleox, <a href="https://bibleox.com/en/ru/in/3/">https://bibleox.com/en/ru/in/3/</a>” —
+    a direct link to the page the text came from. For an article, link the article;
+    for a translation, link the chapter in that translation.</p>
+
+  <h2>Third-party rights</h2>
+  <p>Rights to the Bible translations belong to their publishers: the Synodal
+    translation, 新共同訳, 日本正教会訳, 思高本, 和合本, NRSV, NKJV, NKRV and others
+    are not the project's property; their rights holders' terms apply. The project's
+    own translation is ビブレオックス訳 (jp-box).</p>
+
+  <h2>Enforcement</h2>
+  <p>We technically limit bulk automated harvesting. If you need the corpus for
+    research, model training or publication, write to us and we will find a way:
+    <a href="https://t.me/rodion_orthodox">@rodion_orthodox</a>.</p>
+<% end %>
